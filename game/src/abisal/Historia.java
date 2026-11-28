@@ -148,7 +148,7 @@ public final class Historia {
             "casa, y tus datos sobre la Madre llegarán a la flota,",
             "que vendrá a estudiarla... o a desmontarla.",
             "Si te quedas, el cráter guardará su secreto, y tú con él.", "",
-            "X subir a la Petrel", "O quedarte en Talassa" };
+            "(X) subir a la Petrel", "(O) quedarte en Talassa" };
 
     static final String[] FINAL_IRSE = { "DE VUELTA A CASA",
             "La cápsula sube entre burbujas. Por la ventanilla ves",

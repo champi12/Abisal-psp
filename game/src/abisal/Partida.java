@@ -381,6 +381,8 @@ public final class Partida {
                 continue;
             }
             bgT[i] -= dt;
+            // its light drives off the hunters of the dark (data echo 11 says so)
+            depredadores.espantar(bgX[i], bgY[i], bgZ[i], 12);
             // thrown, slowed by the water, then it sinks slowly and rests on the floor
             float k = Math.min(1, dt * 1.6f);
             bgVX[i] -= bgVX[i] * k;
@@ -1720,6 +1722,7 @@ public final class Partida {
         mundo.prepararCerca(px, pz);
         mapa.marcar(px, pz);
         mapa.preparar();
+        peces.amenaza(depredadores.amenazaGrande(amPos), amPos[0], amPos[1], amPos[2]);
         peces.actualizar(dt, px, py, pz);
         depredadores.actualizar(dt, this);
         Peces.noche = luzDia() < 0.3f;
@@ -1891,28 +1894,14 @@ public final class Partida {
         }
         actualizarArpon(dt);
         if (enRemora && in.pulso(Entrada.R)) {
+            boolean bat = inv.tiene[Inventario.H_BATEL];
             if (pulsoCarga > 0) {
-                avisar("Cañón de presión recargando...");
+                avisar(bat ? "Resonador cargando..." : "Onda de presión recargando...");
             } else {
-                pulsoCarga = 6;
-                destello = 0.3f;
-                // a concentrated shot: a tight sphere well ahead of the bow, four stacked
-                // shocks, so it kills instead of just shoving things away
-                float pcx = px + fx * 9f, pcy = py + fy * 9f, pcz = pz + fz * 9f;
-                int n = depredadores.pulso(pcx, pcy, pcz, 6f) + hostiles.pulso(pcx, pcy, pcz, 6f);
-                depredadores.pulso(pcx, pcy, pcz, 6f);
-                hostiles.pulso(pcx, pcy, pcz, 6f);
-                depredadores.pulso(pcx, pcy, pcz, 6f);
-                hostiles.pulso(pcx, pcy, pcz, 6f);
-                // it is a cannon: the hull kicks back
-                vx -= fx * 2.2f;
-                vz -= fz * 2.2f;
-                Sonido.tocar(Sonido.DESCARGA);
-                Sonido.tocar(Sonido.GOLPE);
-                avisar(n > 0 ? "Cañón de presión: " + n + " alcanzados" : "Cañón de presión");
-                Log.d("remora canon: " + n);
+                disparoOnda(bat);
             }
         }
+        actualizarOnda(dt);
         if (avisoT > 0) {
             avisoT -= dt;
         }
@@ -2207,13 +2196,13 @@ public final class Partida {
         String[] r = REGISTROS[leyendo];
         panel(g, 30, 70, 420, 120);
         g.setColor(0x7fe8f4);
-        g.drawString(r[0], 44, 80, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, r[0], 44, 80, Graphics.TOP | Graphics.LEFT);
         g.setColor(0xffffff);
         for (int i = 1; i < r.length; i++) {
-            g.drawString(r[i], 44, 98 + (i - 1) * 16, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, r[i], 44, 98 + (i - 1) * 16, Graphics.TOP | Graphics.LEFT);
         }
         g.setColor(0x9fc4cc);
-        g.drawString("X / O cerrar   <- -> otros registros", 436, 174, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, "(X) / (O) cerrar   <- -> otros registros", 436, 174, Graphics.TOP | Graphics.RIGHT);
     }
 
     /** damage from a creature */
@@ -2339,7 +2328,8 @@ public final class Partida {
             pz = rz;
             yaw = rRumbo;
             vx = vy = vz = 0;
-            avisar("A bordo de la Rémora. [] para salir");
+            avisar(inv.tiene[Inventario.H_BATEL] ? "A bordo del Batel. (R) resonador  [] salir"
+                    : "A bordo de la Rémora. (R) onda de presión  [] salir");
             bordoT = 5;
             Log.d("jugador entra en la remora");
             Sonido.tocar(Sonido.MOTOR);
@@ -3030,6 +3020,28 @@ public final class Partida {
         }
         try {
             String d = j2me.VM.getAppProperty("Abisal-Desfile");
+            if (d != null && d.trim().equals("7")) {
+                // DESFILE=7: the mid-sized hunters come after 5 seconds in their zones
+                depredadores.prisa();
+                tutorial = TUTORIAL.length;
+                o2Infinito = true;
+                d = null;
+            }
+            if (d != null && (d.trim().equals("5") || d.trim().equals("6"))) {
+                // DESFILE=5 / 6: start aboard the Remora / the Batel (to try their weapon)
+                inv.tiene[Inventario.H_REMORA] = true;
+                inv.tiene[Inventario.H_BATEL] = d.trim().equals("6");
+                py = Math.max(py, Terreno.altura(px, pz) + 5);
+                rx = px;
+                ry = py;
+                rz = pz;
+                rRumbo = yaw;
+                enRemora = true;
+                Sonido.remoraEmpezar();
+                tutorial = TUTORIAL.length;
+                o2Infinito = true;
+                d = null;
+            }
             if (d != null && d.trim().equals("4")) {
                 // DESFILE=4: start inside the capsule (to look at the cabin)
                 enCapsula = true;
@@ -3482,7 +3494,7 @@ public final class Partida {
                 g.setColor(0x0b1d26);
                 g.fillRect(0, Juego.H - 30, Juego.W, 13);
                 g.setColor(0xffffff);
-                g.drawString(aviso, Juego.W / 2, Juego.H - 28, Graphics.TOP | Graphics.HCENTER);
+                Iconos.texto(g, aviso, Juego.W / 2, Juego.H - 28, Graphics.TOP | Graphics.HCENTER);
             }
             if (verDevlog) {
                 dibujarDevlog(g);
@@ -3749,6 +3761,7 @@ public final class Partida {
             g3d.render(hazRemora, t);
         }
         dibujarArpon();
+        dibujarOnda();
         dibujarBalizas(lejos);
         ecos.dibujar(g3d, px, pz, lejos, tiempo);
         if (descargaT > 0) {
@@ -4110,6 +4123,161 @@ public final class Partida {
         arClavado = false;
         reboteT = 0.2f;
         Sonido.tocar(Sonido.TAJO);
+    }
+
+    // ------------------------------------------------------------------ vehicle weapons
+    /**
+     * Made from what a castaway has at hand, no torpedoes:
+     * - the Remora's pressure wave: it dumps its ballast tanks' compressed air all at once,
+     *   a ring of bubbles that rolls 18 m ahead in a cone and batters whatever it crosses;
+     * - the Batel's resonator: the ancients' bone tuning fork set in the hull, struck by the
+     *   motor; its note spreads all round as a violet ring (15 m) and shakes even the giants.
+     * Both hurt everything alive in their way: fish, fauna, spitters, predators, colossi.
+     */
+    static final float ONDA_VEL = 26, ONDA_LARGO = 18, RESON_VEL = 25, RESON_RADIO = 15;
+    private final float[] amPos = new float[3];
+    private float ondaT = -1, ondaX, ondaY, ondaZ, ondaFX, ondaFY, ondaFZ, ondaCargaMax = 5;
+    private int ondaPaso, ondaGolpes;
+    private boolean ondaBatel;
+    private Mesh ondaLuz, resonLuz;
+
+    private void disparoOnda(boolean bat) {
+        ondaBatel = bat;
+        ondaCargaMax = bat ? 8 : 5;
+        pulsoCarga = ondaCargaMax;
+        ondaT = 0;
+        ondaPaso = 0;
+        ondaGolpes = 0;
+        ondaX = px + fx * 2.5f;
+        ondaY = py + fy * 2.5f;
+        ondaZ = pz + fz * 2.5f;
+        ondaFX = fx;
+        ondaFY = fy;
+        ondaFZ = fz;
+        if (bat) {
+            Sonido.tocar(Sonido.CANTO);
+            Sonido.tocar(Sonido.CRISTAL);
+        } else {
+            Sonido.tocar(Sonido.BURBUJAS);
+            Sonido.tocar(Sonido.GOLPE);
+            // the air leaves through the bow: the hull kicks back
+            vx -= fx * 2.2f;
+            vz -= fz * 2.2f;
+        }
+    }
+
+    /** one blow of the wave at (x, y, z) with radius r: everything alive inside is hit */
+    private int golpeOnda(float x, float y, float z, float r) {
+        return depredadores.pulso(x, y, z, r) + hostiles.pulso(x, y, z, r) + peces.onda(x, y, z, r);
+    }
+
+    private void actualizarOnda(float dt) {
+        if (ondaT < 0) {
+            return;
+        }
+        ondaT += dt;
+        if (ondaBatel) {
+            // the note spreads all round: two blows, near and far
+            float rr = ondaT * RESON_VEL;
+            while (ondaPaso < 2 && rr >= (ondaPaso == 0 ? 8 : RESON_RADIO)) {
+                ondaGolpes += golpeOnda(ondaX, ondaY, ondaZ, ondaPaso == 0 ? 8 : RESON_RADIO);
+                ondaPaso++;
+            }
+            if (ondaPaso == 2 && ondaT < 9) {
+                avisar(ondaGolpes > 0 ? "Resonador: " + ondaGolpes + " alcanzados" : "Resonador");
+                Log.d("resonador del batel: " + ondaGolpes);
+                ondaT = 9; // shown until the ring fades
+            }
+            if (ondaT > 9 + 0.2f || (ondaPaso == 2 && rr > RESON_RADIO + 4 && ondaT < 9)) {
+                ondaT = -1;
+            }
+        } else {
+            // the bubble ring rolls ahead: three blows along the cone, each a little wider
+            float d = ondaT * ONDA_VEL;
+            while (ondaPaso < 3 && d >= 5 + ondaPaso * 6) {
+                float s0 = 5 + ondaPaso * 6;
+                ondaGolpes += golpeOnda(ondaX + ondaFX * s0, ondaY + ondaFY * s0, ondaZ + ondaFZ * s0,
+                        3.2f + s0 * 0.15f);
+                ondaPaso++;
+            }
+            if (ondaPaso == 3 && ondaT < 9) {
+                avisar(ondaGolpes > 0 ? "Onda de presión: " + ondaGolpes + " alcanzados" : "Onda de presión");
+                Log.d("onda de presion de la remora: " + ondaGolpes);
+                ondaT = 9;
+            }
+            if (ondaT > 9 + 0.15f) {
+                ondaT = -1;
+            }
+        }
+    }
+
+    private void dibujarOnda() {
+        if (ondaT < 0) {
+            return;
+        }
+        if (ondaLuz == null) {
+            ondaLuz = Modelos.luzBaliza(0xa8f4ff);
+            resonLuz = Modelos.luzBaliza(0xc080ff);
+        }
+        // past the last blow the ring keeps its size and fades for a moment
+        float vida = ondaT >= 9 ? (ondaT - 9) / 0.2f : 0;
+        if (ondaBatel) {
+            float rr = (ondaT >= 9 ? RESON_RADIO + 2 : ondaT * RESON_VEL);
+            float k = 1.6f * (1 - vida);
+            if (k <= 0.05f) {
+                return;
+            }
+            // a horizontal ring and a vertical one across the bow
+            for (int i = 0; i < 20; i++) {
+                float a = i * 0.31416f + ondaT * 2;
+                float c = j2me.FMath.cos(a) * rr, sn = j2me.FMath.sin(a) * rr;
+                t.setIdentity();
+                t.postTranslate(ondaX + c, ondaY + j2me.FMath.sin(a * 3 + ondaT * 8) * 0.4f, ondaZ + sn);
+                t.postScale(k, k, k);
+                g3d.render(resonLuz, t);
+                if ((i & 1) == 0) {
+                    t.setIdentity();
+                    t.postTranslate(ondaX + c * -ondaFZ, ondaY + sn, ondaZ + c * ondaFX);
+                    t.postScale(k * 0.8f, k * 0.8f, k * 0.8f);
+                    g3d.render(resonLuz, t);
+                }
+            }
+            return;
+        }
+        float d = ondaT >= 9 ? ONDA_LARGO : ondaT * ONDA_VEL;
+        float rr = 0.8f + d * 0.22f;
+        float cx = ondaX + ondaFX * d, cy = ondaY + ondaFY * d, cz = ondaZ + ondaFZ * d;
+        // two directions square to the travel: the ring's plane
+        float ux = -ondaFZ, uz = ondaFX;
+        float ul = j2me.FMath.sqrt(ux * ux + uz * uz);
+        if (ul < 0.01f) {
+            ux = 1;
+            uz = 0;
+            ul = 1;
+        }
+        ux /= ul;
+        uz /= ul;
+        float vx2 = ondaFY * uz, vy2 = ondaFZ * ux - ondaFX * uz, vz2 = -ondaFY * ux;
+        float k = (0.9f + d * 0.05f) * (1 - vida);
+        if (k <= 0.05f) {
+            return;
+        }
+        for (int i = 0; i < 14; i++) {
+            float a = i * 0.4488f + ondaT * 5;
+            float c = j2me.FMath.cos(a) * rr, sn = j2me.FMath.sin(a) * rr;
+            // each bubble wobbles a little: a churning ring, not a perfect circle
+            float w = 1 + 0.15f * j2me.FMath.sin(i * 2.1f + ondaT * 20);
+            t.setIdentity();
+            t.postTranslate(cx + (ux * c + vx2 * sn) * w, cy + vy2 * sn * w, cz + (uz * c + vz2 * sn) * w);
+            float kk = k * (0.7f + 0.3f * ((i * 7) % 3));
+            t.postScale(kk, kk, kk);
+            g3d.render(ondaLuz, t);
+        }
+        // the churned core of the burst
+        t.setIdentity();
+        t.postTranslate(cx, cy, cz);
+        t.postScale(k * 2.2f, k * 2.2f, k * 2.2f);
+        g3d.render(ondaLuz, t);
     }
 
     private void actualizarArpon(float dt) {
@@ -4573,7 +4741,7 @@ public final class Partida {
         g.setColor(color);
         g.fillRect(x + 1, y + 1, (int) (42 * Math.max(0, v) / max), 7);
         g.setColor(0xe8f4f8);
-        g.drawString(et, x + 46, y - 1, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, et, x + 46, y - 1, Graphics.TOP | Graphics.LEFT);
     }
 
     /**
@@ -4613,20 +4781,20 @@ public final class Partida {
         // depth gauge
         boolean peligro = -py > remoraMax();
         g.setColor(peligro ? 0xff5040 : 0xf08a3a);
-        g.drawString(inv.tiene[Inventario.H_BATEL] ? "BATEL" : "RÉMORA", W / 2, H - 56,
+        Iconos.texto(g, inv.tiene[Inventario.H_BATEL] ? "BATEL" : "RÉMORA", W / 2, H - 56,
                 Graphics.TOP | Graphics.HCENTER);
         int pr = (int) -py * 10000 + (int) remoraMax();
         if (pr != profRemoraN || profRemoraCad == null) {
             profRemoraN = pr;
             profRemoraCad = "PROF " + (int) -py + " / " + (int) remoraMax() + " m";
         }
-        g.drawString(profRemoraCad, W / 2, H - 42,
+        Iconos.texto(g, profRemoraCad, W / 2, H - 42,
                 Graphics.TOP | Graphics.HCENTER);
         g.setColor(0x9fc4cc);
         if (bordoT > 0) {
-            g.drawString("R cañón  [] salir  L faros", W / 2, H - 27, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, "(R) arma  [] salir  (L) faros", W / 2, H - 27, Graphics.TOP | Graphics.HCENTER);
         } else {
-            g.drawString(farosActivos() ? "FAROS ON" : (faros ? "FAROS ..." : "FAROS OFF"), W / 2, H - 27,
+            Iconos.texto(g, farosActivos() ? "FAROS ON" : (faros ? "FAROS ..." : "FAROS OFF"), W / 2, H - 27,
                     Graphics.TOP | Graphics.HCENTER);
         }
         // hull integrity (right of the dashboard, next to the sonar)
@@ -4637,7 +4805,7 @@ public final class Partida {
             cascoN = (int) rCasco;
             cascoCad = "CASCO " + cascoN + "%";
         }
-        g.drawString(cascoCad, cx0, cy0 - 13, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, cascoCad, cx0, cy0 - 13, Graphics.TOP | Graphics.LEFT);
         g.setColor(0x0a2430);
         g.fillRect(cx0, cy0, 70, 6);
         g.setColor(rCasco > 60 ? 0x6aff8a : (rCasco > 30 ? 0xffc040 : (critico ? 0xff2010 : 0x8a1a10)));
@@ -4647,24 +4815,11 @@ public final class Partida {
         int bw = 70, bx = W / 2 - bw / 2 + 14, by = H - 11;
         g.setColor(0x0a2430);
         g.fillRect(bx, by, bw, 6);
-        float carga = pulsoCarga > 0 ? 1 - pulsoCarga / 8 : 1;
-        g.setColor(carga >= 1 ? 0x6ff0ff : 0x2f7f90);
+        float carga = pulsoCarga > 0 ? 1 - pulsoCarga / ondaCargaMax : 1;
+        boolean bat = inv.tiene[Inventario.H_BATEL];
+        g.setColor(carga >= 1 ? (bat ? 0xc080ff : 0x6ff0ff) : 0x2f7f90);
         g.fillRect(bx, by, (int) (bw * carga), 6);
-        g.drawString("R pulso", bx - 4, by - 4, Graphics.TOP | Graphics.RIGHT);
-        // the discharge: electric arcs across the canopy
-        if (destello > 0) {
-            g.setColor(0xbff8ff);
-            for (int i = 0; i < 6; i++) {
-                int x0 = W / 2, y0 = H / 2 + 20;
-                for (int sgm = 0; sgm < 5; sgm++) {
-                    int x1 = x0 + (int) ((Terreno.azar(i, sgm, (int) (tiempo * 30)) - 0.5f) * 90 + (i - 2.5f) * 18);
-                    int y1 = y0 - 22 + (int) (Terreno.azar(sgm, i, (int) (tiempo * 30) + 7) * 10);
-                    g.drawLine(x0, y0, x1, y1);
-                    x0 = x1;
-                    y0 = y1;
-                }
-            }
-        }
+        Iconos.texto(g, bat ? "(R) resonador" : "(R) onda", bx - 4, by - 4, Graphics.TOP | Graphics.RIGHT);
     }
 
     /** cracks in the canopy glass: the more damaged the hull, the more of them */
@@ -4751,9 +4906,9 @@ public final class Partida {
             o2NumVisto = (int) o2;
             o2NumCad = "" + o2NumVisto;
         }
-        g.drawString(o2NumCad, ox, oy - 7, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, o2NumCad, ox, oy - 7, Graphics.TOP | Graphics.HCENTER);
         g.setColor(0x7fc4cc);
-        g.drawString("s", ox, oy + 4, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, "s", ox, oy + 4, Graphics.TOP | Graphics.HCENTER);
         barraMini(g, px0 + 52, py0 + 7, "SAL", salud, 100, 0xff5a5a);
         barraMini(g, px0 + 52, py0 + 19, "COM", comida, 100, 0xffa040);
         barraMini(g, px0 + 52, py0 + 31, "AGU", agua, 100, 0x5aa0ff);
@@ -4766,29 +4921,29 @@ public final class Partida {
             g.drawRect(wx, wy, 91, 31);
             if (arma == ARMA_ARPON) {
                 g.setColor(0x9fe8ff);
-                g.drawString("ARPÓN", wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
+                Iconos.texto(g, "ARPÓN", wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
                 // rounds loaded, then the darts left in the backpack
                 for (int i = 0; i < ARPON_CARGA; i++) {
                     g.setColor(i < arponEnCarga ? 0x8fe0ff : 0x1d3a44);
                     g.fillRect(wx + 8 + i * 11, wy + 13, 8, 6);
                 }
                 g.setColor(inv.cant[Inventario.VIROTE] > 0 ? 0xe8f4f8 : 0xff8a40);
-                g.drawString("x" + inv.cant[Inventario.VIROTE], wx + 46, wy + 20, Graphics.TOP | Graphics.HCENTER);
+                Iconos.texto(g, "x" + inv.cant[Inventario.VIROTE], wx + 46, wy + 20, Graphics.TOP | Graphics.HCENTER);
             } else if (arma == ARMA_VARA) {
                 g.setColor(carga[5] > 25 ? 0x9fe8ff : 0xff8a40);
-                g.drawString("VARA", wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
+                Iconos.texto(g, "VARA", wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
                 g.setColor(0x0a2430);
                 g.fillRect(wx + 7, wy + 14, 78, 9);
                 g.setColor(carga[5] > 25 ? 0x6ff0ff : 0xff8a40);
                 g.fillRect(wx + 8, wy + 15, (int) (76 * carga[5] / 100), 7);
                 g.setColor(0xe8f4f8);
-                g.drawString((int) carga[5] + "%", wx + 46, wy + 21, Graphics.TOP | Graphics.HCENTER);
+                Iconos.texto(g, (int) carga[5] + "%", wx + 46, wy + 21, Graphics.TOP | Graphics.HCENTER);
             }
         }
         if (rad > 0.2f && ((int) (tiempo * 3) & 1) == 0) {
             // the hazard warning blinks so it reads before the health bar drops
             g.setColor(0xff3b30);
-            g.drawString("RADIACIÓN " + (int) (rad * 100) + "%", Juego.W / 2, py0 - 26,
+            Iconos.texto(g, "RADIACIÓN " + (int) (rad * 100) + "%", Juego.W / 2, py0 - 26,
                     Graphics.TOP | Graphics.HCENTER);
         }
         if (equipo != EQ_NADA && !enRemora && boya <= 0) {
@@ -4800,14 +4955,14 @@ public final class Partida {
                 hintLint = linterna;
                 hintBoya = inv.cant[Inventario.BOYA];
                 hintBeng = inv.cant[Inventario.BENGALA];
-                hintCad = equipo == EQ_LINTERNA ? (linterna ? "L apagar linterna" : "L encender linterna")
-                        : equipo == EQ_BOYA ? "L inflar boya (x" + hintBoya + ")"
-                        : equipo == EQ_BENGALA ? "L lanzar bengala (x" + hintBeng + ")"
-                        : equipo == EQ_SOLDADOR ? "L (mantener) soldar la Rémora"
-                        : equipo == EQ_ESCANER ? "L (mantener) escanear"
-                        : "L (mantener) impulsor";
+                hintCad = equipo == EQ_LINTERNA ? (linterna ? "(L) apagar linterna" : "(L) encender linterna")
+                        : equipo == EQ_BOYA ? "(L) inflar boya (x" + hintBoya + ")"
+                        : equipo == EQ_BENGALA ? "(L) lanzar bengala (x" + hintBeng + ")"
+                        : equipo == EQ_SOLDADOR ? "(L) (mantener) soldar la Rémora"
+                        : equipo == EQ_ESCANER ? "(L) (mantener) escanear"
+                        : "(L) (mantener) impulsor";
             }
-            g.drawString(hintCad, 8, py0 - 14, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, hintCad, 8, py0 - 14, Graphics.TOP | Graphics.LEFT);
             int ciB = cargaIdx();
             if (ciB >= 0) {
                 // each tool carries its own battery: show its charge as a number
@@ -4818,7 +4973,7 @@ public final class Partida {
                     batCad = "BATERÍA " + cv + "%";
                 }
                 g.setColor(carga[ciB] > 25f ? 0x9fe8c0 : 0xff8a40);
-                g.drawString(batCad, 8, py0 - 25, Graphics.TOP | Graphics.LEFT);
+                Iconos.texto(g, batCad, 8, py0 - 25, Graphics.TOP | Graphics.LEFT);
             }
         }
         if (equipo == EQ_ESCANER && escObjetivo >= 0 && !enRemora) {
@@ -4828,7 +4983,7 @@ public final class Partida {
             g.fillRect(sx, sy, 120, 20);
             g.setColor(0x6ff0ff);
             boolean ya = bestiario.conocido[escObjetivo];
-            g.drawString(ya ? Bestiario.NOMBRE[escObjetivo] : "Escaneando...", Juego.W / 2, sy + 1,
+            Iconos.texto(g, ya ? Bestiario.NOMBRE[escObjetivo] : "Escaneando...", Juego.W / 2, sy + 1,
                     Graphics.TOP | Graphics.HCENTER);
             g.fillRect(sx + 4, sy + 14, (int) (112 * (ya ? 1 : escProgreso / 1.6f)), 3);
         }
@@ -4846,7 +5001,7 @@ public final class Partida {
         g.setColor(0x2fb3c0);
         g.drawRect(bx, 4, 45, 15);
         g.setColor(enRemora && prof > remoraMax() ? 0xff4030 : 0xe8f4f8);
-        g.drawString(profCad, bx + 23, 6, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, profCad, bx + 23, 6, Graphics.TOP | Graphics.HCENTER);
         int minuto = (int) (horaDia() * 1440);
         if (minuto != minTxt) {
             minTxt = minuto;
@@ -4865,14 +5020,14 @@ public final class Partida {
             g.fillArc(rx0 + 7, 7, 8, 8, 0, 360); // a crescent at night
         }
         g.setColor(0xe8f4f8);
-        g.drawString(barraSup, rx0 + 54, 6, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, barraSup, rx0 + 54, 6, Graphics.TOP | Graphics.RIGHT);
         // inventory count, bottom right
         int tot = inv.total();
         if (tot != mochilaTxt) {
             mochilaTxt = tot;
             mochilaCad = "Mochila " + tot + "/" + inv.capacidad();
         }
-        g.drawString(mochilaCad, Juego.W - 8, Juego.H - 14,
+        Iconos.texto(g, mochilaCad, Juego.W - 8, Juego.H - 14,
                 Graphics.TOP | Graphics.RIGHT);
         // tutorial hint
         if (tutorial < TUTORIAL.length && estado == JUEGO && historia.etapa < 2) {
@@ -4881,7 +5036,7 @@ public final class Partida {
             g.setColor(0x0b2a33);
             g.fillRect(Juego.W / 2 - w / 2, Juego.H - 78, w, 14);
             g.setColor(0x9fffa0);
-            g.drawString(h, Juego.W / 2, Juego.H - 76, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, h, Juego.W / 2, Juego.H - 76, Graphics.TOP | Graphics.HCENTER);
         }
         // status effects
         if (ceguera > 0) {
@@ -4895,7 +5050,7 @@ public final class Partida {
         }
         if (veneno > 0 || aturdido > 0 || vision > 0 || mareo > 0) {
             g.setColor(veneno > 0 ? 0x9aff40 : (aturdido > 0 ? 0x8ae0ff : (vision > 0 ? 0x6affc0 : 0xd0a0ff)));
-            g.drawString(veneno > 0 ? "ENVENENADO" : (aturdido > 0 ? "ATURDIDO" : (vision > 0 ? "VISIÓN NOCTURNA" : "MAREADO")),
+            Iconos.texto(g, veneno > 0 ? "ENVENENADO" : (aturdido > 0 ? "ATURDIDO" : (vision > 0 ? "VISIÓN NOCTURNA" : "MAREADO")),
                     8, Juego.H - 64, Graphics.TOP | Graphics.LEFT);
         }
         if (hostiles.descarga > 0) {
@@ -4926,7 +5081,7 @@ public final class Partida {
         }
         if (historia.radioNueva() && estado == JUEGO && ((int) (tiempo * 2) & 1) == 0) {
             g.setColor(0xffd040);
-            g.drawString("Mensaje nuevo en la radio de la cápsula", Juego.W / 2, 40, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, "Mensaje nuevo en la radio de la cápsula", Juego.W / 2, 40, Graphics.TOP | Graphics.HCENTER);
         }
         // handheld radar (the Remora has its own on the dashboard)
         if (inv.tiene[Inventario.H_RADAR] && !enRemora && !fuera) {
@@ -4953,14 +5108,14 @@ public final class Partida {
             g.setColor(0x0b1d26);
             g.fillArc(cx - 9, cy - 9, 18, 18, 0, 360);
             g.setColor(0xffffff);
-            g.drawString(reparaCad, cx, cy - 4, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, reparaCad, cx, cy - 4, Graphics.TOP | Graphics.HCENTER);
         }
         if (accion != null && estado == JUEGO) {
             g.setColor(0x0b1d26);
             int w = accion.length() * 6 + 16;
             g.fillRect(Juego.W / 2 - w / 2, Juego.H / 2 + 20, w, 14);
             g.setColor(0xffffff);
-            g.drawString(accion, Juego.W / 2, Juego.H / 2 + 22, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, accion, Juego.W / 2, Juego.H / 2 + 22, Graphics.TOP | Graphics.HCENTER);
         }
         if (golpeT > 0) {
             int w = (int) (golpeT * 30);
@@ -4975,12 +5130,12 @@ public final class Partida {
         g.fillRect(Juego.W / 2 - 1, Juego.H / 2 - 1, 3, 3);
         if (avisoT > 0 && aviso != null) {
             g.setColor(0xffffff);
-            g.drawString(aviso, Juego.W / 2, 26, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, aviso, Juego.W / 2, 26, Graphics.TOP | Graphics.HCENTER);
         }
         if (rotuloT > 0 && rotulo != null) {
             g.setFont(Font.getFont(Font.FACE_SYSTEM, Font.STYLE_BOLD, Font.SIZE_LARGE));
             g.setColor(0xe8f4f8);
-            g.drawString(rotulo, Juego.W / 2, 60, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, rotulo, Juego.W / 2, 60, Graphics.TOP | Graphics.HCENTER);
             g.setFont(Font.getDefaultFont());
         }
     }
@@ -5040,7 +5195,7 @@ public final class Partida {
         g.drawLine(x + 6, y, x, y + 6);
         g.drawLine(x, y + 6, x - 6, y);
         g.drawLine(x - 6, y, x, y - 6);
-        g.drawString((faltaCuarzo ? "CUARZO " : "TITANIO ") + dist + " m", x, y + 9, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, (faltaCuarzo ? "CUARZO " : "TITANIO ") + dist + " m", x, y + 9, Graphics.TOP | Graphics.HCENTER);
     }
 
     /**
@@ -5071,7 +5226,7 @@ public final class Partida {
         String cad = mision ? marcaCad : capCad;
         if (cad != null) {
             int ancla = x < 80 ? Graphics.LEFT : (x > Juego.W - 80 ? Graphics.RIGHT : Graphics.HCENTER);
-            g.drawString(cad, ancla == Graphics.LEFT ? x - 5 : (ancla == Graphics.RIGHT ? x + 5 : x), y + 8,
+            Iconos.texto(g, cad, ancla == Graphics.LEFT ? x - 5 : (ancla == Graphics.RIGHT ? x + 5 : x), y + 8,
                     Graphics.TOP | ancla);
         }
         return dist;
@@ -5105,7 +5260,7 @@ public final class Partida {
             int ang = ((a % 360) + 360) % 360;
             if (ang % 45 == 0) {
                 g.setColor(ang == 0 ? 0xff6a4a : 0xe8f4f8);
-                g.drawString(CARDINALES[ang / 45], x, y + 2, Graphics.TOP | Graphics.HCENTER);
+                Iconos.texto(g, CARDINALES[ang / 45], x, y + 2, Graphics.TOP | Graphics.HCENTER);
             } else {
                 g.setColor(0x6a9aa4);
                 g.drawLine(x, y + 11, x, y + 14);
@@ -5166,7 +5321,7 @@ public final class Partida {
             profCad = prof + " m";
         }
         g.setColor(peligro ? 0xff4030 : 0xe8f4f8);
-        g.drawString(profCad, x + 8, y0 + alto + 6, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, profCad, x + 8, y0 + alto + 6, Graphics.TOP | Graphics.RIGHT);
     }
 
     private String rumbo() {
@@ -5251,20 +5406,20 @@ public final class Partida {
         int y0 = Math.max(10, (Juego.H - h) / 2);
         panel(g, 30, y0, 420, h);
         g.setColor(0x7fe8f4);
-        g.drawString(r[0], 44, y0 + 10, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, r[0], 44, y0 + 10, Graphics.TOP | Graphics.LEFT);
         g.setColor(0xffffff);
         for (int i = 1; i < r.length; i++) {
-            g.drawString(r[i], 44, y0 + 12 + i * 16, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, r[i], 44, y0 + 12 + i * 16, Graphics.TOP | Graphics.LEFT);
         }
     }
 
     /** the interaction label under the crosshair */
     void etiqueta(Graphics g, String s) {
-        int w = s.length() * 6 + 16;
+        int w = Iconos.ancho(g, s) + 16;
         g.setColor(0x0b1d26);
         g.fillRect(Juego.W / 2 - w / 2, Juego.H / 2 + 20, w, 14);
         g.setColor(0xffffff);
-        g.drawString(s, Juego.W / 2, Juego.H / 2 + 22, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, s, Juego.W / 2, Juego.H / 2 + 22, Graphics.TOP | Graphics.HCENTER);
     }
 
     private void panel(Graphics g, int x, int y, int w, int h) {
@@ -5287,7 +5442,7 @@ public final class Partida {
     static int ayuda(Graphics g, int x, int y, int b, String texto) {
         x += boton(g, x, y, b) + 4;
         g.setColor(0x9fc4cc);
-        g.drawString(texto, x, y + 2, Graphics.TOP | Graphics.LEFT); // text baseline matches the icon
+        Iconos.texto(g, texto, x, y + 2, Graphics.TOP | Graphics.LEFT); // text baseline matches the icon
         return x + texto.length() * 6;
     }
 
@@ -5301,7 +5456,7 @@ public final class Partida {
             g.setColor(k == pdaTab ? 0x2fb3c0 : 0x1d4652);
             g.drawRect(tx, 42, 67, 13);
             g.setColor(k == pdaTab ? 0xffffff : 0x7fa8b0);
-            g.drawString(PDA_TABS[k], tx + 34, 44, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, PDA_TABS[k], tx + 34, 44, Graphics.TOP | Graphics.HCENTER);
         }
         int vis = 8;
         int ini = Math.max(0, Math.min(nPda - vis, posPda - vis / 2));
@@ -5317,8 +5472,8 @@ public final class Partida {
             }
             if (c < 1000) {
                 g.setColor(0xffffff);
-                g.drawString(Inventario.NOMBRE[c], 100, y, Graphics.TOP | Graphics.LEFT);
-                g.drawString((equipoDe(c) >= 0 && equipo == equipoDe(c) ? "[izq] " : "") + "x" + inv.cant[c], 380, y,
+                Iconos.texto(g, Inventario.NOMBRE[c], 100, y, Graphics.TOP | Graphics.LEFT);
+                Iconos.texto(g, (equipoDe(c) >= 0 && equipo == equipoDe(c) ? "[izq] " : "") + "x" + inv.cant[c], 380, y,
                         Graphics.TOP | Graphics.RIGHT);
             } else {
                 g.setColor(0x9fe0ff);
@@ -5328,23 +5483,23 @@ public final class Partida {
                     // each tool carries its own battery: show its charge as a number
                     nomH = nomH + "   " + (int) carga[cg] + "%";
                 }
-                g.drawString(nomH, 100, y, Graphics.TOP | Graphics.LEFT);
+                Iconos.texto(g, nomH, 100, y, Graphics.TOP | Graphics.LEFT);
                 boolean der = armaDe(c) >= 0 && arma == armaDe(c) && armaEnMano();
                 boolean izq = equipoDe(c) >= 0 && equipo == equipoDe(c);
-                g.drawString(der ? "[der]" : (izq ? "[izq]" : "herramienta"), 380, y, Graphics.TOP | Graphics.RIGHT);
+                Iconos.texto(g, der ? "[der]" : (izq ? "[izq]" : "herramienta"), 380, y, Graphics.TOP | Graphics.RIGHT);
             }
         }
         if (nPda == 0) {
             g.setColor(0x6a8a94);
-            g.drawString(pdaTab == 0 ? "Sin recursos en la mochila"
+            Iconos.texto(g, pdaTab == 0 ? "Sin recursos en la mochila"
                     : (pdaTab == 1 ? "Sin suministros" : "Sin equipo"), 100, 68, Graphics.TOP | Graphics.LEFT);
         }
         // the two hands
         g.setColor(0x0b2430);
         g.fillRect(90, 178, 300, 13);
         g.setColor(0xf0b060);
-        g.drawString("Mano izq (L): " + EQ_NOMBRE[equipo], 96, 179, Graphics.TOP | Graphics.LEFT);
-        g.drawString("Mano der: " + (armaEnMano() ? ARMA_NOMBRE[arma] : "-"), 384, 179, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, "Mano izq (L): " + EQ_NOMBRE[equipo], 96, 179, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, "Mano der: " + (armaEnMano() ? ARMA_NOMBRE[arma] : "-"), 384, 179, Graphics.TOP | Graphics.RIGHT);
         // the controls, with the PSP buttons drawn as icons, in two rows that fit the panel
         int hx = 96;
         hx = ayuda(g, hx, 198, BOTON_CRUCETA, "Páginas");
@@ -5353,7 +5508,7 @@ public final class Partida {
         hx = ayuda(g, 96, 213, BOTON_R, "Registros");
         hx = ayuda(g, hx + 14, 213, BOTON_L, "Bestiario");
         ayuda(g, hx + 14, 213, BOTON_CIRCULO, "Volver");
-        g.drawString("Mochila " + inv.total() + "/" + inv.capacidad(), 384, 50, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, "Mochila " + inv.total() + "/" + inv.capacidad(), 384, 50, Graphics.TOP | Graphics.RIGHT);
         // the action menu next to the selected entry
         if (menuPda >= 0) {
             int mx = 236, my = Math.min(ySel + 12, 200 - nMenu * 13), mw = 150;
@@ -5368,7 +5523,7 @@ public final class Partida {
                     g.fillRect(mx + 2, y - 2, mw - 4, 12);
                 }
                 g.setColor(k == menuPda ? 0xffffff : 0xb8d4dc);
-                g.drawString(menuOp[k], mx + 8, y, Graphics.TOP | Graphics.LEFT);
+                Iconos.texto(g, menuOp[k], mx + 8, y, Graphics.TOP | Graphics.LEFT);
             }
         }
         // objectives on the right side of the screen
@@ -5377,10 +5532,10 @@ public final class Partida {
         g.fillRect(0, 232, Juego.W, 40);
         g.setColor(0x7fe8f4);
         // the mission on its own row, the other goals in two columns below it
-        g.drawString("OBJETIVOS   " + ob[0], 8, 234, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, "OBJETIVOS   " + ob[0], 8, 234, Graphics.TOP | Graphics.LEFT);
         for (int i = 1; i < ob.length; i++) {
             g.setColor(ob[i].startsWith("OK") ? 0x6a8a94 : 0xffffff);
-            g.drawString(ob[i], 8 + ((i - 1) % 2) * 236, 245 + ((i - 1) / 2) * 9, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, ob[i], 8 + ((i - 1) % 2) * 236, 245 + ((i - 1) / 2) * 9, Graphics.TOP | Graphics.LEFT);
         }
     }
 
@@ -5394,7 +5549,7 @@ public final class Partida {
             g.setColor(i == tabFab ? 0x1d6a78 : 0x0f2a33);
             g.fillRect(x, 32, tw - 4, 14);
             g.setColor(i == tabFab ? 0xffffff : 0x7a9aa4);
-            g.drawString(Inventario.CATEGORIAS[i], x + (tw - 4) / 2, 34, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, Inventario.CATEGORIAS[i], x + (tw - 4) / 2, 34, Graphics.TOP | Graphics.HCENTER);
         }
         int n = recetasDeTab();
         int vis = 6;
@@ -5411,20 +5566,20 @@ public final class Partida {
             }
             String bloq = hecho ? null : inv.bloqueo(r);
             g.setColor(hecho || bloq != null ? 0x6a8a94 : (puede ? 0x9fffa0 : 0xffffff));
-            g.drawString(r.nombre + (hecho ? "  (hecho)" : (bloq != null ? "  (bloqueado)" : (puede ? "  - listo" : ""))), 48, y,
+            Iconos.texto(g, r.nombre + (hecho ? "  (hecho)" : (bloq != null ? "  (bloqueado)" : (puede ? "  - listo" : ""))), 48, y,
                     Graphics.TOP | Graphics.LEFT);
             g.setColor(hecho ? 0x5a7a84 : (bloq != null ? 0x8a7aa0 : (puede ? 0x9fc4cc : 0xd09090)));
-            g.drawString(bloq != null ? "Se desbloquea " + bloq : inv.ingredientesCon(r), 48, y + 10,
+            Iconos.texto(g, bloq != null ? "Se desbloquea " + bloq : inv.ingredientesCon(r), 48, y + 10,
                     Graphics.TOP | Graphics.LEFT);
         }
         if (n > 0) {
             Inventario.Receta r = Inventario.RECETAS[listaFab[Math.min(selFab, n - 1)]];
             g.setColor(0x7fe8f4);
-            g.drawString(r.efecto, 48, 214, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, r.efecto, 48, 214, Graphics.TOP | Graphics.LEFT);
         }
         g.setColor(0x9fc4cc);
-        g.drawString("L/R pestanas  X fabricar  O salir", 440, 230, Graphics.TOP | Graphics.RIGHT);
-        g.drawString("Mochila " + inv.total() + "/" + inv.capacidad(), 48, 230, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, "(L)/(R) pestañas  (X) fabricar  (O) salir", 440, 230, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, "Mochila " + inv.total() + "/" + inv.capacidad(), 48, 230, Graphics.TOP | Graphics.LEFT);
     }
 
 
@@ -5435,7 +5590,7 @@ public final class Partida {
     private void dibujarPausa(Graphics g) {
         panel(g, 100, 40, 280, 206);
         g.setColor(0x7fe8f4);
-        g.drawString("PAUSA", Juego.W / 2, 50, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, "PAUSA", Juego.W / 2, 50, Graphics.TOP | Graphics.HCENTER);
         // the option texts are rebuilt only when something in them changes: building them every
         // frame made ~4 KB of garbage per frame and a GC pause every few seconds in the menu
         String rel = reloj();
@@ -5462,15 +5617,15 @@ public final class Partida {
                 continue;
             }
             g.setColor(i == selPausa ? 0xffffff : 0x6a8a94);
-            g.drawString(i == selPausa ? opPausaSel[i] : opPausaNo[i], Juego.W / 2, 62 + row * 16,
+            Iconos.texto(g, i == selPausa ? opPausaSel[i] : opPausaNo[i], Juego.W / 2, 62 + row * 16,
                     Graphics.TOP | Graphics.HCENTER);
             row++;
         }
         g.setColor(0x9fc4cc);
-        g.drawString(selPausa == 2 ? "<- -> elegir zona, X viajar" : (Opciones.cruceta
+        Iconos.texto(g, selPausa == 2 ? "<- -> elegir zona, X viajar" : (Opciones.cruceta
                 ? "Cruceta: girar y mirar. X nadar" : "Stick: mirar. X nadar hacia donde miras"), Juego.W / 2, 196,
                 Graphics.TOP | Graphics.HCENTER);
-        g.drawString("L linterna  [] usar  /\\ PDA", Juego.W / 2, 212, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, "(L) linterna  [] usar  /\\ PDA", Juego.W / 2, 212, Graphics.TOP | Graphics.HCENTER);
     }
 
     private void dibujarMuerte(Graphics g) {
@@ -5478,13 +5633,13 @@ public final class Partida {
         g.fillRect(0, 100, Juego.W, 70);
         g.setColor(0xff8a7a);
         g.setFont(Font.getFont(Font.FACE_SYSTEM, Font.STYLE_BOLD, Font.SIZE_LARGE));
-        g.drawString("HAS PERDIDO EL CONOCIMIENTO", Juego.W / 2, 110, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, "HAS PERDIDO EL CONOCIMIENTO", Juego.W / 2, 110, Graphics.TOP | Graphics.HCENTER);
         g.setFont(Font.getDefaultFont());
         g.setColor(0xffffff);
-        g.drawString("Pulsa X para despertar en el módulo", Juego.W / 2, 145, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, "Pulsa X para despertar en el módulo", Juego.W / 2, 145, Graphics.TOP | Graphics.HCENTER);
         if (causaMuerte != null) {
             g.setColor(0xffb0a0);
-            g.drawString(causaMuerte, Juego.W / 2, 130, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, causaMuerte, Juego.W / 2, 130, Graphics.TOP | Graphics.HCENTER);
         }
     }
 
@@ -5513,7 +5668,7 @@ public final class Partida {
             l[7] = "sistema libre " + j2me.Pad.memLibre() + " KB";
         }
         for (int i = 0; i < 8; i++) {
-            g.drawString(devlogLineas[i], x, y + i * 12, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, devlogLineas[i], x, y + i * 12, Graphics.TOP | Graphics.LEFT);
         }
     }
 }

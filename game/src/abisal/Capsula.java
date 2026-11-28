@@ -366,19 +366,19 @@ public final class Capsula {
             p.etiqueta(g, s);
         }
         g.setColor(0x9fc4cc);
-        g.drawString(guardarEn > 0 ? "CÁPSULA  Guardando..."
+        Iconos.texto(g, guardarEn > 0 ? "CÁPSULA  Guardando..."
                 : (guardadoOk ? "MÓDULO  O2 recargado, partida guardada" : "MÓDULO  No se pudo guardar"), 8, 6,
                 Graphics.TOP | Graphics.LEFT);
-        g.drawString("O salir   /\\ PDA   " + (Opciones.cruceta ? "cruceta mirar" : "<- -> estaciones"), Juego.W - 8,
+        Iconos.texto(g, "(O) salir   /\\ PDA   " + (Opciones.cruceta ? "cruceta mirar" : "<- -> estaciones"), Juego.W - 8,
                 Juego.H - 14, Graphics.TOP | Graphics.RIGHT);
         g.setColor(0x7fe8f4);
-        g.drawString("Misión: " + p.historia.mision(), 8, 18, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, "Misión: " + p.historia.mision(), 8, 18, Graphics.TOP | Graphics.LEFT);
     }
 
     private void dibujarTaquilla(Partida p, Graphics g) {
         p.panelCaja(g, 60, 30, 360, 212);
         g.setColor(0x7fe8f4);
-        g.drawString("TAQUILLA            mochila  taquilla", 76, 40, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, "TAQUILLA            mochila  taquilla", 76, 40, Graphics.TOP | Graphics.LEFT);
         int vis = 11;
         int ini = Math.max(0, Math.min(nLista - vis, selTaq - vis / 2));
         int ySel = 58;
@@ -391,17 +391,17 @@ public final class Capsula {
                 ySel = y;
             }
             g.setColor(0xffffff);
-            g.drawString(Inventario.NOMBRE[i], 80, y, Graphics.TOP | Graphics.LEFT);
-            g.drawString("x" + p.inv.cant[i], 310, y, Graphics.TOP | Graphics.RIGHT);
-            g.drawString("x" + taquilla[i], 390, y, Graphics.TOP | Graphics.RIGHT);
+            Iconos.texto(g, Inventario.NOMBRE[i], 80, y, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, "x" + p.inv.cant[i], 310, y, Graphics.TOP | Graphics.RIGHT);
+            Iconos.texto(g, "x" + taquilla[i], 390, y, Graphics.TOP | Graphics.RIGHT);
         }
         if (nLista == 0) {
             g.setColor(0x6a8a94);
-            g.drawString("Nada que guardar", 80, 58, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, "Nada que guardar", 80, 58, Graphics.TOP | Graphics.LEFT);
         }
         g.setColor(0x9fc4cc);
-        g.drawString("X opciones   O cerrar", 76, 222, Graphics.TOP | Graphics.LEFT);
-        g.drawString(totalTaquilla() + "/" + CAP_TAQUILLA, 404, 222, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, "(X) opciones   (O) cerrar", 76, 222, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, totalTaquilla() + "/" + CAP_TAQUILLA, 404, 222, Graphics.TOP | Graphics.RIGHT);
         if (menu >= 0) {
             int mx = 250, my = Math.min(ySel + 12, 214 - nMenu * 13), mw = 150;
             g.setColor(0x06141c);
@@ -415,7 +415,7 @@ public final class Capsula {
                     g.fillRect(mx + 2, y - 2, mw - 4, 12);
                 }
                 g.setColor(k == menu ? 0xffffff : 0xb8d4dc);
-                g.drawString(menuOp[k], mx + 8, y, Graphics.TOP | Graphics.LEFT);
+                Iconos.texto(g, menuOp[k], mx + 8, y, Graphics.TOP | Graphics.LEFT);
             }
         }
     }

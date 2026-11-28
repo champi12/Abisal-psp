@@ -129,7 +129,7 @@ final class Mapa {
         }
         p.panelCaja(g, 10, 22, 460, 232);
         g.setColor(0x7fe8f4);
-        g.drawString("MAPA DEL CRÁTER   explorado " + pct + "%", 20, 27, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, "MAPA DEL CRÁTER   explorado " + pct + "%", 20, 27, Graphics.TOP | Graphics.LEFT);
         // the cells, a row at a time in runs of one colour
         for (int j = 0; j < N; j++) {
             int i = 0;
@@ -164,7 +164,7 @@ final class Mapa {
             if (p.sbPuesta[i]) {
                 g.setColor(Partida.COLOR_SENAL);
                 g.drawRect(mx(p.sbX[i]) - 2, my(p.sbZ[i]) - 2, 4, 4);
-                g.drawString("" + (i + 1), mx(p.sbX[i]) + 4, my(p.sbZ[i]) - 5, Graphics.TOP | Graphics.LEFT);
+                Iconos.texto(g, "" + (i + 1), mx(p.sbX[i]) + 4, my(p.sbZ[i]) - 5, Graphics.TOP | Graphics.LEFT);
             }
         }
         if (p.hayBase) {
@@ -204,15 +204,15 @@ final class Mapa {
             leyenda(g, lx + (i % 2) * 112, ly + 104 + (i / 2) * 14, colorBioma(zonas[i]), Mundo.nombreBioma(zonas[i]));
         }
         g.setColor(0x9fc4cc);
-        g.drawString("Zona: " + Mundo.nombreBioma(Terreno.bioma(p.px, p.pz)) + "   " + (int) -p.py + " m", lx, ly + 164,
+        Iconos.texto(g, "Zona: " + Mundo.nombreBioma(Terreno.bioma(p.px, p.pz)) + "   " + (int) -p.py + " m", lx, ly + 164,
                 Graphics.TOP | Graphics.LEFT);
-        g.drawString("Norte arriba     O volver", lx, ly + 180, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, "Norte arriba     (O) volver", lx, ly + 180, Graphics.TOP | Graphics.LEFT);
     }
 
     private static void leyenda(Graphics g, int x, int y, int c, String s) {
         g.setColor(c);
         g.fillRect(x, y + 2, 7, 7);
         g.setColor(0xd8ecf0);
-        g.drawString(s, x + 12, y, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, s, x + 12, y, Graphics.TOP | Graphics.LEFT);
     }
 }

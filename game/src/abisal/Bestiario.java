@@ -381,7 +381,7 @@ final class Bestiario {
     void dibujar(Graphics g, Partida p) {
         p.panelCaja(g, 20, 20, 440, 232);
         g.setColor(0x7fe8f4);
-        g.drawString("BESTIARIO  " + total() + "/" + N, 30, 28, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, "BESTIARIO  " + total() + "/" + N, 30, 28, Graphics.TOP | Graphics.LEFT);
         int vis = 14;
         int ini = Math.max(0, Math.min(N - vis, sel - vis / 2));
         for (int k = 0; k < vis && ini + k < N; k++) {
@@ -393,29 +393,29 @@ final class Bestiario {
             }
             int gr = grupo(i);
             g.setColor(conocido[i] ? colorGrupo(gr) : 0x5a7a84);
-            g.drawString(conocido[i] ? NOMBRE[i] : "- - - - -", 32, y, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, conocido[i] ? NOMBRE[i] : "- - - - -", 32, y, Graphics.TOP | Graphics.LEFT);
         }
         // the entry
         g.setColor(0x0b2430);
         g.fillRect(194, 44, 258, 180);
         if (conocido[sel]) {
             g.setColor(0xffffff);
-            g.drawString(NOMBRE[sel], 202, 50, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, NOMBRE[sel], 202, 50, Graphics.TOP | Graphics.LEFT);
             int gra = grupo(sel);
             g.setColor(colorGrupo(gra));
-            g.drawString(GRUPO[gra], 202, 64, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, GRUPO[gra], 202, 64, Graphics.TOP | Graphics.LEFT);
             g.setColor(0xd8ecf0);
             String[] t = LINEAS[sel];
             for (int i = 0; i < t.length; i++) {
-                g.drawString(t[i], 202, 84 + i * 14, Graphics.TOP | Graphics.LEFT);
+                Iconos.texto(g, t[i], 202, 84 + i * 14, Graphics.TOP | Graphics.LEFT);
             }
         } else {
             g.setColor(0x6a8a94);
-            g.drawString("Sin registrar.", 202, 50, Graphics.TOP | Graphics.LEFT);
-            g.drawString("Equipa el escáner de mano y", 202, 70, Graphics.TOP | Graphics.LEFT);
-            g.drawString("mantenlo (L) apuntando a algo.", 202, 84, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, "Sin registrar.", 202, 50, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, "Equipa el escáner de mano y", 202, 70, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, "mantenlo (L) apuntando a algo.", 202, 84, Graphics.TOP | Graphics.LEFT);
         }
         g.setColor(0x9fc4cc);
-        g.drawString("arriba/abajo elegir   <- -> saltar   O volver", 30, 236, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, "arriba/abajo elegir   <- -> saltar   (O) volver", 30, 236, Graphics.TOP | Graphics.LEFT);
     }
 }

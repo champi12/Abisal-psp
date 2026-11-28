@@ -86,6 +86,24 @@ public final class Peces {
         }
         return false;
     }
+    /**
+     * A big hunter nearby (a mid-sized hunter or a giant): the fish swim away from it and
+     * fewer new ones come, so the water thins out on its own (never emptied: at least 40 %
+     * stay) and fills up again once it is gone. Fewer fish around a big model also keeps
+     * the frame rate up.
+     */
+    private boolean amenaza;
+    private float amX, amY, amZ;
+    /** seconds a fish keeps fleeing from the hunter */
+    private final float[] escapa = new float[N];
+
+    void amenaza(boolean hay, float x, float y, float z) {
+        amenaza = hay;
+        amX = x;
+        amY = y;
+        amZ = z;
+    }
+
     /** puffer urchins: how inflated each one is (0-1) */
     final float[] hinchado = new float[N];
     private final Transform t = new Transform();
@@ -625,11 +643,19 @@ public final class Peces {
             }
             return;
         }
+        int vivos = 0;
+        for (int i = 0; i < N; i++) {
+            if (vivo[i]) {
+                vivos++;
+            }
+        }
         for (int i = 0; i < N; i++) {
             // the expensive terrain queries run every 8 frames per fish, staggered
             boolean consultar = ((tic + i) & 7) == 0;
             if (!vivo[i]) {
-                if (azar() < 0.045f) {
+                // with a hunter about, most new fish keep away (but never below 40 %)
+                boolean evita = amenaza && vivos > N * 2 / 5 && azar() < 0.7f;
+                if (!evita && azar() < 0.045f) {
                     nacer(i, px, py, pz);
                     objetivo[i] = dir[i];
                     velAct[i] = vel[i] * 0.5f;
@@ -710,6 +736,19 @@ public final class Peces {
                 if (Math.abs(tumbo[i]) < 0.5f) {
                     tumbo[i] = 0;
                 }
+            }
+            // a hunter within 25 m: away from it, fast, for a few seconds
+            if (amenaza && consultar && e != 13 && e != 14) {
+                float hx2 = x[i] - amX, hz2 = z[i] - amZ, hy2 = y[i] - amY;
+                if (hx2 * hx2 + hz2 * hz2 + hy2 * hy2 < 25 * 25) {
+                    escapa[i] = 4;
+                    objetivo[i] = j2me.FMath.atan2(hz2, hx2) * 57.29578f;
+                }
+            }
+            if (escapa[i] > 0) {
+                escapa[i] -= dt;
+                giroMax = Math.max(giroMax, 200);
+                v *= 2.2f;
             }
             boolean huye = e != 8 && e != 13 && e != 14
                     && (miedo[i] > 0 || (d2 < 4.5f * 4.5f && e != 4 && e != 6 && e != 7 && e != 10 && e != 12));
@@ -914,6 +953,32 @@ public final class Peces {
             }
         }
         return mejor;
+    }
+
+    /**
+     * The vehicles' wave (pressure or resonance) at (x, y, z), radius r: every fish and
+     * creature of the fauna inside takes two blows; the small ones die, the rest flee.
+     * Returns how many it reached.
+     */
+    int onda(float px, float py, float pz, float r) {
+        int n = 0;
+        float r2 = r * r;
+        for (int i = 0; i < N; i++) {
+            if (!vivo[i]) {
+                continue;
+            }
+            float ox = x[i] - px, oy = y[i] - py, oz = z[i] - pz;
+            if (ox * ox + oy * oy + oz * oz < r2) {
+                n++;
+                vida[i] -= 2;
+                if (vida[i] <= 0) {
+                    vivo[i] = false;
+                } else {
+                    miedo[i] = 8;
+                }
+            }
+        }
+        return n;
     }
 
     /** the fish in front of the diver within knife reach, or -1 */

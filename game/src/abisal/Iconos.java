@@ -17,6 +17,72 @@ final class Iconos {
     private Iconos() {
     }
 
+    /** the button marks written in the game's texts and the icon each one becomes */
+    private static final String[] MARCA = { "[]", "(L)", "(R)", "/\\", "(O)", "(X)", "(START)" };
+    private static final int[] ICONO = { CUADRADO, L, R, TRIANGULO, CIRCULO, X, START };
+
+    /** the mark that starts at position i of s (index in MARCA), or -1 */
+    private static int marcaEn(String s, int i) {
+        for (int k = 0; k < MARCA.length; k++) {
+            if (s.startsWith(MARCA[k], i)) {
+                return k;
+            }
+        }
+        return -1;
+    }
+
+    /** width in pixels of a text with its marks drawn as icons */
+    static int ancho(Graphics g, String s) {
+        javax.microedition.lcdui.Font f = g.getFont();
+        int w = 0, ini = 0, n = s.length();
+        for (int i = 0; i < n; i++) {
+            int k = marcaEn(s, i);
+            if (k >= 0) {
+                w += f.substringWidth(s, ini, i - ini) + ANCHO[ICONO[k]] + 2;
+                i += MARCA[k].length() - 1;
+                ini = i + 1;
+            }
+        }
+        return w + f.substringWidth(s, ini, n - ini);
+    }
+
+    /**
+     * Draws a text like drawString (anchor TOP with LEFT, HCENTER or RIGHT), but every button
+     * mark ([] (L) (R) /\ (O) (X) (START)) is drawn as the PSP button's icon, as on the
+     * console, instead of the brackets. Texts without marks cost nothing extra (no garbage:
+     * the pieces are drawn with drawSubstring).
+     */
+    static void texto(Graphics g, String s, int x, int y, int anchor) {
+        if (s.indexOf('[') < 0 && s.indexOf('(') < 0 && s.indexOf('/') < 0) {
+            g.drawString(s, x, y, anchor);
+            return;
+        }
+        if ((anchor & Graphics.HCENTER) != 0) {
+            x -= ancho(g, s) / 2;
+        } else if ((anchor & Graphics.RIGHT) != 0) {
+            x -= ancho(g, s);
+        }
+        javax.microedition.lcdui.Font f = g.getFont();
+        int color = g.getColor();
+        int ini = 0, n = s.length();
+        for (int i = 0; i < n; i++) {
+            int k = marcaEn(s, i);
+            if (k >= 0) {
+                if (i > ini) {
+                    g.drawSubstring(s, ini, i - ini, x, y, Graphics.TOP | Graphics.LEFT);
+                    x += f.substringWidth(s, ini, i - ini);
+                }
+                x += dibujar(g, x, y - 2, ICONO[k]) + 2;
+                g.setColor(color);
+                i += MARCA[k].length() - 1;
+                ini = i + 1;
+            }
+        }
+        if (ini < n) {
+            g.drawSubstring(s, ini, n - ini, x, y, Graphics.TOP | Graphics.LEFT);
+        }
+    }
+
     /** draws icon b with its top-left at (x, y); returns its width */
     static int dibujar(Graphics g, int x, int y, int b) {
         if (img[b] == null) {

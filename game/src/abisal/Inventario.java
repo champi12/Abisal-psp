@@ -149,7 +149,7 @@ public final class Inventario {
             new Receta(1, "Botiquín", "+50 salud (PDA, X)", new int[] { BULBO, 2, CORAL, 1, FIBRA, 1 }, BOTIQUIN, -1),
             // tools
             new Receta(2, "Cuchillo", "corta coral y algas, ataca", new int[] { TITANIO, 1, CUARZO, 1 }, -1, H_CUCHILLO),
-            new Receta(2, "Linterna", "L encender/apagar (gasta batería)", new int[] { BATERIA, 1, VIDRIO, 1 }, -1,
+            new Receta(2, "Linterna", "(L) encender/apagar (gasta batería)", new int[] { BATERIA, 1, VIDRIO, 1 }, -1,
                     H_LINTERNA),
             new Receta(1, "Tanque de O2 mejorado", "75 s de oxígeno", new int[] { CERAMICA, 1, LAMINA, 1 }, -1, H_TANQUE),
             new Receta(1, "Aletas", "nadas un 30% más rápido", new int[] { BIOPOLIMERO, 1, CUERDA, 1 }, -1, H_ALETAS),

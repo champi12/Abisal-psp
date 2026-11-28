@@ -10,7 +10,7 @@ public final class Juego extends GameCanvas implements Runnable {
     public static final int W = 480;
     public static final int H = 272;
     static final int FPS = 30;
-    public static final String VERSION = "0.56";
+    public static final String VERSION = "0.57";
 
     static final int TITULO = 0, CARGANDO = 1, JUGANDO = 2, GALERIA = 3;
 
@@ -196,7 +196,7 @@ public final class Juego extends GameCanvas implements Runnable {
             g.setColor(0x041420);
             g.fillRect(0, 0, W, H);
             g.setColor(0x7fe8f4);
-            g.drawString("Cargando el océano...", W / 2, H / 2 - 5, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, "Cargando el océano...", W / 2, H / 2 - 5, Graphics.TOP | Graphics.HCENTER);
             in.finFrame();
             flushGraphics();
             fondoTitulo = null;
@@ -265,22 +265,22 @@ public final class Juego extends GameCanvas implements Runnable {
     private void dibujarTitulo(Graphics g) {
         g.setFont(Font.getFont(Font.FACE_SYSTEM, Font.STYLE_BOLD, Font.SIZE_LARGE));
         g.setColor(0x06141c);
-        g.drawString("A B I S A L", W / 2 + 2, 30, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, "A B I S A L", W / 2 + 2, 30, Graphics.TOP | Graphics.HCENTER);
         g.setColor(0xe8fbff);
-        g.drawString("A B I S A L", W / 2, 28, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, "A B I S A L", W / 2, 28, Graphics.TOP | Graphics.HCENTER);
         g.setFont(Font.getDefaultFont());
         g.setColor(0x9fe6f0);
-        g.drawString("Supervivencia en el océano de Talassa", W / 2, 54, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, "Supervivencia en el océano de Talassa", W / 2, 54, Graphics.TOP | Graphics.HCENTER);
         String[] op = opciones;
         int y0 = H - 20 - op.length * 20;
         for (int i = 0; i < op.length; i++) {
             g.setColor(0x06141c);
             g.fillRect(W / 2 - 80, y0 + i * 20, 160, 16);
             g.setColor(i == selTitulo ? 0xffffff : 0x6a8a94);
-            g.drawString((i == selTitulo ? "> " : "") + op[i], W / 2, y0 + 3 + i * 20, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, (i == selTitulo ? "> " : "") + op[i], W / 2, y0 + 3 + i * 20, Graphics.TOP | Graphics.HCENTER);
         }
         g.setColor(0x9fc4cc);
-        g.drawString("v" + VERSION, W - 6, H - 12, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, "v" + VERSION, W - 6, H - 12, Graphics.TOP | Graphics.RIGHT);
     }
 
     protected void keyPressed(int k) {
