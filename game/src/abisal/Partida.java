@@ -2674,10 +2674,12 @@ public final class Partida {
                 listaPda[nPda++] = i;
             }
         }
-        // the tools only live on the equipment page
+        // the tools only live on the equipment page, and only those you hold and use: the
+        // upgrades (tanks, fins, bigger backpack, the Remora's modules, suits, base rooms, the
+        // Batel...) work by themselves from the moment they are made and take no place here
         if (pdaTab == 2) {
             for (int h = 0; h < Inventario.NH; h++) {
-                if (inv.tiene[h]) {
+                if (inv.tiene[h] && (equipoDe(1000 + h) >= 0 || armaDe(1000 + h) >= 0)) {
                     listaPda[nPda++] = 1000 + h;
                 }
             }
@@ -3151,7 +3153,9 @@ public final class Partida {
         if (in.pulso(Entrada.X)) {
             Inventario.Receta r = Inventario.RECETAS[listaFab[selFab]];
             if (inv.fabricar(r)) {
-                avisar("Fabricado: " + r.nombre);
+                boolean mejora = r.herramienta >= 0 && equipoDe(1000 + r.herramienta) < 0
+                        && armaDe(1000 + r.herramienta) < 0;
+                avisar((mejora ? "Mejora instalada: " : "Fabricado: ") + r.nombre);
                 if (r.herramienta == Inventario.H_TANQUE || r.herramienta == Inventario.H_TANQUE2) {
                     o2 = o2Max();
                 }
