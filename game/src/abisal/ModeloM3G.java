@@ -388,6 +388,64 @@ final class ModeloM3G {
                 }
             }
         }
+        // merge identical vertices (same position, normal, colour and UV): the exporter writes
+        // three of its own for every triangle, so a block model came out with three times the
+        // vertices it needs (the capsule: 5400 for 1800 triangles), and every vertex costs
+        // transform and clipping work on the GE
+        {
+            int pot = 1;
+            while (pot < n * 2) {
+                pot <<= 1;
+            }
+            int[] tabla = new int[pot];
+            for (int q = 0; q < pot; q++) {
+                tabla[q] = -1;
+            }
+            int[] remap = new int[n];
+            int m = 0;
+            for (int d = 0; d < n; d++) {
+                int h = qp[d * 3] * 73856093 ^ qp[d * 3 + 1] * 19349663 ^ qp[d * 3 + 2] * 83492791
+                        ^ qn[d * 3] * 31 ^ qn[d * 3 + 1] * 17 ^ qn[d * 3 + 2] * 7 ^ cc[d * 4] * 131 ^ cc[d * 4 + 1] * 137;
+                if (uv != null) {
+                    h ^= uv[d * 2] * 2654435 ^ uv[d * 2 + 1] * 40503;
+                }
+                h &= pot - 1;
+                int igual = -1;
+                while (tabla[h] >= 0) {
+                    int e = tabla[h];
+                    if (qp[e * 3] == qp[d * 3] && qp[e * 3 + 1] == qp[d * 3 + 1] && qp[e * 3 + 2] == qp[d * 3 + 2]
+                            && qn[e * 3] == qn[d * 3] && qn[e * 3 + 1] == qn[d * 3 + 1] && qn[e * 3 + 2] == qn[d * 3 + 2]
+                            && cc[e * 4] == cc[d * 4] && cc[e * 4 + 1] == cc[d * 4 + 1] && cc[e * 4 + 2] == cc[d * 4 + 2]
+                            && cc[e * 4 + 3] == cc[d * 4 + 3]
+                            && (uv == null || (uv[e * 2] == uv[d * 2] && uv[e * 2 + 1] == uv[d * 2 + 1]))) {
+                        igual = e;
+                        break;
+                    }
+                    h = (h + 1) & (pot - 1);
+                }
+                if (igual >= 0) {
+                    remap[d] = igual;
+                    continue;
+                }
+                if (m != d) {
+                    System.arraycopy(qp, d * 3, qp, m * 3, 3);
+                    System.arraycopy(qn, d * 3, qn, m * 3, 3);
+                    System.arraycopy(cc, d * 4, cc, m * 4, 4);
+                    if (uv != null) {
+                        System.arraycopy(uv, d * 2, uv, m * 2, 2);
+                    }
+                }
+                tabla[h] = m;
+                remap[d] = m++;
+            }
+            for (int q = 0; q < idxLuz.length; q++) {
+                idxLuz[q] = remap[idxLuz[q]];
+            }
+            for (int q = 0; q < idxBri.length; q++) {
+                idxBri[q] = remap[idxBri[q]];
+            }
+            n = m;
+        }
         // trim the arrays to the vertices really used
         qp = recorta(qp, n * 3);
         qn = recorta(qn, n * 3);

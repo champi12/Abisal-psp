@@ -91,3 +91,49 @@ def contar():
     import bpy
     for ob in sorted(bpy.data.objects, key=lambda o: o.name):
         print("PIEZA", ob.name, len(ob.data.polygons) * 2)
+
+
+class PiezaB(PiezaJ):
+    """Block style for models written with round primitives: each lathe segment becomes a
+    box (a stepped octagon - two crossed slabs - when it is wide), ellipsoids become boxes
+    and tubes become box segments. Measures stay the same."""
+
+    def _seccion(self, c, lado, largo, eje, m, aplastar=(1, 1)):
+        ax, ay = lado * aplastar[0], lado * aplastar[1]
+        if eje == 'z':
+            if lado > 0.4:
+                self.cajaJ(c, (ax, ay * 0.66, largo), m)
+                self.cajaJ(c, (ax * 0.66, ay, largo), m)
+            else:
+                self.cajaJ(c, (ax, ay, largo), m)
+        else:
+            if lado > 0.4:
+                self.cajaJ(c, (ax, largo, ay * 0.66), m)
+                self.cajaJ(c, (ax * 0.66, largo, ay), m)
+            else:
+                self.cajaJ(c, (ax, largo, ay), m)
+
+    def torno(self, perfil, lados, mats=0, eje='z', centro=(0, 0, 0), aplastar=(1, 1)):
+        cx, cy, cz = centro
+        for k in range(len(perfil) - 1):
+            (r0, a0), (r1, a1) = perfil[k], perfil[k + 1]
+            m = mats if isinstance(mats, int) else mats[min(k, len(mats) - 1)]
+            if r0 < 1e-6 or r1 < 1e-6:
+                lado = max(r0, r1) * 1.25          # a cap: a thinner slab
+            else:
+                lado = (r0 + r1) * 0.95
+            if lado < 1e-6:
+                continue
+            largo = max(abs(a1 - a0), 0.004)
+            a = (a0 + a1) / 2
+            c = (cx, cy, cz + a) if eje == 'z' else (cx, cy + a, cz)
+            self._seccion(c, lado, largo, eje, m, aplastar)
+
+    def elip(self, pos, radios, u=8, v=4, mat=0):
+        return self.cajaJ(pos, (radios[0] * 1.7, radios[1] * 1.7, radios[2] * 1.7), mat)
+
+    def tubo(self, puntos, lados, mats=0, tapas=True, ruido=0.0, semilla=0):
+        for k in range(len(puntos) - 1):
+            (x0, y0, z0, r0), (x1, y1, z1, r1) = puntos[k], puntos[k + 1]
+            m = mats if isinstance(mats, int) else mats[min(k, len(mats) - 1)]
+            palo(self, (x0, y0, z0), (x1, y1, z1), (r0 + r1) * 0.9, m)

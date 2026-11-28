@@ -1272,7 +1272,8 @@ public final class Partida {
             }
         }
         long t0 = System.currentTimeMillis();
-        if (in.pulso(Entrada.DEVLOG)) {
+        // the devlog panel (with the fps counter) only exists on the test build
+        if (in.pulso(Entrada.DEVLOG) && Log.activo()) {
             verDevlog = !verDevlog;
             Log.d("panel devlog " + (verDevlog ? "abierto" : "cerrado"));
         }

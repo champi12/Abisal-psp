@@ -4,6 +4,7 @@ la proa, mástil y planchas sueltas alrededor."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "blender"))
 from abisal_bm import *
+from abisal_deco import PiezaB   # block style: round primitives become boxes
 import random
 limpiar()
 CASCO = [material("casco1", 0x6b7073), material("casco2", 0x5f6467), material("oxido", 0x8c4a28), material("oxido2", 0x7a4426)]
@@ -13,8 +14,8 @@ PUENTE = material("puente", 0x5f6669)
 CUBIERTA = material("cubierta", 0x9aa0a2)
 CRISTAL = material("cristal", 0x2a4a56)
 MATS = CASCO + [DENTRO, BORDE, PUENTE, CUBIERTA, CRISTAL]
-p = PiezaJ("pecio#1", MATS)
-AN, PER = 19, 14
+p = PiezaB("pecio#1", MATS)
+AN, PER = 19, 8      # an octagonal hull: block style, like the Remora
 rnd = random.Random(7)
 def radio(k):
     r = 3.7 - abs(k - 9) * 0.12
@@ -25,7 +26,7 @@ for k in range(AN):
     z = -18 + k * 2
     fi, fo = [], []
     for j in range(PER + 1):
-        a = 2 * math.pi * j / PER
+        a = 2 * math.pi * (j + 0.5) / PER
         dz = rnd.uniform(-0.15, 0.15)
         r = radio(k)
         fo.append((math.cos(a) * r, math.sin(a) * r * 0.92, z + dz))
@@ -42,8 +43,8 @@ for k, sentido in ((0, -1), (AN - 1, 1)):
     p.bm.faces.new(vs).material_index = 0
 # cuadernas rotas asomando en la brecha
 for k in (7, 11):
-    for j in range(0, PER, 2):
-        a = 2 * math.pi * j / PER
+    for j in range(PER):
+        a = 2 * math.pi * (j + 0.5) / PER
         z = -18 + k * 2 + (1.2 if k == 7 else -1.2)
         p.cajaJ((math.cos(a) * 3.2, math.sin(a) * 2.9, z), (0.25, 0.25, 1.6 + rnd.random()), 5)
 # puente de mando sobre la proa, con ventanas, y mástil

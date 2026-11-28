@@ -2,12 +2,13 @@
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "blender"))
 from abisal_bm import *
+from abisal_deco import PiezaB   # block style: round primitives become boxes
 limpiar()
 METAL = material("metal", 0x8a9298)
 OSCURO = material("oscuro", 0x3a4046)
 NAR = material("naranja", 0xe8692a)
 LUZ = material("luz", 0x7aff7a, emision=6)
-p = PiezaJ("baliza#1", [METAL, OSCURO, NAR, LUZ])
+p = PiezaB("baliza#1", [METAL, OSCURO, NAR, LUZ])
 p.torno([(0.025, 0.05), (0.02, 1.2)], 6, 0, eje='y')
 for i in range(3):
     a = i * math.tau / 3

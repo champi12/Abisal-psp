@@ -39,6 +39,11 @@ public final class Log {
         ACTIVO = v == null || !v.equals("0");
     }
 
+    /** true on the test build (devlog, its panel and the fps counter); false on the public one */
+    static boolean activo() {
+        return ACTIVO;
+    }
+
     public static void d(String msg) {
         if (!ACTIVO) {
             return;

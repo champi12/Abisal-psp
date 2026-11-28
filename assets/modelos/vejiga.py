@@ -3,6 +3,7 @@ Dos variantes: vejiga#1, #2. El juego las escala al vaciarse y llenarse."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "blender"))
 from abisal_bm import *
+from abisal_deco import PiezaB   # block style: round primitives become boxes
 import random
 limpiar()
 BASE = material("base", 0x5a4a3a)
@@ -12,7 +13,7 @@ SACO2 = material("saco2", 0xa0e0b0)
 GAS = material("gas", 0x8affd0, emision=4)
 for v, sem in enumerate((1, 6)):
     rnd = random.Random(sem)
-    p = PiezaJ(f"vejiga{v}#{v + 1}", [BASE, TALLO, SACO, SACO2, GAS])
+    p = PiezaB(f"vejiga{v}#{v + 1}", [BASE, TALLO, SACO, SACO2, GAS])
     p.torno([(0.45, 0), (0.35, 0.2), (0.18, 0.45), (0.1, 0.6)], 8, 0, eje='y')
     for i in range(4):
         a = i * 1.571 + rnd.random()

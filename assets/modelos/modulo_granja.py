@@ -3,6 +3,7 @@ luminosos dentro, unido a la base por un túnel hacia -x."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "blender"))
 from abisal_bm import *
+from abisal_deco import PiezaB   # block style: round primitives become boxes
 limpiar()
 GRIS = material("gris", 0xb8bcc0)
 OSCURO = material("oscuro", 0x5a6268)
@@ -11,7 +12,7 @@ CRISTAL = material("cristal", 0x7ab8c4, rugosidad=0.1)
 ALGA = material("algas", 0x6aff8a, emision=3)
 ALGA2 = material("algas2", 0xb0ff5a, emision=3)
 TIERRA = material("tierra", 0x3a5a30)
-p = PiezaJ("granja#1", [GRIS, OSCURO, TUBO, CRISTAL, ALGA, ALGA2, TIERRA])
+p = PiezaB("granja#1", [GRIS, OSCURO, TUBO, CRISTAL, ALGA, ALGA2, TIERRA])
 p.torno([(0, 0), (2.1, 0.05), (2.2, 0.8), (1.9, 0.9), (0, 0.95)], 14, [1, 0, 0, 6], eje='y')
 p.cajaJ((-2.9, 1.4, 0), (1.4, 0.55, 0.55), 2)                               # túnel a la base
 for x in (-2.4, -3.3):

@@ -3,6 +3,7 @@ en la cima, unido a la base por un túnel hacia +x."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "blender"))
 from abisal_bm import *
+from abisal_deco import PiezaB   # block style: round primitives become boxes
 limpiar()
 GRIS = material("gris", 0xc0c4c8)
 OSCURO = material("oscuro", 0x3a4248)
@@ -11,7 +12,7 @@ TUBO = material("tunel", 0x9aa2a8)
 BORNE = material("bornes", 0xffa040, emision=4)
 CIMA = material("cima", 0xffd080, emision=5)
 FRANJA = material("franja", 0xe0702c)
-p = PiezaJ("recarga#1", [GRIS, OSCURO, BASE, TUBO, BORNE, CIMA, FRANJA])
+p = PiezaB("recarga#1", [GRIS, OSCURO, BASE, TUBO, BORNE, CIMA, FRANJA])
 p.torno([(0, 0), (2.1, 0.05), (2.2, 2.4), (1.6, 3.1), (0, 3.2)], 14, [2, 0, 0, 0], eje='y')
 p.torno([(2.22, 1.6), (2.22, 1.72)], 14, 6, eje='y')
 p.cajaJ((2.9, 1.4, 0), (1.4, 0.55, 0.55), 3)

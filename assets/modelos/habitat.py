@@ -3,6 +3,7 @@ cálidas, escotilla cian en la cima y luz roja de posición."""
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "blender"))
 from abisal_bm import *
+from abisal_deco import PiezaB   # block style: round primitives become boxes
 limpiar()
 BLANCO = material("blanco", 0xc8ccd0)
 GRIS = material("gris", 0x9aa2a8)
@@ -11,7 +12,7 @@ VENTANA = material("ventanas", 0xffe0a0, emision=4)
 CIAN = material("escotilla", 0x5ff0ff, emision=4)
 ROJA = material("roja", 0xff5a3a, emision=5)
 NARANJA = material("franja", 0xe0702c)
-p = PiezaJ("habitat#1", [BLANCO, GRIS, OSCURO, VENTANA, CIAN, ROJA, NARANJA])
+p = PiezaB("habitat#1", [BLANCO, GRIS, OSCURO, VENTANA, CIAN, ROJA, NARANJA])
 p.torno([(0, 1.2), (2.9, 1.3), (3.0, 1.8), (3.0, 3.8), (2.6, 4.4), (0.9, 4.7), (0, 4.75)], 16, [2, 1, 0, 0, 1, 1], eje='y')
 p.torno([(3.02, 2.0), (3.02, 2.12)], 16, 6, eje='y')
 p.torno([(3.02, 3.2), (3.02, 3.28)], 16, 2, eje='y')
