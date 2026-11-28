@@ -50,7 +50,7 @@ public final class Partida {
     private int tutorial;
     private boolean tutPda, tutSuperficie;
     private float tutX, tutZ;
-    static final String[] TUTORIAL = { "Mira con el stick (o la cruceta) y nada con X hacia donde miras",
+    static final String[] TUTORIAL = { "Mira con el stick (o la cruceta) y nada con (X) hacia donde miras",
             "Junto al módulo hay cuarzo, titanio y cobre: recógelos con [] (cuchillo y linterna)",
             "El O2 se gasta bajo el agua: sube a la superficie a respirar",
             "Abre la PDA con /\\: inventario, comida, agua y la misión" };
