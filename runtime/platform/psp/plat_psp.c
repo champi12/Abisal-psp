@@ -28,6 +28,8 @@ PSP_HEAP_THRESHOLD_SIZE_KB(6144);
 
 #define JAVA_THREAD_PRIO 0x20
 #define AUDIO_THREAD_PRIO 0x12
+/* the streaming reader: above the game, below the mixer */
+#define STREAM_THREAD_PRIO 0x16
 
 static char base_dir[256] = "ms0:/PSP/GAME/ABISAL";
 static char data_dir[300];
@@ -601,11 +603,26 @@ static int audio_thread(SceSize args, void *argp) {
     return 0;
 }
 
+/* reads the streamed sounds (the music) ahead into the mixer's rings, so the audio
+ * thread itself never waits for the Memory Stick */
+static int stream_thread(SceSize args, void *argp) {
+    (void)args;
+    (void)argp;
+    for (;;) {
+        mixer_stream_step();
+        sceKernelDelayThread(8000);
+    }
+    return 0;
+}
+
 void plat_audio_init(void) {
     mixer_init();
     SceUID th = sceKernelCreateThread("audio", audio_thread, AUDIO_THREAD_PRIO, 0x10000,
                                       PSP_THREAD_ATTR_USER, NULL);
     if (th >= 0) sceKernelStartThread(th, 0, NULL);
+    SceUID st = sceKernelCreateThread("lector_audio", stream_thread, STREAM_THREAD_PRIO, 0x4000,
+                                      PSP_THREAD_ATTR_USER, NULL);
+    if (st >= 0) sceKernelStartThread(st, 0, NULL);
 }
 
 /* ---- entry point ------------------------------------------------------------------ */

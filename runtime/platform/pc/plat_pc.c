@@ -274,6 +274,7 @@ static void *audio_thread(void *arg) {
     int16_t buf[2 * 441];
     int64_t next = plat_ticks_us();
     for (;;) {
+        mixer_stream_step();
         mixer_render(buf, 441);
         if (audio_on) win_audio_feed(buf, 441);
         if (wav) {

@@ -1,4 +1,6 @@
-"""Manos y herramientas en primera persona (14 piezas en un archivo).
+"""Manos y herramientas en primera persona (14 piezas en un archivo), en estilo bloque:
+cada cilindro y cada esfera se hace caja (sección cuadrada), y los dedos que rodean el
+mango son tramos de caja. Antes eran 7400 triángulos pegados a la cámara.
 
 Mismas medidas que las manos hechas por código, para que las animaciones del juego sirvan
 igual: el mango de cada herramienta va a lo largo del eje Z (la herramienta apunta a -Z),
@@ -12,6 +14,31 @@ Piezas: 1 cuchillo, 2 linterna, 3 boya, 4 mano izquierda vacía, 5 mano derecha 
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "blender"))
 from abisal_bm import *
+from abisal_deco import palo
+
+
+class PiezaB(PiezaJ):
+    """block style: lathe profiles and ellipsoids become boxes, measures unchanged"""
+
+    def torno(self, perfil, lados, mats=0, eje='z', centro=(0, 0, 0), aplastar=(1, 1)):
+        cx, cy, cz = centro
+        for k in range(len(perfil) - 1):
+            (r0, a0), (r1, a1) = perfil[k], perfil[k + 1]
+            m = mats if isinstance(mats, int) else mats[min(k, len(mats) - 1)]
+            largo = abs(a1 - a0)
+            if r0 < 1e-6 or r1 < 1e-6:
+                lado = max(r0, r1) * 1.25          # a cap: a thinner slab
+            else:
+                lado = (r0 + r1) * 0.9             # a square that fills the round section
+            largo = max(largo, 0.004)
+            a = (a0 + a1) / 2
+            if eje == 'z':
+                self.cajaJ((cx, cy, cz + a), (lado * aplastar[0], lado * aplastar[1], largo), m)
+            else:
+                self.cajaJ((cx, cy + a, cz), (lado * aplastar[0], largo, lado * aplastar[1]), m)
+
+    def elip(self, pos, radios, u=8, v=4, mat=0):
+        return self.cajaJ(pos, (radios[0] * 1.7, radios[1] * 1.7, radios[2] * 1.7), mat)
 
 limpiar()
 GUANTE = material("guante", 0x2c4250, rugosidad=0.8)
@@ -43,31 +70,14 @@ ARM = 0.105  # tamaño fijo del brazo: el izquierdo y el derecho iguales
 
 
 def arco(p, cx, cy, z, radio, grosor, a0, a1, segs, mat, lados=5):
-    """un tramo de toro alrededor del eje Z (un dedo que rodea el mango)"""
+    """a finger (or a ring) around the Z axis: block segments from angle a0 to a1"""
+    n = max(2, (segs + 1) // 2)
     pts = []
-    for i in range(segs + 1):
-        a = math.radians(a0 + (a1 - a0) * i / segs)
-        pts.append((cx + math.cos(a) * radio, cy + math.sin(a) * radio, a))
-    anillos = []
-    for (x, y, a) in pts:
-        fila = []
-        for k in range(lados):
-            t = k * math.tau / lados
-            # el tubo: dirección radial (cos a, sin a) y el eje Z
-            dx, dy, dz = math.cos(a) * math.cos(t) * grosor, math.sin(a) * math.cos(t) * grosor, math.sin(t) * grosor
-            fila.append(p.bm.verts.new(J(x + dx, y + dy, z + dz)))
-        anillos.append(fila)
-    for i in range(segs):
-        for k in range(lados):
-            q = (k + 1) % lados
-            f = p.bm.faces.new((anillos[i][k], anillos[i][q], anillos[i + 1][q], anillos[i + 1][k]))
-            f.material_index = mat
-    # puntas redondeadas
-    for extremo, sentido in ((anillos[0], -1), (anillos[-1], 1)):
-        try:
-            p.bm.faces.new(extremo if sentido > 0 else list(reversed(extremo))).material_index = mat
-        except ValueError:
-            pass
+    for i in range(n + 1):
+        a = math.radians(a0 + (a1 - a0) * i / n)
+        pts.append((cx + math.cos(a) * radio, cy + math.sin(a) * radio, z))
+    for i in range(n):
+        palo(p, pts[i], pts[i + 1], grosor * 1.8, mat)
 
 
 def guante(p, cx, r, izquierda):
@@ -86,10 +96,8 @@ def guante(p, cx, r, izquierda):
         fz = -0.045 + i * 0.027
         grosor = (0.0115 + extra * 0.45) * k + 0.001
         anillo = (r + 0.011 + extra * 0.55) * k + 0.002
-        arco(p, cx, -0.004, fz, anillo, grosor, 115, 420, 5, D, lados=4)
-        # nudillo y yema más claras
-        p.elip((cx + (anillo + 0.001) * math.cos(math.radians(380)), -0.004 + (anillo + 0.001) * math.sin(math.radians(380)), fz),
-               (0.009 + extra * 0.2, 0.009 + extra * 0.2, 0.01), 3, 2, P)
+        # (block style: three segments per finger, alternating shades)
+        arco(p, cx, -0.004, fz, anillo, grosor, 115, 420, 5, D if i % 2 == 0 else G, lados=4)
     # cresta de nudillos sobre el dorso
     p.elip((cx + 0.004, 0.013, -0.028), (d / 2, 0.009, 0.045), 5, 2, G)
     # pulgar: dos falanges sobre el mango (a la altura del puño, no del mango)
@@ -97,13 +105,13 @@ def guante(p, cx, r, izquierda):
     p.elip((cx - 0.004, R + 0.01, -0.044), (0.012, 0.009, 0.018), 4, 2, P)
     # muñeca y puño del traje con su anillo de cierre
     p.torno([(0.05, 0.09), (0.054, 0.15)], 8, G, centro=(cx + 0.008, -0.008, 0), aplastar=(1, 1))
-    p.torno([(0.062, 0.155), (0.064, 0.175), (0.06, 0.18)], 8, [OS, OS], centro=(cx + 0.012, -0.008, 0))
+    p.torno([(0.062, 0.155), (0.064, 0.18)], 8, OS, centro=(cx + 0.012, -0.008, 0))
     p.torno([(0.064, 0.18), (0.066, 0.28)], 8, M, centro=(cx + 0.012, -0.008, 0))
     p.cajaJ((cx + 0.012, ARM / 2 + 0.012, 0.2), (ARM + 0.02, 0.01, 0.035), N)       # franja naranja del puño
     # antebrazo dentro de la manga, hasta el codo (fuera de pantalla)
     # la manga acaba en z = 0,74: más allá queda fuera de la pantalla (y detrás del plano
     # cercano de la cámara de las manos, lo que obligaría a recortarla cada frame)
-    p.torno([(0.066, 0.28), (0.072, 0.5), (0.075, 0.74), (0, 0.745)], 8, M, centro=(cx + 0.012, -0.012, 0))
+    p.torno([(0.068, 0.28), (0.073, 0.74)], 8, M, centro=(cx + 0.012, -0.012, 0))
     p.cajaJ((cx + 0.012, -0.012 + 0.075, 0.5), (0.016, 0.012, 0.44), N)                # franja a lo largo
     p.cajaJ((cx + 0.012, -0.012 - 0.075, 0.5), (0.014, 0.01, 0.42), C)                 # costura de abajo
     if izquierda:
@@ -113,7 +121,7 @@ def guante(p, cx, r, izquierda):
 
 
 def pieza(nombre, num, cx, r, izquierda, extra):
-    p = PiezaJ(f"{nombre}#{num}", MATS)
+    p = PiezaB(f"{nombre}#{num}", MATS)
     guante(p, cx, r, izquierda)
     if extra:
         extra(p)
@@ -305,12 +313,12 @@ pieza("arpon_vacio", 7, 0.02, 0.02, False, arpon(False))
 pieza("bengala", 8, 0.0, 0.042, True, bengala)
 pieza("soldador", 9, 0.0, 0.042, True, soldador)
 pieza("impulsor", 10, 0.0, 0.042, True, impulsor)
-h = PiezaJ("helice#11", MATS)
+h = PiezaB("helice#11", MATS)
 helice(h)
 h.crear()
 pieza("escaner", 12, 0.0, 0.042, True, escaner)
 pieza("vara", 13, 0.02, 0.02, False, vara)
-s = PiezaJ("saeta#14", MATS)
+s = PiezaB("saeta#14", MATS)
 s.torno([(0.006, 0.45), (0.006, -0.45)], 5, B)
 for (dx, dy) in ((0.03, 0.004), (0.004, 0.03)):
     s.cajaJ((0, 0, -0.42), (dx, dy, 0.04), N)

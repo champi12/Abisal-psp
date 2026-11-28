@@ -478,7 +478,11 @@ public final class Peces {
         if ((e == 11 || e == 14) && !noche) {
             return false;
         }
-        return viveEn(e, Terreno.bioma(x, z));
+        if (viveEn(e, Terreno.bioma(x, z))) {
+            return true;
+        }
+        // inside the blend band a fish of the zone across the border is at home too
+        return Terreno.margen(x, z) < Terreno.BANDA && viveEn(e, Terreno.vecina(x, z));
     }
 
     private void nacer(int i, float px, float py, float pz) {
@@ -515,6 +519,20 @@ public final class Peces {
             return;
         }
         int bio = Terreno.bioma(nx, nz);
+        // the borders between zones are slopes and cliffs: few fish there, and half of them
+        // from the zone on the other side (a forest shoal does not belong half way down to
+        // the thermal vents)
+        float margen = Terreno.margen(nx, nz);
+        if (margen < Terreno.BANDA * 2) {
+            int otra = Terreno.vecina(nx, nz);
+            if (azar() < 0.65f || otra == Terreno.VACIO) {
+                vivo[i] = false;
+                return;
+            }
+            if (margen < Terreno.BANDA && azar() < 0.5f) {
+                bio = otra;
+            }
+        }
         float r = azar();
         // mix of each zone's own species
         boolean hayPastor = false, hayTortuga = false;

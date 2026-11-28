@@ -148,6 +148,21 @@ public final class Terreno {
         return z1;
     }
 
+    /**
+     * How far (x, z) is inside its zone: the gap between the scores of the nearest and the
+     * second nearest zone (0 right on the border; under BANDA the relief of both blends).
+     */
+    static float margen(float x, float z) {
+        zonas(x, z);
+        return s2 - s1;
+    }
+
+    /** the second nearest zone (the neighbour across the closest border) */
+    static int vecina(float x, float z) {
+        zonas(x, z);
+        return z2;
+    }
+
     /** the centre (seed) of a zone */
     public static float centroX(int zona) {
         return ZX[zona];
