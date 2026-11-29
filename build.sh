@@ -78,6 +78,7 @@ else
     fi
     mkdir -p "$B/psp"
     python3 "$ROOT/tools/assets/make_icon.py" "$B/psp/ICON0.PNG" || true
+    rm -f "$B/psp/EBOOT.PBP"   # repacked every time: the icon or the menu picture may have changed
     make -C "$B/psp" -f "$ROOT/Makefile.psp" -j"$JOBS" ROOT="$ROOT" GEN="$B/gen"
     if [ "${PRUEBA:-1}" = "0" ]; then
         DEST="$B/psp/PSP/GAME/ABISAL"

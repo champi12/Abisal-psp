@@ -78,9 +78,10 @@ int plat_audio_play(const plat_sound *s, int loops, int volume) {
         }
     }
     if (!v) {
-        /* steal the voice that has played longest (never one the reader is using) */
+        /* steal the one-shot that has played longest; never an endless loop (the music,
+         * the Remora's hum: stealing them silenced them for good), never one being read */
         for (int i = 0; i < MAX_VOICES; i++) {
-            if (voices[i].busy) continue;
+            if (voices[i].busy || voices[i].loops < 0) continue;
             if (!v || voices[i].played_frames > v->played_frames) v = &voices[i];
         }
     }

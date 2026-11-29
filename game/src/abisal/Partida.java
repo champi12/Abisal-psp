@@ -109,6 +109,15 @@ public final class Partida {
     final Hostiles hostiles;
     /** status effects (seconds left) */
     float veneno, aturdido, ceguera, vision, mareo, boya;
+    /**
+     * More states: burns (lava, sulphur), bleeding (the glass spear), a corroded suit that
+     * leaks air (the spitter's acid), food poisoning (too much raw fish: dizzy, the controls
+     * the wrong way round) and two good ones from raw fish (agile fins, slow lungs).
+     * The antidote cures every bad one.
+     */
+    float quemado, sangrado, corrosion, intox, agil, pulmones;
+    /** raw fish eaten lately (one forgotten every two minutes) */
+    private float crudos, crudosT;
 
     /** time of the last blow (causaMuerte only counts if it was recent) */
     private float causaT = -99;
@@ -123,6 +132,12 @@ public final class Partida {
         }
         if (veneno > 0) {
             return "El veneno acabo contigo";
+        }
+        if (quemado > 0) {
+            return "Las quemaduras acabaron contigo";
+        }
+        if (sangrado > 0) {
+            return "Te desangraste";
         }
         if (agua <= 0 && comida <= 0) {
             return "Hambre y sed";
@@ -187,7 +202,7 @@ public final class Partida {
     final float[] bgX = new float[NBG], bgY = new float[NBG], bgZ = new float[NBG], bgVX = new float[NBG],
             bgVY = new float[NBG], bgVZ = new float[NBG], bgT = new float[NBG];
     static final float BENGALA_T = 90;
-    private final Light luzBengala = new Light();
+    private final Light luzBengala = new Light(), luzBengala2 = new Light();
     private float soldarSon, chispaT;
 
     boolean equipable(int e) {
@@ -472,6 +487,67 @@ public final class Partida {
             Sonido.tocar(Sonido.VENENO);
         }
         veneno = Math.max(veneno, s);
+    }
+
+    static final String[] ESTADO_NOMBRE = { "ENVENENADO", "QUEMADURAS", "SANGRANDO", "TRAJE CORROÍDO",
+            "INTOXICADO", "ATURDIDO", "MAREADO", "VISIÓN NOCTURNA", "ÁGIL", "PULMONES LENTOS" };
+    static final int[] ESTADO_COLOR = { 0xd070ff, 0xffa040, 0xff4040, 0xb8ff40, 0xa0ff80, 0x8ae0ff, 0xd0a0ff,
+            0x6affc0, 0x80ffff, 0x80c0ff };
+
+    /** an ink squid's squirt: a dark cloud over the mask for a few seconds */
+    float tinta;
+
+    void entintar(float s) {
+        tinta = Math.max(tinta, s);
+        avisar("Un tintero te llena la máscara de tinta!");
+    }
+
+    /** the uranium cells halve every tool's battery drain */
+    private float pilas() {
+        return inv.tiene[Inventario.H_PILAS] ? 0.5f : 1;
+    }
+
+    void quemar(float s) {
+        if (quemado <= 0 && !enRemora) {
+            avisar("Te quemas! (cura: antídoto)");
+        }
+        if (!enRemora) {
+            quemado = Math.max(quemado, s);
+        }
+    }
+
+    void sangrar(float s) {
+        if (!enRemora) {
+            sangrado = Math.max(sangrado, s);
+        }
+    }
+
+    void corroer(float s) {
+        if (!enRemora) {
+            if (corrosion <= 0) {
+                avisar("El ácido corroe tu traje: pierdes aire");
+            }
+            corrosion = Math.max(corrosion, s);
+        }
+    }
+
+    /** cures every bad state (the antidote) */
+    void curarEstados() {
+        veneno = quemado = sangrado = intox = 0; // (not the suit's corrosion: that is the suit)
+        mareo = Math.min(mareo, 1);
+        crudos = 0;
+    }
+
+    /** a raw fish eaten: three in a short while and the stomach turns */
+    private void comerCrudo() {
+        crudos++;
+        crudosT = 0;
+        if (crudos >= 3) {
+            crudos = 0;
+            intox = 30;
+            avisar("Demasiado pescado crudo: intoxicado (mareos, controles invertidos)");
+            Sonido.tocar(Sonido.VENENO);
+        }
     }
 
     void aturdir(float s) {
@@ -982,7 +1058,12 @@ public final class Partida {
         luzBengala.setMode(Light.OMNI);
         luzBengala.setColor(0xff7050);
         luzBengala.setIntensity(3.0f);
-        luzBengala.setAttenuation(1, 0.08f, 0.02f);
+        // a wide, soft falloff: the light is per vertex and the floor's cells are 4 m, so a
+        // tight light left whole triangles dark right next to the flare
+        luzBengala.setAttenuation(1, 0.03f, 0.008f);
+        luzBengala2.setMode(Light.OMNI);
+        luzBengala2.setColor(0xff7050);
+        luzBengala2.setAttenuation(1, 0.03f, 0.008f);
         manoVacia = mm != null ? mm[3] : Modelos.manoBoya(fog, false);
         haz = Modelos.hazLinterna(fog);
         haz2 = Modelos.hazLinterna2(fog);
@@ -1386,6 +1467,11 @@ public final class Partida {
         } else {
             giroVel = 0;
             alabeo = 0;
+            if (intox > 0) {
+                // food poisoning: the world spins the wrong way
+                lx = -lx;
+                ly = -ly;
+            }
             yaw -= lx * 110 * dt;
             pitch -= ly * 80 * dt;
         }
@@ -1430,10 +1516,10 @@ public final class Partida {
         // swim: X / up = forward along the view, circle / down = back, left/right = strafe,
         // R = up, L = down
         float ax = 0, ay = 0, az = 0;
-        float aletas = enRemora
+        float aletas = enRemora && motorCortado > 0 ? 0 : enRemora
                 ? REMORA_VEL / VEL * (inv.tiene[Inventario.H_TURBO] ? 1.2f : 1)
                         * (inv.tiene[Inventario.H_BATEL] ? 1.12f : 1)
-                : (inv.tiene[Inventario.H_ALETAS] ? 1.15f : 1f);
+                : (inv.tiene[Inventario.H_ALETAS] ? 1.15f : 1f) * (agil > 0 ? 1.25f : 1f);
         boolean cr = Opciones.cruceta;
         // you swim where you look: X only (up/down by looking up/down, like the original)
         float adelante = aletas * (in.tiene(Entrada.X) ? 1 : 0) * (aturdido > 0 ? 0.3f : 1);
@@ -1704,20 +1790,20 @@ public final class Partida {
         // each battery tool drains its own charge (slowly: a charge lasts a long dive)
         if (equipo == EQ_LINTERNA && linterna) {
             // ~14 min of light; the upgrade ~21 min
-            carga[0] = Math.max(0, carga[0] - (inv.tiene[Inventario.H_LINTERNA2] ? 0.08f : 0.12f) * dt);
+            carga[0] = Math.max(0, carga[0] - (inv.tiene[Inventario.H_LINTERNA2] ? 0.08f : 0.12f) * dt * pilas());
             if (carga[0] <= 0) {
                 linterna = false;
                 avisar("Batería de la linterna agotada");
             }
         }
         if (equipo == EQ_ESCANER && escObjetivo >= 0 && escProgreso > 0) {
-            carga[1] = Math.max(0, carga[1] - 0.45f * dt);
+            carga[1] = Math.max(0, carga[1] - 0.45f * dt * pilas());
         }
         if (equipo == EQ_SOLDADOR && chispaT > 0) {
-            carga[2] = Math.max(0, carga[2] - 0.3f * dt);
+            carga[2] = Math.max(0, carga[2] - 0.3f * dt * pilas());
         }
         if (equipo == EQ_IMPULSOR && impulsando) {
-            carga[3] = Math.max(0, carga[3] - 0.3f * dt);
+            carga[3] = Math.max(0, carga[3] - 0.3f * dt * pilas());
         }
         mundo.prepararCerca(px, pz);
         mapa.marcar(px, pz);
@@ -1734,6 +1820,40 @@ public final class Partida {
         }
         if (aturdido > 0) {
             aturdido -= dt;
+        }
+        if (quemado > 0) {
+            quemado -= dt;
+            salud -= 1.5f * dt;
+        }
+        if (tinta > 0) {
+            tinta -= dt;
+        }
+        if (sangrado > 0) {
+            sangrado -= dt;
+            salud -= 1.2f * dt;
+        }
+        if (corrosion > 0) {
+            corrosion -= dt;
+            if (!enRemora && !fuera && !o2Infinito) {
+                o2 = Math.max(0, o2 - 1.2f * dt); // the acid ate through the suit: air leaks
+            }
+        }
+        if (intox > 0) {
+            intox -= dt;
+            mareo = Math.max(mareo, 1.5f);
+        }
+        if (agil > 0) {
+            agil -= dt;
+        }
+        if (pulmones > 0) {
+            pulmones -= dt;
+        }
+        if (crudos > 0) {
+            crudosT += dt;
+            if (crudosT > 120) {
+                crudosT = 0;
+                crudos--;
+            }
         }
         if (ceguera > 0) {
             ceguera -= dt;
@@ -2024,7 +2144,14 @@ public final class Partida {
         }
     }
 
+    /** radiation scrambling the radar; the Remora's motor cut out for a moment */
+    boolean radarLoco;
+    private float falloT = 2, motorCortado;
+
     private void radiacion(float dt) {
+        if (motorCortado > 0) {
+            motorCortado -= dt;
+        }
         float dosis = Terreno.radiacion(px, pz, py);
         if (dosis <= 0.05f) {
             if (radAviso) {
@@ -2045,6 +2172,19 @@ public final class Partida {
             prot = 0.7f;
         }
         rad = dosis * (1 - prot);
+        // an unshielded Remora in strong radiation: the electronics fail (the motor cuts out
+        // now and then, the hull plating heats and cracks) and the radar goes mad
+        radarLoco = rad > 0.12f;
+        if (enRemora && !inv.tiene[Inventario.H_BATEL] && !inv.tiene[Inventario.H_ESCUDO_REMORA] && dosis > 0.3f) {
+            falloT -= dt;
+            if (falloT <= 0) {
+                falloT = 3 + Terreno.azar((int) tiempo, 5, 771) * 5;
+                motorCortado = 0.8f + Terreno.azar((int) tiempo, 6, 772) * 0.8f;
+                avisar("La radiación hace fallar la Rémora (blindaje: grietas termales)");
+                Sonido.tocar(Sonido.DESCARGA, 60);
+            }
+            danarCasco(0.6f * dosis * dt);
+        }
         if (rad > 0.2f) {
             if (!radAviso) {
                 radAviso = true;
@@ -2081,7 +2221,17 @@ public final class Partida {
                     }
                 }
             } else {
-                o2 -= (o2Infinito || tutAire) ? 0 : dt;
+                o2 -= (o2Infinito || tutAire) ? 0 : dt * (pulmones > 0 ? 0.6f : 1);
+                // the diver's own depth limit: the plain suit gives way below 260 m, the light
+                // radiation suit below 400 m; only the heavy one goes all the way down
+                float lim = inv.tiene[Inventario.H_TRAJE_RAD2] ? 99999 : (inv.tiene[Inventario.H_TRAJE_RAD] ? 400 : 260);
+                if (-py > lim && !o2Infinito) {
+                    salud -= 4 * dt;
+                    golpeT = Math.max(golpeT, 0.15f);
+                    if (((int) (tiempo * 2) & 3) == 0) {
+                        avisar("La presión aplasta tu traje: sube (límite " + (int) lim + " m; el traje pesado aguanta más)");
+                    }
+                }
             }
             if (o2 < 10 && o2 + dt >= 10) {
                 avisar("Oxígeno bajo. Sube a la superficie.");
@@ -2292,6 +2442,11 @@ public final class Partida {
 
     private void interactuar() {
         // the Remora: get out, or get in when parked nearby (no knife swing for this)
+        if (enRemora && Terreno.radiacion(px, pz, py) > 0.2f && !inv.tiene[Inventario.H_TRAJE_RAD]) {
+            avisar("Fuera hay radiación: sin traje antirradiación no puedes salir");
+            Sonido.tocar(Sonido.ALARMA);
+            return;
+        }
         if (enRemora) {
             enRemora = false;
             Sonido.remoraParar();
@@ -2310,11 +2465,7 @@ public final class Partida {
         }
         if (inv.tiene[Inventario.H_REMORA] && cercaRemora() && rAveriada) {
             if (inv.cant[Inventario.KIT] > 0) {
-                inv.cant[Inventario.KIT]--;
-                rAveriada = false;
-                rCasco = 100;
-                avisar("Rémora reparada (casco 100%)");
-                Sonido.tocar(Sonido.FABRICAR);
+                usarKit();
             } else {
                 avisar("Rémora averiada: necesitas un kit de reparación");
             }
@@ -2438,6 +2589,7 @@ public final class Partida {
                 alEntrarBase();
             }
             o2 = o2Max();
+            corrosion = 0; // the capsule's workbench patches the eaten suit
             // the save is written a few frames later, while the still cabin is on screen
             interior.guardarEn = 3;
             Sonido.tocar(Sonido.ESCOTILLA);
@@ -2698,6 +2850,26 @@ public final class Partida {
         return 0;
     }
 
+    /**
+     * A repair kit on the Remora: a patch, not a repair. +20 % hull and it runs again; only
+     * the welder (later in the story) brings it back to 100 %. Aboard, or next to it.
+     */
+    private void usarKit() {
+        if (!inv.tiene[Inventario.H_REMORA] || !(enRemora || cercaRemora())) {
+            avisar("Usa el kit a bordo de la Rémora o junto a ella");
+            return;
+        }
+        if (rCasco >= 100) {
+            avisar("El casco de la Rémora esta intacto");
+            return;
+        }
+        inv.cant[Inventario.KIT]--;
+        rCasco = Math.min(100, rCasco + 20);
+        rAveriada = false;
+        avisar("Casco parcheado: " + (int) rCasco + "% (el soldador lo repara del todo)");
+        Sonido.tocar(Sonido.FABRICAR);
+    }
+
     /** what "use" means for an item, or null */
     private static String usoDe(int i) {
         if (i == Inventario.AGUA) {
@@ -2709,6 +2881,12 @@ public final class Partida {
         }
         if (i == Inventario.BOTIQUIN) {
             return "Curar";
+        }
+        if (i == Inventario.KIT) {
+            return "Parchear la Rémora";
+        }
+        if (i == Inventario.ANTIDOTO) {
+            return "Tomar";
         }
         if (i == Inventario.BALIZA) {
             return "Lanzar (en la superficie)";
@@ -2891,8 +3069,11 @@ public final class Partida {
             agua = Math.min(100, agua + 4);
             avisar("Comiste un pez crudo (+14 comida, +4 agua)");
             Sonido.tocar(Sonido.COMER);
+            comerCrudo();
         } else if (selPda == Inventario.CABALLITO_CRUDO) {
-            comer(10, 8, 0, "Caballito crudo: tierno (+10 comida, +8 agua)");
+            comer(10, 8, 0, "Caballito crudo: respiras más lento (aire dura más, 60 s)");
+            pulmones = 60;
+            comerCrudo();
         } else if (selPda == Inventario.LAZOFIN_COCIDO) {
             comer(20, 16, 0, "Lazofín cocido (+20 comida, +16 agua)");
         } else if (selPda == Inventario.FAROLILLO_COCIDO) {
@@ -2904,14 +3085,20 @@ public final class Partida {
         } else if (selPda == Inventario.CABALLITO_COCIDO) {
             comer(20, 12, 0, "Caballito cocido (+20 comida, +12 agua)");
         } else if (selPda == Inventario.LAZOFIN) {
-            comer(8, 12, 0, "Lazofín crudo: jugoso (+8 comida, +12 agua)");
+            comer(8, 12, 0, "Lazofín crudo: te sientes ágil (nadas más rápido, 45 s)");
+            agil = 45;
+            comerCrudo();
         } else if (selPda == Inventario.FAROLILLO) {
             comer(10, 2, 0, "Farolillo crudo: tus ojos brillan... visión nocturna");
             vision = 90;
+            comerCrudo();
         } else if (selPda == Inventario.CARACOL) {
             comer(18, -6, 0, "Caracol de duna: muy salado (+18 comida, -6 agua)");
+            comerCrudo();
         } else if (selPda == Inventario.CAMARONES) {
-            comer(16, 0, -8, "Camarones igneos crudos: pican! (+16 comida, -8 salud)");
+            comer(16, 0, -8, "Camarones igneos crudos: queman por dentro! (+16 comida)");
+            quemado = Math.max(quemado, 5);
+            comerCrudo();
         } else if (selPda == Inventario.CAMARONES_ASADOS) {
             comer(28, 0, 0, "Camarones asados (+28 comida)");
         } else if (selPda == Inventario.CANDIL) {
@@ -2948,6 +3135,14 @@ public final class Partida {
                 avisar("Pila cambiada: herramienta al 100%");
                 Sonido.tocar(Sonido.FABRICAR);
             }
+        } else if (selPda == Inventario.KIT) {
+            usarKit();
+        } else if (selPda == Inventario.ANTIDOTO) {
+            inv.cant[selPda]--;
+            curarEstados();
+            salud = Math.min(100, salud + 10);
+            avisar("Antídoto: veneno, quemaduras, sangrado e intoxicación curados");
+            Sonido.tocar(Sonido.RECOGER);
         } else if (selPda == Inventario.BOTIQUIN) {
             inv.cant[selPda]--;
             salud = Math.min(100, salud + 50);
@@ -3170,6 +3365,11 @@ public final class Partida {
                 avisar((mejora ? "Mejora instalada: " : "Fabricado: ") + r.nombre);
                 if (r.herramienta == Inventario.H_TANQUE || r.herramienta == Inventario.H_TANQUE2) {
                     o2 = o2Max();
+                }
+                if (r.herramienta == Inventario.H_REMORA || r.herramienta == Inventario.H_BATEL) {
+                    // a new hull (the Batel is a new vessel built on the Remora): 100 %
+                    rCasco = 100;
+                    rAveriada = false;
                 }
                 if (r.herramienta == Inventario.H_ARPON) {
                     // the harpoon comes loaded: its first ten bolts are in the box
@@ -3689,25 +3889,37 @@ public final class Partida {
                     enRemora ? 0.0006f : (inv.tiene[Inventario.H_LINTERNA2] ? 0.00018f : 0.0003f));
             g3d.addLight(foco, tc);
         }
-        // the nearest burning flare lights up its surroundings
-        int bc = -1;
-        float bd = 30 * 30;
+        // the two nearest burning flares light up their surroundings
+        int bc = -1, bc2 = -1;
+        float bd = 40 * 40, bd2 = 40 * 40;
         for (int i = 0; i < NBG; i++) {
             if (bgT[i] > 0) {
                 float dx = bgX[i] - px, dy = bgY[i] - py, dz = bgZ[i] - pz;
                 float d2 = dx * dx + dy * dy + dz * dz;
                 if (d2 < bd) {
+                    bd2 = bd;
+                    bc2 = bc;
                     bd = d2;
                     bc = i;
+                } else if (d2 < bd2) {
+                    bd2 = d2;
+                    bc2 = i;
                 }
             }
         }
-        if (bc >= 0 && !fuera) {
-            tl.setIdentity();
-            tl.postTranslate(bgX[bc], bgY[bc] + 0.6f, bgZ[bc]);
-            float vida = Math.min(1, bgT[bc] / 8); // it dims in its last seconds
-            luzBengala.setIntensity((2.6f + j2me.FMath.sin(tiempo * 23) * 0.4f) * vida);
-            g3d.addLight(luzBengala, tl);
+        if (!fuera) {
+            for (int q = 0; q < 2; q++) {
+                int b = q == 0 ? bc : bc2;
+                if (b < 0) {
+                    continue;
+                }
+                Light l = q == 0 ? luzBengala : luzBengala2;
+                tl.setIdentity();
+                tl.postTranslate(bgX[b], bgY[b] + 1.2f, bgZ[b]);
+                float vida = Math.min(1, bgT[b] / 8); // it dims in its last seconds
+                l.setIntensity((2.4f + j2me.FMath.sin(tiempo * 23 + q) * 0.4f) * vida);
+                g3d.addLight(l, tl);
+            }
         }
         float hx = fx;
         float hz = fz;
@@ -4143,11 +4355,16 @@ public final class Partida {
 
     private void disparoOnda(boolean bat) {
         ondaBatel = bat;
-        ondaCargaMax = bat ? 8 : 5;
+        // a strong weapon for a pinch, not for every fight: a long wait to recharge
+        ondaCargaMax = (bat ? 18 : 12) * (inv.tiene[Inventario.H_CARGADOR] ? 0.6f : 1);
         pulsoCarga = ondaCargaMax;
         ondaT = 0;
         ondaPaso = 0;
         ondaGolpes = 0;
+        if (!bat) {
+            // the first rush of air also batters what clings to the hull (crabs at its side)
+            ondaGolpes += golpeOnda(px, py - 0.5f, pz, 5.5f);
+        }
         ondaX = px + fx * 2.5f;
         ondaY = py + fy * 2.5f;
         ondaZ = pz + fz * 2.5f;
@@ -4303,6 +4520,13 @@ public final class Partida {
         depredadores.aDistancia = true;
         hostiles.aDistancia = true;
         String m = depredadores.golpear(this, bx, by, bz, dx, dy, dz);
+        if (m != null && inv.tiene[Inventario.H_ARPON2]) {
+            // ivory tips: they go in deeper (a second blow on whatever was hit)
+            String m2 = depredadores.golpear(this, bx, by, bz, dx, dy, dz);
+            if (m2 != null) {
+                m = m2;
+            }
+        }
         if (m == null) {
             m = hostiles.golpear(this, bx, by, bz, dx, dy, dz);
         }
@@ -4621,7 +4845,12 @@ public final class Partida {
                         rx -= 14 * (1 - k);
                         rz += 14 * (1 - k);
                     }
-                    m = manoVacia;
+                    // the bare hand only when it holds nothing: with a tool in it the grab is
+                    // made tool in hand (it used to swap to the empty hand and leave the
+                    // thruster's turbine floating on its own)
+                    if (equipo == EQ_NADA) {
+                        m = manoVacia;
+                    }
                 }
             }
             dx -= 0.09f * (1 - c2) * nado;
@@ -4976,6 +5205,36 @@ public final class Partida {
                 Iconos.texto(g, batCad, 8, py0 - 25, Graphics.TOP | Graphics.LEFT);
             }
         }
+        if (equipo == EQ_ESCANER && escObjetivo >= 0 && !enRemora && escProgreso > 0 && escProgreso < 1.6f) {
+            // scanning: a frame with corners over the target and a sweep line running up and
+            // down it, flickering cyan, faster as it nears the end
+            int cx = Juego.W / 2, cy = Juego.H / 2, hw = 46, hh = 34;
+            g.setColor(0x6ff0ff);
+            int lc = 10;
+            g.drawLine(cx - hw, cy - hh, cx - hw + lc, cy - hh);
+            g.drawLine(cx - hw, cy - hh, cx - hw, cy - hh + lc);
+            g.drawLine(cx + hw, cy - hh, cx + hw - lc, cy - hh);
+            g.drawLine(cx + hw, cy - hh, cx + hw, cy - hh + lc);
+            g.drawLine(cx - hw, cy + hh, cx - hw + lc, cy + hh);
+            g.drawLine(cx - hw, cy + hh, cx - hw, cy + hh - lc);
+            g.drawLine(cx + hw, cy + hh, cx + hw - lc, cy + hh);
+            g.drawLine(cx + hw, cy + hh, cx + hw, cy + hh - lc);
+            float barrido = j2me.FMath.sin(tiempo * (4 + escProgreso * 4));
+            int ly = cy + (int) (barrido * hh);
+            g.setColor(0x9ff8ff);
+            g.drawLine(cx - hw + 2, ly, cx + hw - 2, ly);
+            g.setColor(0x2f8a98);
+            g.drawLine(cx - hw + 2, ly - 2, cx + hw - 2, ly - 2);
+            g.drawLine(cx - hw + 2, ly + 2, cx + hw - 2, ly + 2);
+            // a few data specks blinking inside the frame
+            g.setColor(0x6ff0ff);
+            for (int k = 0; k < 6; k++) {
+                if (Terreno.azar(k, (int) (tiempo * 10), 951) > 0.5f) {
+                    g.fillRect(cx - hw + 6 + (int) (Terreno.azar(k, 1, 952) * (hw * 2 - 12)),
+                            cy - hh + 6 + (int) (Terreno.azar(k, 2, 952) * (hh * 2 - 12)), 2, 2);
+                }
+            }
+        }
         if (equipo == EQ_ESCANER && escObjetivo >= 0 && !enRemora) {
             // what the scanner is pointed at, and its progress
             int sx = Juego.W / 2 - 60, sy = Juego.H / 2 + 38;
@@ -5048,10 +5307,17 @@ public final class Partida {
             g.fillRect(0, 0, Juego.W, bw / 2);
             g.fillRect(0, Juego.H - bw / 2, Juego.W, bw / 2);
         }
-        if (veneno > 0 || aturdido > 0 || vision > 0 || mareo > 0) {
-            g.setColor(veneno > 0 ? 0x9aff40 : (aturdido > 0 ? 0x8ae0ff : (vision > 0 ? 0x6affc0 : 0xd0a0ff)));
-            Iconos.texto(g, veneno > 0 ? "ENVENENADO" : (aturdido > 0 ? "ATURDIDO" : (vision > 0 ? "VISIÓN NOCTURNA" : "MAREADO")),
-                    8, Juego.H - 64, Graphics.TOP | Graphics.LEFT);
+        // every active state, one line each, in its colour
+        int ey = Juego.H - 64;
+        for (int k = 0; k < 10; k++) {
+            float v = k == 0 ? veneno : k == 1 ? quemado : k == 2 ? sangrado : k == 3 ? corrosion : k == 4 ? intox
+                    : k == 5 ? aturdido : k == 6 ? (intox > 0 ? 0 : mareo) : k == 7 ? vision : k == 8 ? agil : pulmones;
+            if (v <= 0) {
+                continue;
+            }
+            g.setColor(ESTADO_COLOR[k]);
+            Iconos.texto(g, ESTADO_NOMBRE[k], 8, ey, Graphics.TOP | Graphics.LEFT);
+            ey -= 11;
         }
         if (hostiles.descarga > 0) {
             // the jelly's discharge: arcs across the view
@@ -5118,12 +5384,35 @@ public final class Partida {
             Iconos.texto(g, accion, Juego.W / 2, Juego.H / 2 + 22, Graphics.TOP | Graphics.HCENTER);
         }
         if (golpeT > 0) {
-            int w = (int) (golpeT * 30);
-            g.setColor(0xc01810);
-            g.fillRect(0, 0, Juego.W, w);
-            g.fillRect(0, Juego.H - w, Juego.W, w);
-            g.fillRect(0, 0, w, Juego.H);
-            g.fillRect(Juego.W - w, 0, w, Juego.H);
+            // hit: a red frame that closes in and fades (stepped, two shades)
+            int w = (int) (golpeT * 70);
+            borde(g, 0x7a0a08, w);
+            borde(g, 0xd01810, w / 2);
+        }
+        if (tinta > 0) {
+            // ink on the mask: dark blots that thin out as it washes off
+            float k = Math.min(1, tinta / 2.5f);
+            g.setColor(0x150c22);
+            for (int b2 = 0; b2 < 9; b2++) {
+                int bw = (int) ((60 + Terreno.azar(b2, 1, 931) * 120) * k);
+                int bh = (int) ((40 + Terreno.azar(b2, 2, 931) * 80) * k);
+                int tbx = (int) (Terreno.azar(b2, 3, 931) * Juego.W) - bw / 2;
+                int tby = (int) (Terreno.azar(b2, 4, 931) * Juego.H) - bh / 2;
+                g.fillRect(tbx, tby, bw, bh);
+            }
+        }
+        // the states colour the edges of the view, pulsing
+        float pulso = 0.5f + 0.5f * j2me.FMath.sin(tiempo * 5);
+        if (veneno > 0) {
+            borde(g, 0x7a20a0, (int) (6 + 6 * pulso)); // poison: purple
+        } else if (quemado > 0) {
+            borde(g, 0xc05010, (int) (5 + 6 * pulso));
+        } else if (sangrado > 0) {
+            borde(g, 0x900810, (int) (4 + 8 * pulso));
+        } else if (corrosion > 0) {
+            borde(g, 0x6a8a10, (int) (4 + 4 * pulso));
+        } else if (intox > 0) {
+            borde(g, 0x4a7a30, (int) (5 + 5 * pulso));
         }
         // crosshair
         g.setColor(0xe8f4f8);
@@ -5369,7 +5658,7 @@ public final class Partida {
             return "[] Cortar coral del errante";
         }
         if (inv.tiene[Inventario.H_REMORA] && cercaRemora() && rAveriada) {
-            return inv.cant[Inventario.KIT] > 0 ? "[] Reparar la Rémora (kit)" : "Rémora averiada (falta kit)";
+            return inv.cant[Inventario.KIT] > 0 ? "[] Parchear la Rémora (kit, +20%)" : "Rémora averiada (falta kit o soldador)";
         }
         if (inv.tiene[Inventario.H_REMORA] && cercaRemora()) {
             return "[] Subir a la Rémora";
@@ -5411,6 +5700,18 @@ public final class Partida {
         for (int i = 1; i < r.length; i++) {
             Iconos.texto(g, r[i], 44, y0 + 12 + i * 16, Graphics.TOP | Graphics.LEFT);
         }
+    }
+
+    /** a frame of width w around the screen */
+    private static void borde(Graphics g, int color, int w) {
+        if (w <= 0) {
+            return;
+        }
+        g.setColor(color);
+        g.fillRect(0, 0, Juego.W, w);
+        g.fillRect(0, Juego.H - w, Juego.W, w);
+        g.fillRect(0, 0, w, Juego.H);
+        g.fillRect(Juego.W - w, 0, w, Juego.H);
     }
 
     /** the interaction label under the crosshair */

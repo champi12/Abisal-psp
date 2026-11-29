@@ -123,7 +123,8 @@ public final class Capsula {
         if (pitch > 45) {
             mirando = ESCOTILLA; // looking up at the hatch
         }
-        if (in.pulso(Entrada.CUADRADO) || in.pulso(Entrada.X)) {
+        // the stations, like everything you enter or use in the world: square only
+        if (in.pulso(Entrada.CUADRADO)) {
             usar(p, mirando);
         }
     }
@@ -187,9 +188,10 @@ public final class Capsula {
             break;
         case BOTIQUIN:
             if (botiquinT > 0) {
-                p.avisar("Replicador recargando: " + (int) (botiquinT / 60 + 1) + " min");
+                p.avisar("Replicador sin células: uno al día (mañana, en " + (int) (botiquinT / 60 + 1) + " min)");
             } else if (p.inv.meter(Inventario.BOTIQUIN)) {
-                botiquinT = RECARGA_BOTIQUIN;
+                // one a day: it grows the next one until the next day begins
+                botiquinT = Partida.CICLO - (p.tiempo % Partida.CICLO);
                 p.avisar("+1 Botiquín (usalo desde la PDA)");
                 Sonido.tocar(Sonido.RECOGER);
             } else {

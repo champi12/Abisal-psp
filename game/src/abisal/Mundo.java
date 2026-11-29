@@ -965,7 +965,7 @@ public final class Mundo {
 
     /** nearest collectable prop within reach in front of the player; result in sel[] */
     boolean alcanzable(float px, float py, float pz, float fx, float fy, float fz, int[] sel) {
-        float mejor = 3.2f;
+        float mejor = 2.7f;
         boolean hay = false;
         for (int i = 0; i < nChunks; i++) {
             Chunk c = chunks[i];
@@ -983,7 +983,12 @@ public final class Mundo {
                 }
                 float oz = c.z[k] - pz;
                 float d = j2me.FMath.sqrt(ox * ox + oy * oy + oz * oz);
-                if (d < mejor && (d < 1.4f || (ox * fx + oy * fy + oz * fz) > d * 0.5f)) {
+                // and nothing solid in between: no picking up what lies inside a cave from
+                // the other side of its wall (the line stops 1 m short: the thing itself may
+                // sit in its own rock)
+                if (d < mejor && (d < 1.4f || (ox * fx + oy * fy + oz * fz) > d * 0.5f)
+                        && (d < 1.2f || lineaLibre(px, py, pz, px + ox * (d - 1) / d, py + oy * (d - 1) / d,
+                                pz + oz * (d - 1) / d))) {
                     mejor = d;
                     sel[0] = i;
                     sel[1] = k;
@@ -1035,10 +1040,10 @@ public final class Mundo {
 
     /** collision radius of each prop kind at scale 1 (0 = you swim through it) */
     static final float[] RADIO_COL = { 1.0f, 1.0f, 0.5f, 0.7f, 0f, 1.5f, 0.4f, 0f, 1.5f, 3.2f, 0f, 0f, 0f, 0f, 0f, 0f, 0.6f, 1.6f, 0f, 0.9f, 0f, 0f, 0.5f, 1.7f, 0.7f, 0f, 0f, 0f, 0.4f, 0f, 0.5f, 0.6f,
-            0.8f, 2.1f, 0f, 1.3f, 3.0f, 0.3f, 0f, 0.9f };
+            0.8f, 2.1f, 0f, 2.0f, 3.9f, 0.4f, 0f, 0.9f };
     /** height of each prop kind at scale 1 */
     static final float[] ALTO_COL = { 1.2f, 1.4f, 2.0f, 1.8f, 0f, 1.5f, 1.5f, 0f, 1.8f, 20f, 5.5f, 3.8f, 2.4f, 0f, 3.4f, 0f, 1.1f, 4f, 2.5f, 4.5f, 2.5f, 5.5f, 2.0f, 5.0f, 1.0f, 0f, 0f, 0f, 0.5f, 0f, 1.0f, 0.8f,
-            2.6f, 3.0f, 0f, 4.5f, 4.5f, 2.2f, 0f, 0.9f };
+            2.6f, 3.0f, 0f, 5.3f, 5.0f, 2.4f, 0f, 0.9f };
     /**
      * Formations collide through a few circles in their local frame (x, z, radius): the
      * arch only at its two legs (swim under it), the ridge along its line of rocks.
@@ -1115,6 +1120,14 @@ public final class Mundo {
                 tipo = P_RESTO;
             } else {
                 tipo = b < 0.15f ? P_ARCO : (b < 0.38f ? P_CUEVA : (b < 0.66f ? P_TUNEL : (b < 0.84f ? P_CRESTA : P_RESTO)));
+            }
+            if (tipo == P_RESTO) {
+                // wreckage with logs never too close together: at most one in each block of
+                // 4 x 4 chunks (~190 m), in the one chunk of the block its hash picks
+                int elegido = (int) (Terreno.azar(cx >> 2, cz >> 2, 208) * 16) & 15;
+                if (((cx & 3) + (cz & 3) * 4) != elegido) {
+                    continue;
+                }
             }
             float rot = Terreno.azar(cx, cz, 205 + intento) * 360;
             float esc = 0.85f + Terreno.azar(cx, cz, 206 + intento) * 0.35f;
@@ -1249,6 +1262,36 @@ public final class Mundo {
             }
         }
         return false;
+    }
+
+    /**
+     * A big solid thing to hide behind (rock, pillar, basalt, vent, ridge, bones) between
+     * dmin and dmax metres from (px, pz): out = x, y, z, radius. The hunters use it.
+     */
+    boolean rocaCercana(float px, float pz, float dmin, float dmax, float[] out) {
+        float mejor = dmax * dmax;
+        boolean hay = false;
+        for (int i = 0; i < nChunks; i++) {
+            Chunk c = chunks[i];
+            for (int k = 0; k < c.n; k++) {
+                int t = c.tipo[k];
+                if (c.quitado[k] || !(t == P_ROCA || t == P_PENA || t == P_PILAR || t == P_BASALTO || t == P_FUMAROLA
+                        || t == P_CRESTA || t == P_VERTEBRA || t == P_CRANEO || t == P_AGUJA || t == P_COSTILLAS)) {
+                    continue;
+                }
+                float dx = c.x[k] - px, dz = c.z[k] - pz;
+                float d2 = dx * dx + dz * dz;
+                if (d2 > dmin * dmin && d2 < mejor) {
+                    mejor = d2;
+                    out[0] = c.x[k];
+                    out[1] = c.y[k];
+                    out[2] = c.z[k];
+                    out[3] = Math.max(1.5f, RADIO_COL[t] * c.esc[k]);
+                    hay = true;
+                }
+            }
+        }
+        return hay;
     }
 
     /** the nearest cave or tunnel within max metres: out = x, y, z of its heart */

@@ -8,6 +8,16 @@ from PIL import Image, ImageDraw
 
 def main():
     out = sys.argv[1]
+    # the real icon and menu background: renders of the block-style models (assets/icono,
+    # made with assets/icono/render.py and componer.py); this drawing is only a fallback
+    import os, shutil
+    raiz = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets", "icono")
+    if os.path.exists(os.path.join(raiz, "ICON0.PNG")):
+        shutil.copy(os.path.join(raiz, "ICON0.PNG"), out)
+        pic = os.path.join(raiz, "PIC1.PNG")
+        if os.path.exists(pic):
+            shutil.copy(pic, os.path.join(os.path.dirname(out), "PIC1.PNG"))
+        return
     w, h = 144, 80
     img = Image.new('RGB', (w, h))
     px = img.load()

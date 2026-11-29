@@ -24,6 +24,9 @@ PSP_EBOOT_TITLE = ABISAL
 ifneq ($(wildcard ICON0.PNG),)
 PSP_EBOOT_ICON = ICON0.PNG
 endif
+ifneq ($(wildcard PIC1.PNG),)
+PSP_EBOOT_PIC1 = PIC1.PNG
+endif
 
 PSPSDK = $(shell psp-config --pspsdk-path)
 include $(PSPSDK)/lib/build.mak

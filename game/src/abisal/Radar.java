@@ -20,6 +20,19 @@ final class Radar {
         float barrido = (p.tiempo * 180) % 360;
         float ba = barrido * j2me.FMath.RAD;
         g.drawLine(cx, cy, cx + (int) (j2me.FMath.sin(ba) * r), cy - (int) (j2me.FMath.cos(ba) * r));
+        if (p.radarLoco) {
+            // radiation scrambles it: false echoes everywhere, the real ones lost in the noise
+            int sem = (int) (p.tiempo * 12);
+            for (int k = 0; k < 14; k++) {
+                float a = Terreno.azar(k, sem, 811) * 6.283f, dd = Terreno.azar(k, sem, 812) * r;
+                int x = cx + (int) (j2me.FMath.cos(a) * dd), y = cy + (int) (j2me.FMath.sin(a) * dd);
+                g.setColor(k % 3 == 0 ? 0xff4a3a : 0x6aff9a);
+                g.fillRect(x, y, 2, 2);
+            }
+            g.setColor(0xffd040);
+            g.drawString("INTERFERENCIA", cx, cy + r + 2, Graphics.TOP | Graphics.HCENTER);
+            return;
+        }
         float sy = j2me.FMath.sin(p.yaw * j2me.FMath.RAD), cyw = j2me.FMath.cos(p.yaw * j2me.FMath.RAD);
         Depredadores d = p.depredadores;
         for (int i = 0; i < Depredadores.ND; i++) {

@@ -62,6 +62,14 @@ public final class Hostiles {
     // that moves, swell and burst. Kill them from afar (harpoon): a knife at arm's length
     // sets them off in your face
     static final int NBO = 2;
+    // ink squids (the shallows' nuisance): curious little things that come close and squirt
+    // ink in your mask, then dart away. Harmless, just annoying (a knife or a pulse ends them)
+    static final int NTI = 2;
+    final boolean[] tiVivo = new boolean[NTI];
+    final float[] tix = new float[NTI], tiy = new float[NTI], tiz = new float[NTI], tiT = new float[NTI],
+            tiRumbo = new float[NTI];
+    private final boolean[] tiHuye = new boolean[NTI];
+    private Mesh mTintero;
     final boolean[] boVivo = new boolean[NBO];
     final float[] box = new float[NBO], boy = new float[NBO], boz = new float[NBO], boMecha = new float[NBO];
     private final Mesh mBomba;
@@ -97,6 +105,8 @@ public final class Hostiles {
         mChillon = (m = pp("chillon", fog, 3, 255)) != null ? m : Modelos.chillon(fog);
         mRondador = (m = pp("rondador", fog, 2, 255)) != null ? m : Modelos.rondador(fog);
         mBomba = (m = pp("bomba_azufre", fog, 1, 255)) != null ? m[0] : Modelos.acido(fog);
+        Mesh[] ti = ModeloM3G.partes("/modelos/tintero.m3g", fog, 1, 255, true, Texturas.piedra(), 6f);
+        mTintero = ti != null ? ti[0] : Modelos.luzBaliza(0xe07a9a);
     }
 
     private float azar() {
@@ -134,6 +144,74 @@ public final class Hostiles {
         actualizarChillon(dt, p, px, py, pz, bio, bajo);
         actualizarRondadores(dt, p, px, py, pz, bio, bajo);
         actualizarBombas(dt, p, px, py, pz, bio, bajo);
+        actualizarTinteros(dt, p, px, py, pz, bio, bajo);
+    }
+
+    // ------------------------------------------------------------------ ink squids
+
+    private void actualizarTinteros(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
+        for (int i = 0; i < NTI; i++) {
+            if (!tiVivo[i]) {
+                if (bio == Terreno.BAJIOS && bajo && !p.enRemora && azar() < 0.004f
+                        && puntoEn(px, pz, 15, 30, Terreno.BAJIOS, Terreno.BAJIOS)) {
+                    tiVivo[i] = true;
+                    tix[i] = punto[0];
+                    tiz[i] = punto[1];
+                    tiy[i] = Math.min(-1.5f, Terreno.altura(tix[i], tiz[i]) + 1.5f + azar() * 2);
+                    tiT[i] = 0;
+                    tiHuye[i] = false;
+                }
+                continue;
+            }
+            float ox = px - tix[i], oy = py - tiy[i], oz = pz - tiz[i];
+            float d = FMath.sqrt(ox * ox + oy * oy + oz * oz);
+            if (d > 70) {
+                tiVivo[i] = false;
+                continue;
+            }
+            tiT[i] -= dt;
+            float vel, tx, ty, tz;
+            if (tiHuye[i]) {
+                vel = 7;
+                tx = -ox;
+                ty = 0.2f;
+                tz = -oz;
+                if (tiT[i] <= 0) {
+                    if (azar() < 0.5f) {
+                        tiVivo[i] = false; // bored of you: it goes off for good
+                    }
+                    tiHuye[i] = false;
+                    tiT[i] = 30; // or it will be back, curious again, in a while
+                }
+            } else {
+                // curious: it comes to look at you and hovers just out of reach
+                vel = d > 5 ? 2.2f : 0.6f;
+                tiRumbo[i] += 50 * dt;
+                tx = ox + FMath.cos(tiRumbo[i] * FMath.RAD) * 3;
+                ty = oy;
+                tz = oz + FMath.sin(tiRumbo[i] * FMath.RAD) * 3;
+                if (d < 3.6f && tiT[i] <= 0 && bajo && !p.enRemora) {
+                    p.entintar(3.5f);
+                    Sonido.tocar(Sonido.SALPICON);
+                    tiHuye[i] = true;
+                    tiT[i] = 6;
+                }
+            }
+            float tl = FMath.sqrt(tx * tx + ty * ty + tz * tz);
+            if (tl > 0.01f) {
+                tix[i] += tx / tl * vel * dt;
+                tiy[i] += ty / tl * vel * dt;
+                tiz[i] += tz / tl * vel * dt;
+                tiRumbo[i] += 0;
+            }
+            float suelo = Terreno.altura(tix[i], tiz[i]) + 0.6f;
+            if (tiy[i] < suelo) {
+                tiy[i] = suelo;
+            }
+            if (tiy[i] > -1) {
+                tiy[i] = -1;
+            }
+        }
     }
 
     // ------------------------------------------------------------------ sulphur bombs
@@ -202,6 +280,7 @@ public final class Hostiles {
             float k = 1 - d / RADIO_EXPLOSION;
             p.danar(12 + 26 * k, "Te alcanzó la explosión de una bomba de azufre");
             p.cegar(1.2f);
+            p.quemar(4 + 6 * k); // burning sulphur sticks to the suit
             if (d > 0.01f) {
                 // the blast throws you away from it
                 p.vx += ox / d * 9 * k;
@@ -534,6 +613,13 @@ public final class Hostiles {
     int pulso(float px, float py, float pz, float r) {
         int n = 0;
         float r2 = r * r;
+        for (int i = 0; i < NTI; i++) {
+            float ox = tix[i] - px, oy = tiy[i] - py, oz = tiz[i] - pz;
+            if (tiVivo[i] && ox * ox + oy * oy + oz * oz < r2) {
+                tiVivo[i] = false;
+                n++;
+            }
+        }
         for (int i = 0; i < NAG; i++) {
             float ox = agx[i] - px, oy = agy[i] - py, oz = agz[i] - pz;
             if (agVivo[i] && ox * ox + oy * oy + oz * oz < r2) {
@@ -589,6 +675,12 @@ public final class Hostiles {
     boolean aDistancia;
 
     String golpear(Partida p, float px, float py, float pz, float fx, float fy, float fz) {
+        for (int i = 0; i < NTI; i++) {
+            if (tiVivo[i] && delante(tix[i] - px, tiy[i] - py, tiz[i] - pz, fx, fy, fz, 2.4f)) {
+                tiVivo[i] = false;
+                return "Ahuyentaste al tintero";
+            }
+        }
         for (int i = 0; i < NBO; i++) {
             if (boVivo[i] && delante(box[i] - px, boy[i] - py, boz[i] - pz, fx, fy, fz, aDistancia ? 2.6f : 2.2f)) {
                 explotar(i, p); // a blade or a bolt: it bursts right there
@@ -703,6 +795,20 @@ public final class Hostiles {
 
     void dibujar(Graphics3D g3d, float px, float pz, float fx, float fz, float lejos) {
         dibujados = 0;
+        for (int i = 0; i < NTI; i++) {
+            if (!tiVivo[i] || !visible(tix[i] - px, tiz[i] - pz, fx, fz, lejos)) {
+                continue;
+            }
+            t.setIdentity();
+            t.postTranslate(tix[i], tiy[i], tiz[i]);
+            // it faces you while curious, and flees tentacles first
+            float a = FMath.atan2(px - tix[i], pz - tiz[i]) / FMath.RAD;
+            t.postRotate(tiHuye[i] ? a : a + 180, 0, 1, 0);
+            float e = 1.6f * (1 + 0.08f * FMath.sin(tiempo * 6 + i));
+            t.postScale(e, e, e);
+            g3d.render(mTintero, t);
+            dibujados++;
+        }
         for (int i = 0; i < NBO; i++) {
             if (!boVivo[i] || !visible(box[i] - px, boz[i] - pz, fx, fz, lejos)) {
                 continue;

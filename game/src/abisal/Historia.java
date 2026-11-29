@@ -603,6 +603,48 @@ public final class Historia {
     }
 
     /** the mission places are solid */
+    /** the organ skull's solid parts: x0, x1, y0, y1, z0, z1 (local, from organo.py) */
+    private static final float[] CAJAS_ORGANO = {
+            3.7f, 5.5f, -1, 6.8f, -6.8f, 5.6f,          // right wall
+            -5.5f, -3.7f, -1, 6.8f, -6.8f, 5.6f,        // left wall
+            2.8f, 4.4f, 6.4f, 7.8f, -5.9f, 5.1f,        // shoulders
+            -4.4f, -2.8f, 6.4f, 7.8f, -5.9f, 5.1f,
+            -3.2f, 3.2f, 7.3f, 8.7f, -6.4f, 5.2f,       // roof
+            -4.3f, 4.3f, -1, 7.7f, -7.8f, -6.2f,        // nape
+            -3.8f, 3.8f, 3.8f, 7.4f, 5.2f, 6.6f,        // brow over the mouth
+            -3.7f, 3.7f, 8.4f, 18.4f, -1.95f, -1.05f }; // the bone pipes
+
+    /** pushes q out of a box given in place i's own frame (it is drawn turned i*70+20 deg) */
+    private void cajaLocal(float[] q, int i, float x0, float x1, float y0, float y1, float z0, float z1, float rj) {
+        float a = (i * 70 + 20) * j2me.FMath.RAD;
+        float ca = j2me.FMath.cos(a), sa = j2me.FMath.sin(a);
+        float wx = q[0] - lx[i], wy = q[1] - ly[i], wz = q[2] - lz[i];
+        // world -> local (inverse of the drawing rotation about y)
+        float x = wx * ca - wz * sa, z = wx * sa + wz * ca, y = wy;
+        float p0 = x - (x0 - rj), p1 = x1 + rj - x, p2 = y - (y0 - rj), p3 = y1 + rj - y, p4 = z - (z0 - rj),
+                p5 = z1 + rj - z;
+        if (p0 <= 0 || p1 <= 0 || p2 <= 0 || p3 <= 0 || p4 <= 0 || p5 <= 0) {
+            return;
+        }
+        float m = Math.min(Math.min(Math.min(p0, p1), Math.min(p2, p3)), Math.min(p4, p5));
+        if (m == p3) {
+            y += p3;
+        } else if (m == p2) {
+            y -= p2;
+        } else if (m == p0) {
+            x -= p0;
+        } else if (m == p1) {
+            x += p1;
+        } else if (m == p4) {
+            z -= p4;
+        } else {
+            z += p5;
+        }
+        q[0] = lx[i] + x * ca + z * sa;
+        q[1] = ly[i] + y;
+        q[2] = lz[i] - x * sa + z * ca;
+    }
+
     void empujar(float[] q, float rj) {
         for (int i = 0; i < LUGARES; i++) {
             if (((i == SENSOR_A || i == SENSOR_B) && !tomado[i]) || i == PETREL || i == PECIO) {
@@ -618,6 +660,15 @@ public final class Historia {
                     q[0] = lx[i] + ex * k * (35 + rj);
                     q[1] = ly[i] - 4 + ey * k * (33 + rj);
                     q[2] = lz[i] + ez * k * (35 + rj);
+                }
+                continue;
+            }
+            if (i == ORGANO) {
+                // the colossus skull is hollow and open at the mouth: its walls, roof, nape,
+                // brow and pipes as boxes in its own frame (one circle let you in anywhere)
+                float[] c = CAJAS_ORGANO;
+                for (int k = 0; k < c.length; k += 6) {
+                    cajaLocal(q, i, c[k], c[k + 1], c[k + 2], c[k + 3], c[k + 4], c[k + 5], rj);
                 }
                 continue;
             }

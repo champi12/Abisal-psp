@@ -23,6 +23,8 @@ public final class Depredadores {
     static final int MERODEAR = 0, CARGAR = 1, RETIRARSE = 2, HUIR = 3;
     /** circling the diver before the next attack (each hunter its own way) */
     static final int RODEAR = 4;
+    /** a mid-sized hunter lurking behind a rock, waiting to ambush */
+    static final int ACECHAR = 5;
     static final String[] NOMBRE = { "dientesierra", "anguila de brasa", "acechador de algas", "mordedor de pasto",
             "guardián", "gusano de arena", "lanza vítrea", "roehuesos" };
     static final int GUSANO = 5, VITREA = 6, ROEHUESOS = 7;
@@ -106,6 +108,8 @@ public final class Depredadores {
     final float[] aT = new float[NA];
     final float[] aFase = new float[NA];
     final int[] aVida = new int[NA];
+    /** snaps in the current combo (two, then it backs off) */
+    private final int[] aGolpes = new int[NA];
 
     // abyssal reaper: the deep zones' mid-sized hunter. Only one at a time; hard to kill but
     // not impossible, and you can always get away (rise above 100 m, outrun it in the Remora)
@@ -129,6 +133,9 @@ public final class Depredadores {
     boolean sgVivo, sgAviso;
     float sgx, sgy, sgz, sgvx, sgvy, sgvz, sgRumbo, sgT, sgFase;
     int sgEstado, sgVida, sgTipo;
+    /** the rock it hides behind (x, y, z, radius) and whether this charge may still feint */
+    private final float[] sgRoca = new float[4];
+    private boolean sgAmago;
     private final Mesh[][] mMedio = new Mesh[3][];
     /** time spent in each group's zones, and how much it takes to bring its hunter */
     private final float[] medioT = new float[3], medioUmbral = { 150, 170, 190 };
@@ -469,9 +476,12 @@ public final class Depredadores {
                     p.danar(dTipo[i] == 1 ? 18 : (dTipo[i] == 2 ? 16 : (dTipo[i] == 3 ? 10 : (dTipo[i] == GUSANO ? 14
                             : (dTipo[i] == VITREA ? 20 : (dTipo[i] == ROEHUESOS ? 15 : 22))))),
                             "Te mordió: " + NOMBRE[dTipo[i]]);
+                    if (dTipo[i] == 1 && !p.enRemora) {
+                        p.quemar(4); // the ember eel's bite is hot
+                    }
                     if (dTipo[i] == VITREA && !p.enRemora) {
                         // the glass spear runs you through: the wound keeps bleeding
-                        p.envenenar(6);
+                        p.sangrar(10);
                         p.avisar("La lanza vítrea te atraviesa: sangras");
                     } else if (dTipo[i] == ROEHUESOS) {
                         // the gnawers hunt as a pack: the bite calls the next one in
@@ -616,13 +626,32 @@ public final class Depredadores {
                 if (aT[i] <= 0) {
                     aEstado[i] = MERODEAR;
                 }
+            } else if (aEstado[i] == RETIRARSE) {
+                // after a combo it backs off a few steps, claws up
+                aRumbo[i] = FMath.atan2(-oz, -ox) / FMath.RAD;
+                vel = 1.6f;
+                if (aT[i] <= 0) {
+                    aEstado[i] = MERODEAR;
+                }
             } else if (aSuNivel && dh < 8) {
                 aEstado[i] = CARGAR;
-                aRumbo[i] = FMath.atan2(oz, ox) / FMath.RAD;
-                vel = dh > 1.8f ? 2.2f : 0;
-                if (dh < (p.enRemora ? 3.6f : 2.4f) && aT[i] <= 0) {
-                    p.danar(12, "Un acorazado te golpeó con sus pinzas");
-                    aT[i] = 1.6f;
+                float hacia = FMath.atan2(oz, ox) / FMath.RAD;
+                if (aT[i] > 0) {
+                    // between snaps it scuttles sideways round you, crab-like
+                    aRumbo[i] = hacia + ((i & 1) == 0 ? 80 : -80);
+                    vel = 1.8f;
+                } else {
+                    aRumbo[i] = hacia;
+                    vel = dh > 1.8f ? 2.2f : 0;
+                    if (dh < (p.enRemora ? 3.6f : 2.4f)) {
+                        p.danar(12, "Un acorazado te golpeó con sus pinzas");
+                        aT[i] = 1.6f;
+                        if (++aGolpes[i] >= 2) {
+                            aGolpes[i] = 0;
+                            aEstado[i] = RETIRARSE;
+                            aT[i] = 3;
+                        }
+                    }
                 }
             } else {
                 aEstado[i] = MERODEAR;
@@ -1122,8 +1151,10 @@ public final class Depredadores {
                 tp.postRotate(a * 57.29578f, 0, 1, 0);
                 g3d.render(mParasitos, tp);
             }
-            // a school of silverlings circles over its reef
-            for (int q = 0; q < 2; q++) {
+            // a school of silverlings circles over its reef (not while you stand on it: they
+            // swam right through the camera and the clipping cost frames)
+            boolean encima = (ex - px) * (ex - px) + (ez - pz) * (ez - pz) < 22 * 22;
+            for (int q = 0; q < (encima ? 0 : 2); q++) {
                 float a = eFase * 0.5f + q * FMath.PI;
                 tp.set(t);
                 tp.postTranslate(FMath.cos(a) * 6, 5 + q, FMath.sin(a) * 7);
@@ -1287,11 +1318,48 @@ public final class Depredadores {
         float ancho = -ox * FMath.sin(r) + oz * FMath.cos(r);
         float e = ESC_ERRANTE;
         float alto = y - ey;
+        // (the back's top is now solid at 4.6 units: standing on it is from there up)
         return largo > -6 * e && largo < 8 * e && ancho > -2.6f * e && ancho < 2.6f * e && alto > 2.6f * e
-                && alto < 3.5f * e + 3;
+                && alto < 4.6f * e + 3;
     }
 
-    /** the reef wanderer is solid: push (q) out of its body (two spheres along it) */
+    /**
+     * Pushes q out of a box of the wanderer, in its own frame: along the body from z0 to z1,
+     * half width w, from y0 to y1 above its centre (model units, scaled), with margin rj.
+     */
+    private void empujarCajaErrante(float[] q, float z0, float z1, float w, float y0, float y1, float rj,
+            float ax, float az) {
+        float e = ESC_ERRANTE;
+        float ox = q[0] - ex, oy = q[1] - ey, oz = q[2] - ez;
+        float lz = ox * ax + oz * az;          // along the body
+        float lx = -ox * az + oz * ax;         // across
+        float pz0 = lz - (z0 * e - rj), pz1 = z1 * e + rj - lz;
+        float px0 = lx + (w * e + rj), px1 = w * e + rj - lx;
+        float py0 = oy - (y0 * e - rj), py1 = y1 * e + rj - oy;
+        if (pz0 <= 0 || pz1 <= 0 || px0 <= 0 || px1 <= 0 || py0 <= 0 || py1 <= 0) {
+            return; // outside
+        }
+        // out through the nearest face
+        float m = Math.min(Math.min(Math.min(pz0, pz1), Math.min(px0, px1)), Math.min(py0, py1));
+        if (m == py1) {
+            oy += py1;
+        } else if (m == py0) {
+            oy -= py0;
+        } else if (m == px1) {
+            lx += px1;
+        } else if (m == px0) {
+            lx -= px0;
+        } else if (m == pz1) {
+            lz += pz1;
+        } else {
+            lz -= pz0;
+        }
+        q[0] = ex + lz * ax - lx * az;
+        q[1] = ey + oy;
+        q[2] = ez + lz * az + lx * ax;
+    }
+
+    /** the reef wanderer is solid: push (q) out of its body */
     void empujarErrante(float[] q, float rj) {
         if (!eVivo) {
             return;
@@ -1301,23 +1369,13 @@ public final class Depredadores {
         if (dx0 * dx0 + dz0 * dz0 > lejos * lejos) {
             return;
         }
-        // the body: a chain of spheres following the hull's profile from tail to nose
-        // (close together, a little larger than the hull, so the camera never gets in)
+        // the body: oriented boxes that follow the block model (its hull is boxy, up to
+        // 4.6 units above the centre: the old chain of spheres stopped well below the back
+        // and the diver could drop into it from above)
         float r = eRumbo * FMath.RAD;
         float ax = FMath.cos(r), az = FMath.sin(r);
-        for (int k = 0; k < 22; k++) {
-            float lz = -10f + k * 0.95f; // local units, tail (-) to nose (+)
-            float rad = Modelos.radioErrante(lz) * ESC_ERRANTE;
-            if (rad < 0.3f) {
-                continue;
-            }
-            empujarEsfera(q, ex + ax * lz * ESC_ERRANTE, ey, ez + az * lz * ESC_ERRANTE, rad + 0.4f + rj);
-        }
-        // the skull: fat overlapping spheres so the diver cannot slip into the head from any
-        // side (the nose profile is nearly zero, so the body chain alone left a hole)
-        empujarEsfera(q, ex + ax * 7.5f * ESC_ERRANTE, ey, ez + az * 7.5f * ESC_ERRANTE, 2.7f * ESC_ERRANTE + rj);
-        empujarEsfera(q, ex + ax * 9.0f * ESC_ERRANTE, ey, ez + az * 9.0f * ESC_ERRANTE, 2.5f * ESC_ERRANTE + rj);
-        empujarEsfera(q, ex + ax * 10.4f * ESC_ERRANTE, ey, ez + az * 10.4f * ESC_ERRANTE, 1.9f * ESC_ERRANTE + rj);
+        empujarCajaErrante(q, -6.5f, 7.5f, 3.45f, -2.4f, 4.6f, rj, ax, az);
+        empujarCajaErrante(q, -9.5f, 10.4f, 2.5f, -1.6f, 3.4f, rj, ax, az);
         // the four flippers: three spheres along each, out to the tip, and the fluke
         float lxv = -az, lzv = ax; // its left side
         for (int k = 0; k < 4; k++) {
@@ -1535,13 +1593,21 @@ public final class Depredadores {
                 continue;
             }
             bt[b] -= dt;
-            bx[b] += bvx[b] * dt;
-            by[b] += bvy[b] * dt;
-            bz[b] += bvz[b] * dt;
+            float nx = bx[b] + bvx[b] * dt, ny = by[b] + bvy[b] * dt, nz = bz[b] + bvz[b] * dt;
+            // the whole step is checked, not only where it lands: a fast blob used to skip
+            // through the thin cave walls between two frames
+            if (!p.mundo.lineaLibre(bx[b], by[b], bz[b], nx, ny, nz)) {
+                bVivo[b] = false;
+                continue;
+            }
+            bx[b] = nx;
+            by[b] = ny;
+            bz[b] = nz;
             float ox = px - bx[b], oy = py - by[b], oz = pz - bz[b];
             if (ox * ox + oy * oy + oz * oz < 0.9f * 0.9f) {
                 bVivo[b] = false;
                 p.danar(7, "Te alcanzó el ácido de un escupidor");
+                p.corroer(10);
             } else if (bt[b] <= 0 || by[b] < Terreno.altura(bx[b], bz[b]) || p.mundo.enRoca(bx[b], by[b], bz[b])) {
                 bVivo[b] = false; // splashes on the floor or a wall
             }
@@ -1898,6 +1964,15 @@ public final class Depredadores {
             if (!bajoAgua || d > 70) {
                 sgEstado = MERODEAR;
                 sgT = 6;
+            } else if (sgAmago && d < 10 && d > 5 && azar() < dt * 2.5f) {
+                // a feint: it breaks off at the last moment and swerves away
+                sgAmago = false;
+                sgEstado = MERODEAR;
+                sgT = 1.5f + azar() * 1.5f;
+                float lx = -oz / Math.max(0.1f, d), lz = ox / Math.max(0.1f, d);
+                float lado = azar() < 0.5f ? 1 : -1;
+                sgvx += lx * lado * 8;
+                sgvz += lz * lado * 8;
             } else if (sgTipo == 1 && d < 9 && azar() < dt * 0.5f) {
                 // the smelter is heavy: sometimes it overshoots and has to turn round
                 sgEstado = RETIRARSE;
@@ -1910,9 +1985,30 @@ public final class Depredadores {
                     p.avisar("El tejedor te inyecta veneno");
                 } else if (sgTipo == 1) {
                     p.cegar(0.6f); // a cloud of hot ash
+                    p.quemar(6);
                 }
                 sgEstado = RETIRARSE;
                 sgT = sgTipo == 2 ? 2.5f : 4;
+            }
+        } else if (sgEstado == ACECHAR) {
+            // tucked in behind the rock, on the far side from the diver, very still; it
+            // bursts out when the diver comes close or its patience runs out
+            float rx = sgRoca[0] - px, rz = sgRoca[2] - pz;
+            float rl = Math.max(0.1f, FMath.sqrt(rx * rx + rz * rz));
+            float hx = sgRoca[0] + rx / rl * (sgRoca[3] + 2.5f), hz = sgRoca[2] + rz / rl * (sgRoca[3] + 2.5f);
+            vel = 4;
+            tx = hx - sgx;
+            ty = (Terreno.altura(hx, hz) + 1.5f - sgy) * 0.6f;
+            tz = hz - sgz;
+            if (tx * tx + tz * tz < 4) {
+                vel = 0.3f;
+            }
+            if (d < 9 || sgT <= 0) {
+                sgEstado = CARGAR;
+                sgAmago = false; // an ambush is never a feint
+                Sonido.tocar(Sonido.RUGIDO);
+                p.avisar("El " + MEDIO[sgTipo] + " sale de detrás de la roca!");
+                Log.d(MEDIO[sgTipo] + " embosca desde una roca (" + (int) d + " m)");
             }
         } else if (sgEstado == RETIRARSE || sgEstado == HUIR) {
             vel = sgEstado == HUIR ? 10 : (sgTipo == 2 ? 10 : 7);
@@ -1946,9 +2042,17 @@ public final class Depredadores {
                         : "Algo te rodea en la oscuridad... (una bengala lo espanta)");
             }
             if (sgT <= 0 && d < 45) {
-                sgEstado = CARGAR;
-                Sonido.tocar(Sonido.RUGIDO);
-                Log.d(MEDIO[sgTipo] + " carga (" + (int) d + " m)");
+                if (azar() < 0.4f && p.mundo.rocaCercana(sgx, sgz, 0, 30, sgRoca)) {
+                    // it slips away behind a rock and waits there to ambush
+                    sgEstado = ACECHAR;
+                    sgT = 8 + azar() * 6;
+                    Log.d(MEDIO[sgTipo] + " se oculta tras una roca");
+                } else {
+                    sgEstado = CARGAR;
+                    sgAmago = azar() < 0.45f; // some runs are only feints
+                    Sonido.tocar(Sonido.RUGIDO);
+                    Log.d(MEDIO[sgTipo] + " carga (" + (int) d + " m)");
+                }
             }
         }
         float tl = FMath.sqrt(tx * tx + ty * ty + tz * tz);
@@ -1973,6 +2077,15 @@ public final class Depredadores {
 
     /** a blow to the reaper (knife, harpoon: 1; the vehicle's wave: 2...); returns a message */
     private String herirSegador(Partida p, int dano, boolean contacto) {
+        if (!contacto && aDistancia && sgEstado != CARGAR && azar() < 0.35f) {
+            // it sees the bolt coming and twists aside (not mid-charge: committed to the bite)
+            float l = FMath.sqrt(sgvx * sgvx + sgvz * sgvz);
+            float lx = l > 0.1f ? -sgvz / l : 1, lz = l > 0.1f ? sgvx / l : 0;
+            float lado = azar() < 0.5f ? 1 : -1;
+            sgvx += lx * lado * 9;
+            sgvz += lz * lado * 9;
+            return "El " + MEDIO[sgTipo] + " esquiva el virote";
+        }
         sgVida -= dano;
         String nom = MEDIO[sgTipo];
         if (sgVida <= 0) {
