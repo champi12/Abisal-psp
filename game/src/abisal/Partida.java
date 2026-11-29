@@ -1571,7 +1571,7 @@ public final class Partida {
         float ax = 0, ay = 0, az = 0;
         float aletas = enRemora && motorCortado > 0 ? 0 : enRemora
                 ? REMORA_VEL / VEL * (inv.tiene[Inventario.H_TURBO] ? 1.2f : 1)
-                        * (inv.tiene[Inventario.H_BATEL] ? 1.12f : 1)
+                        * (inv.tiene[Inventario.H_BATEL] ? 0.85f : 1) // the Batel is heavier: slower than the Remora
                 : (inv.tiene[Inventario.H_ALETAS] ? 1.15f : 1f) * (agil > 0 ? 1.25f : 1f);
         boolean cr = Opciones.cruceta;
         // you swim where you look: X only (up/down by looking up/down, like the original)

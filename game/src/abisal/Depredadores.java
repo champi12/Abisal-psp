@@ -194,6 +194,19 @@ public final class Depredadores {
     /** the giants can be brought down too, but it takes many blows */
     int cVida, gVida;
     float cT;
+    /**
+     * The giants fight back: a tail sweep at whoever is beside or behind them (cooldown),
+     * feints on the charge, and now and then a fury when struck (the vehicle's wave no
+     * longer always drives them off; a long cooldown between furies keeps it beatable).
+     */
+    private float cCola, cFuria, gCola, gFuria;
+    /** the colossus' solid body in its own frame (x, y, z, radius): body, head, tail, wings */
+    private static final float[] COLOSO_ESF = { 0, 1.3f, 16, 5.5f, 0, 1.3f, 9, 6.5f, 0, 1.3f, 2, 6.5f, 0, 1.3f, -5, 6f,
+            0, 1.3f, -11, 5f, 0, 0.6f, -19, 2.2f, 0, 0.6f, -27, 1.8f, 0, 0.6f, -35, 1.6f,
+            12, 3.4f, 4, 4, 20, 3.4f, 3, 3.5f, 26, 3.4f, 2, 3, -12, 3.4f, 4, 4, -20, 3.4f, 3, 3.5f, -26, 3.4f, 2, 3 };
+    private boolean cFuriaAviso, gFuriaAviso;
+    /** the reef wanderer's parasites: time to their next pinch */
+    private float parT;
     boolean cAviso;
 
     int dibujados;
@@ -702,16 +715,47 @@ public final class Depredadores {
                 Log.d("coloso de ceniza se pierde en la oscuridad");
             } else {
                 cT -= dt;
+                cCola -= dt;
+                cFuria -= dt;
+                if (cFuriaAviso) {
+                    cFuriaAviso = false;
+                    p.avisar("El Coloso de Ceniza se enfurece!");
+                }
+                // tail sweep: whoever is beside or behind it within reach gets lashed
+                float cv = FMath.sqrt(cvx * cvx + cvz * cvz);
+                float frente = cv > 0.1f && d > 0.1f ? -(cvx * ox + cvz * oz) / (cv * d) : 1;
+                if (bajoAgua && !cAdios && cCola <= 0 && d < 20 && frente > -0.25f) {
+                    p.danar(28, "El Coloso de Ceniza te dio un coletazo");
+                    if (d > 0.1f) {
+                        p.vx += ox / d * 9;
+                        p.vz += oz / d * 9;
+                        p.vy += 3;
+                    }
+                    cCola = 7;
+                    Sonido.tocar(Sonido.GOLPE);
+                    Sonido.tocar(Sonido.RUGIDO, 70);
+                    // the lash swings its body round towards you
+                    cvx = cvx * 0.3f - ox / d * 5;
+                    cvz = cvz * 0.3f - oz / d * 5;
+                }
                 float vel;
                 float tx, ty, tz;
                 if (cEstado == CARGAR) {
-                    vel = 12;
+                    vel = cFuria > 22 ? 15 : 12; // in a fury it comes faster
                     tx = ox;
                     ty = oy;
                     tz = oz;
                     if (!bajoAgua || d > 110) {
                         cEstado = MERODEAR;
-                    } else if (d < 9) {
+                    } else if (d < 30 && d > 15 && cFuria <= 22 && azar() < dt * 0.7f) {
+                        // a feint: it swerves past and comes round again
+                        float lado = azar() < 0.5f ? 1 : -1;
+                        cvx = -oz / d * 12 * lado;
+                        cvz = ox / d * 12 * lado;
+                        cEstado = MERODEAR;
+                        cT = 3;
+                        Log.d("coloso de ceniza amaga");
+                    } else if (dCabeza(px, py, pz) < 9) {
                         p.danar(55, "El Coloso de Ceniza te embistió");
                         cEstado = RETIRARSE;
                         cT = 10;
@@ -733,15 +777,16 @@ public final class Depredadores {
                 } else {
                     vel = 5;
                     cRumbo += 8 * dt;
-                    tx = FMath.cos(cRumbo * FMath.RAD);
-                    tz = FMath.sin(cRumbo * FMath.RAD);
+                    // wide circles that slowly close in on whatever it has sensed
+                    tx = FMath.cos(cRumbo * FMath.RAD) + (d > 0.1f ? ox / d * 0.6f : 0);
+                    tz = FMath.sin(cRumbo * FMath.RAD) + (d > 0.1f ? oz / d * 0.6f : 0);
                     ty = (py - cy) * 0.05f;
                     if (bajoAgua && d < 95 && !cAviso) {
                         cAviso = true;
                         Sonido.tocar(Sonido.RUGIDO);
                         p.avisar("Algo enorme se mueve en la oscuridad...");
                     }
-                    if (bajoAgua && d < 65 && !cAdios) {
+                    if (bajoAgua && d < 65 && !cAdios && cT <= 0) {
                         cEstado = CARGAR;
                         Sonido.tocar(Sonido.RUGIDO);
                         Log.d("coloso de ceniza carga (" + (int) d + " m)");
@@ -791,6 +836,22 @@ public final class Depredadores {
             if (ox * ox + oz * oz > 260 * 260) {
                 eVivo = false;
             } else {
+                // its parasites defend their garden: they pinch a diver who comes close
+                if (parT > 0) {
+                    parT -= dt;
+                }
+                for (int q = 0; q < NPARASITOS && parT <= 0 && bajoAgua && !p.enRemora; q++) {
+                    if (!parVivo[q]) {
+                        continue;
+                    }
+                    posParasito(q);
+                    float qx = px - parPos[0], qy = py - parPos[1], qz = pz - parPos[2];
+                    if (qx * qx + qy * qy + qz * qz < 3.2f * 3.2f) {
+                        p.danar(6, "Te pellizcaron los parásitos del errante");
+                        parT = 1.4f;
+                        Sonido.tocar(Sonido.MORDIDA, 60);
+                    }
+                }
                 // a slow cruise in wide curves, turning back at the edge of its waters
                 eFase += dt;
                 eRumbo += FMath.sin(eFase * 0.07f) * 2.5f * dt;
@@ -982,8 +1043,14 @@ public final class Depredadores {
             float gox = gx - px, goy = gy - py, goz = gz - pz;
             if (gox * gox + goy * goy + goz * goz < (r + 20) * (r + 20)) {
                 n++;
-                gEstado = RETIRARSE;
-                gT = 10;
+                if (gFuria <= 0 && azar() < 0.5f) {
+                    gEstado = CARGAR;
+                    gFuria = 30;
+                    gFuriaAviso = true;
+                } else {
+                    gEstado = RETIRARSE;
+                    gT = 5;
+                }
                 gVida -= 2;
                 if (gVida <= 0) {
                     gVida = 0;
@@ -995,10 +1062,16 @@ public final class Depredadores {
         }
         float ox = cx - px, oy = cy - py, oz = cz - pz;
         if (cVivo && ox * ox + oy * oy + oz * oz < (r + 12) * (r + 12)) {
-            // the shock wounds it and makes it break off its charge
+            // the shock wounds it; it breaks off... or, now and then, it flies into a fury
             n++;
-            cEstado = RETIRARSE;
-            cT = 8;
+            if (cFuria <= 0 && azar() < 0.5f) {
+                cEstado = CARGAR;
+                cFuria = 30;
+                cFuriaAviso = true;
+            } else {
+                cEstado = RETIRARSE;
+                cT = 4;
+            }
             cVida -= 2;
             if (cVida <= 0) {
                 cVida = 0;
@@ -1185,6 +1258,14 @@ public final class Depredadores {
             dibujarColoso(g3d);
             dibujados++;
         }
+    }
+
+    /** distance from (x, y, z) to the colossus' head (16 m ahead of its centre) */
+    private float dCabeza(float x, float y, float z) {
+        float cv = FMath.sqrt(cvx * cvx + cvz * cvz);
+        float hx = cv > 0.1f ? cvx / cv : 0, hz = cv > 0.1f ? cvz / cv : 1;
+        float ox = x - (cx + hx * 16), oy = y - (cy + 1.3f), oz = z - (cz + hz * 16);
+        return FMath.sqrt(ox * ox + oy * oy + oz * oz);
     }
 
     private static boolean visible(float ox, float oz, float fx, float fz, float lejos, float radio) {
@@ -1726,7 +1807,16 @@ public final class Depredadores {
             }
         }
         if (cVivo) {
-            empujarConImpulso(q, cx, cy, cz, 8.5f + rj, emp);
+            // the colossus is 34 m from mouth to rump, wings 58 m across and a long tail: a
+            // chain of spheres along its heading (one sphere in the middle let you swim into
+            // its head and tail, or be shoved inside it by its own charge)
+            float cv = FMath.sqrt(cvx * cvx + cvz * cvz);
+            float hx = cv > 0.1f ? cvx / cv : FMath.sin(cRumbo * FMath.RAD);
+            float hz = cv > 0.1f ? cvz / cv : FMath.cos(cRumbo * FMath.RAD);
+            for (int k = 0; k < COLOSO_ESF.length; k += 4) {
+                float lx = COLOSO_ESF[k], ly = COLOSO_ESF[k + 1], lz = COLOSO_ESF[k + 2];
+                empujarConImpulso(q, cx + hx * lz + hz * lx, cy + ly, cz + hz * lz - hx * lx, COLOSO_ESF[k + 3] + rj, emp);
+            }
         }
         if (sgVivo) {
             empujarConImpulso(q, sgx, sgy, sgz, 1.1f * MEDIO_ESC[sgTipo] + rj, emp);
@@ -2139,13 +2229,42 @@ public final class Depredadores {
         }
         gT -= dt;
         float vel, tx, ty, tz;
+        gCola -= dt;
+        gFuria -= dt;
+        {
+            // its tail end lashes whoever is beside or behind it
+            float gv = FMath.sqrt(gvx * gvx + gvz * gvz);
+            float frente = gv > 0.1f && d > 0.1f ? -(gvx * ox + gvz * oz) / (gv * d) : 1;
+            if (bajoAgua && !gAdios && gCola <= 0 && d < 28 && frente > -0.25f) {
+                p.danar(32, "El Guardián del Vacío te azotó con la cola");
+                if (d > 0.1f) {
+                    p.vx += ox / d * 10;
+                    p.vz += oz / d * 10;
+                    p.vy += 3;
+                }
+                gCola = 8;
+                Sonido.tocar(Sonido.GOLPE);
+                Sonido.tocar(Sonido.RUGIDO, 70);
+            }
+        }
+        if (gFuriaAviso) {
+            gFuriaAviso = false;
+            p.avisar("El Guardián del Vacío se enfurece!");
+        }
         if (gEstado == CARGAR) {
-            vel = 14;
+            vel = gFuria > 22 ? 17 : 14;
             tx = ox;
             ty = oy;
             tz = oz;
             if (!bajoAgua || d > 130) {
                 gEstado = MERODEAR;
+            } else if (d < 35 && d > 18 && gFuria <= 22 && azar() < dt * 0.6f) {
+                float lado = azar() < 0.5f ? 1 : -1;
+                gvx = -oz / d * 14 * lado;
+                gvz = ox / d * 14 * lado;
+                gEstado = MERODEAR;
+                gT = 3;
+                Log.d("guardian del vacio amaga");
             } else if (d < 14) {
                 p.danar(45, "El Guardián del Vacío te embistió");
                 gEstado = RETIRARSE;
@@ -2177,7 +2296,7 @@ public final class Depredadores {
                 Sonido.tocar(Sonido.RUGIDO);
                 p.avisar("Algo inmenso se enrosca en el borde del vacío...");
             }
-            if (bajoAgua && d < 75) {
+            if (bajoAgua && d < 75 && gT <= 0) {
                 gEstado = CARGAR;
                 Sonido.tocar(Sonido.RUGIDO);
                 Log.d("guardian del vacio carga (" + (int) d + " m)");
