@@ -170,6 +170,11 @@ public final class Hostiles {
                 continue;
             }
             tiT[i] -= dt;
+            if (p.enRemora && d < 25 && !tiHuye[i]) {
+                // a submarine is a big noisy thing: it darts off (a diver it only finds curious)
+                tiHuye[i] = true;
+                tiT[i] = 6;
+            }
             float vel, tx, ty, tz;
             if (tiHuye[i]) {
                 vel = 7;
@@ -177,7 +182,7 @@ public final class Hostiles {
                 ty = 0.2f;
                 tz = -oz;
                 if (tiT[i] <= 0) {
-                    if (azar() < 0.5f) {
+                    if (azar() < 0.5f || p.enRemora) {
                         tiVivo[i] = false; // bored of you: it goes off for good
                     }
                     tiHuye[i] = false;
