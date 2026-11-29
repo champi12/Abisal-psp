@@ -494,6 +494,59 @@ public final class Partida {
     static final int[] ESTADO_COLOR = { 0xd070ff, 0xffa040, 0xff4040, 0xb8ff40, 0xa0ff80, 0x8ae0ff, 0xd0a0ff,
             0x6affc0, 0x80ffff, 0x80c0ff };
 
+    /** the Albatros bridge deckhouse's solid parts, in the wreck's model units (x0..z1) */
+    static final float[] PUENTE_CAJAS = {
+            -2.0f, -1.82f, 2.5f, 5.5f, 7.5f, 11.9f,    // sides
+            1.82f, 2.0f, 2.5f, 5.5f, 7.5f, 11.9f,
+            -2.15f, 2.15f, 5.32f, 5.6f, 7.35f, 12.05f, // roof
+            -2.0f, 2.0f, 2.5f, 5.5f, 11.72f, 11.9f,    // front (the windows are too small to swim through)
+            -2.0f, -0.8f, 2.5f, 5.5f, 7.5f, 7.68f,     // back wall, either side of the door
+            0.8f, 2.0f, 2.5f, 5.5f, 7.5f, 7.68f,
+            -0.8f, 0.8f, 4.8f, 5.5f, 7.5f, 7.68f,      // over the door
+            -1.6f, 1.6f, 2.5f, 3.5f, 10.9f, 11.7f };   // the console
+    static final float PECIO_ESC = 1.5f;
+
+    /** push q out of a box given in the wreck's own frame (turned 35 deg, scaled 1.5) */
+    private void cajaPecio(float[] q, float x0, float x1, float y0, float y1, float z0, float z1, float rj) {
+        float ca = j2me.FMath.cos(35 * j2me.FMath.RAD), sa = j2me.FMath.sin(35 * j2me.FMath.RAD);
+        float adx = q[0] - pecioX, adz = q[2] - pecioZ;
+        float x = (adx * ca - adz * sa) / PECIO_ESC, z = (adx * sa + adz * ca) / PECIO_ESC;
+        float y = (q[1] - (pecioY - 0.6f)) / PECIO_ESC;
+        float r = rj / PECIO_ESC;
+        float p0 = x - (x0 - r), p1 = x1 + r - x, p2 = y - (y0 - r), p3 = y1 + r - y, p4 = z - (z0 - r), p5 = z1 + r - z;
+        if (p0 <= 0 || p1 <= 0 || p2 <= 0 || p3 <= 0 || p4 <= 0 || p5 <= 0) {
+            return;
+        }
+        float m = Math.min(Math.min(Math.min(p0, p1), Math.min(p2, p3)), Math.min(p4, p5));
+        if (m == p0) {
+            x -= p0;
+        } else if (m == p1) {
+            x += p1;
+        } else if (m == p3) {
+            y += p3;
+        } else if (m == p2) {
+            y -= p2;
+        } else if (m == p4) {
+            z -= p4;
+        } else {
+            z += p5;
+        }
+        x *= PECIO_ESC;
+        z *= PECIO_ESC;
+        q[0] = pecioX + x * ca + z * sa;
+        q[1] = pecioY - 0.6f + y * PECIO_ESC;
+        q[2] = pecioZ - x * sa + z * ca;
+    }
+
+    /** the diver is inside the bridge deckhouse (where the black box is) */
+    boolean dentroPuente() {
+        float ca = j2me.FMath.cos(35 * j2me.FMath.RAD), sa = j2me.FMath.sin(35 * j2me.FMath.RAD);
+        float adx = px - pecioX, adz = pz - pecioZ;
+        float x = (adx * ca - adz * sa) / PECIO_ESC, z = (adx * sa + adz * ca) / PECIO_ESC;
+        float y = (py - (pecioY - 0.6f)) / PECIO_ESC;
+        return x > -1.85f && x < 1.85f && z > 7.6f && z < 11.8f && y > 2.3f && y < 5.6f;
+    }
+
     /** an ink squid's squirt: a dark cloud over the mask for a few seconds */
     float tinta;
 
@@ -1726,10 +1779,19 @@ public final class Partida {
             float shy = col[1] - pecioY;
             float prad = j2me.FMath.sqrt(shx * shx + shy * shy);
             if (prad > 0.4f && prad < 6.1f && Math.abs(shz) > 7f && Math.abs(shz) < 28f) {
+                // out radially (across the hull) only: the position along the hull stays put
+                // (it used to be scaled too, and threw the diver 15 m towards the bow)
                 float rk = 6.15f / prad;
-                col[0] = pecioX + (shx * pca + shz * psa) * rk;
+                col[0] = pecioX + shx * rk * pca + shz * psa;
                 col[1] = pecioY + shy * rk;
-                col[2] = pecioZ + (-shx * psa + shz * pca) * rk;
+                col[2] = pecioZ - shx * rk * psa + shz * pca;
+            }
+        }
+        if (adx * adx + adz * adz < 40 * 40) {
+            // the bridge deckhouse: hollow, entered by its back door (pecio.py PX0..PZ1)
+            float[] c = PUENTE_CAJAS;
+            for (int kp = 0; kp < c.length; kp += 6) {
+                cajaPecio(col, c[kp], c[kp + 1], c[kp + 2], c[kp + 3], c[kp + 4], c[kp + 5], enRemora ? 1.8f : 0.45f);
             }
         }
         px = col[0];
@@ -2521,7 +2583,7 @@ public final class Partida {
             // hull-local coordinates: the wreck is turned 35 degrees and scaled 1.5x
             float hx = adx * ca - adz * sa;
             float hz = adx * sa + adz * ca;
-            boolean puente = hz > 6f && hz < 22f && hx * hx < 36;
+            boolean puente = dentroPuente();
             boolean maquinas = hz < -8f && hz > -26f && hx * hx < 36;
             if (puente && historia.etapa == 8) {
                 historia.puentePecio(this);
@@ -3961,6 +4023,12 @@ public final class Partida {
             t.postRotate(35, 0, 1, 0);
             t.postScale(1.5f, 1.5f, 1.5f); // a freighter, not a boat: ~54 m long
             g3d.render(pecio, t);
+            if (!pecioLeido && ((int) (tiempo * 2) & 1) == 0) {
+                // the black box's beacon, still blinking on the console
+                t.postTranslate(0.9f, 3.97f, 11.35f);
+                t.postScale(0.35f, 0.35f, 0.35f);
+                g3d.render(balizaRoja, t);
+            }
         }
         if (!enRemora) {
             if (!manosM3G) {
@@ -5656,6 +5724,9 @@ public final class Partida {
         }
         if (depredadores.sobreErrante(px, py, pz) && depredadores.eCoral > 0) {
             return "[] Cortar coral del errante";
+        }
+        if (!pecioLeido && dentroPuente()) {
+            return "[] Recuperar la caja negra del Albatros";
         }
         if (inv.tiene[Inventario.H_REMORA] && cercaRemora() && rAveriada) {
             return inv.cant[Inventario.KIT] > 0 ? "[] Parchear la Rémora (kit, +20%)" : "Rémora averiada (falta kit o soldador)";

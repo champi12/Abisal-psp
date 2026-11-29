@@ -13,7 +13,10 @@ BORDE = material("borde", 0x8a8f92)
 PUENTE = material("puente", 0x5f6669)
 CUBIERTA = material("cubierta", 0x9aa0a2)
 CRISTAL = material("cristal", 0x2a4a56)
-MATS = CASCO + [DENTRO, BORDE, PUENTE, CUBIERTA, CRISTAL]
+NARANJA = material("caja_negra", 0xff7a1e)
+LUZ = material("luz_caja", 0xff3020, emision=5)
+PANTALLA = material("pantalla", 0x2a8a90, emision=2)
+MATS = CASCO + [DENTRO, BORDE, PUENTE, CUBIERTA, CRISTAL, NARANJA, LUZ, PANTALLA]
 p = PiezaB("pecio#1", MATS)
 AN, PER = 19, 8      # an octagonal hull: block style, like the Remora
 rnd = random.Random(7)
@@ -47,13 +50,38 @@ for k in (7, 11):
         a = 2 * math.pi * (j + 0.5) / PER
         z = -18 + k * 2 + (1.2 if k == 7 else -1.2)
         p.cajaJ((math.cos(a) * 3.2, math.sin(a) * 2.9, z), (0.25, 0.25, 1.6 + rnd.random()), 5)
-# puente de mando sobre la proa, con ventanas, y mástil
-p.cajaJ((0, 4.1, 9.5), (2.6, 1.6, 3.2), 6)
-p.cajaJ((0, 5.0, 9.5), (2.0, 0.25, 2.6), 7)
-for x in (-0.8, 0.0, 0.8):
-    p.cajaJ((x, 4.4, 11.12), (0.6, 0.5, 0.04), 8)
-p.tubo([(0.9, 5.1, 8.2, 0.08), (0.9, 7.8, 8.2, 0.06)], 5, 2, True)
-p.cajaJ((0.9, 7.2, 8.2), (1.2, 0.08, 0.08), 2)
+# puente de mando sobre la proa: una caseta HUECA en la que se entra por la puerta de atrás
+# (con la escala 1,5 del juego mide 6 x 4,5 x 6,6 m por fuera). Dentro, la consola y la caja
+# negra naranja. Las paredes son cajas finas; el juego tiene sus choques en Partida (PUENTE_*).
+PX0, PX1, PY0, PY1, PZ0, PZ1 = -2.0, 2.0, 2.5, 5.5, 7.5, 11.9
+G = 0.18                                                      # grosor de pared
+p.cajaJ((0, PY0 + 0.05, (PZ0 + PZ1) / 2), (PX1 - PX0, 0.1, PZ1 - PZ0), 7)          # suelo
+p.cajaJ((0, PY1 - G / 2, (PZ0 + PZ1) / 2), (PX1 - PX0 + 0.3, G, PZ1 - PZ0 + 0.3), 6)  # techo
+for sx in (PX0 + G / 2, PX1 - G / 2):                                               # costados
+    p.cajaJ((sx, (PY0 + PY1) / 2, (PZ0 + PZ1) / 2), (G, PY1 - PY0, PZ1 - PZ0), 6)
+# frente con tres ventanas (marcos alrededor de los huecos)
+p.cajaJ((0, PY0 + 0.6, PZ1 - G / 2), (PX1 - PX0, 1.2, G), 6)
+p.cajaJ((0, PY1 - 0.45, PZ1 - G / 2), (PX1 - PX0, 0.9, G), 6)
+for x in (-1.6, -0.55, 0.55, 1.6):
+    p.cajaJ((x, PY0 + 1.65, PZ1 - G / 2), (0.25, 0.9, G), 6)
+for x in (-1.08, 0.0, 1.08):
+    p.cajaJ((x, PY0 + 1.65, PZ1 - G * 0.3), (0.8, 0.85, 0.04), 8)                   # cristal roto
+# pared de atrás con la puerta abierta (1,6 de ancho y 2,3 de alto)
+for sx in ((PX0 + -0.8) / 2, (PX1 + 0.8) / 2):
+    p.cajaJ((sx, (PY0 + PY1) / 2, PZ0 + G / 2), (abs(PX0) - 0.8, PY1 - PY0, G), 6)
+p.cajaJ((0, (PY0 + 2.3 + PY1) / 2, PZ0 + G / 2), (1.6, PY1 - PY0 - 2.3, G), 6)
+p.cajaJ((0, PY0 + 2.35, PZ0 - 0.05), (1.8, 0.12, 0.12), 5)                         # dintel
+# dentro: la consola bajo las ventanas, con pantallas apagadas, y la caja negra encima
+p.cajaJ((0, PY0 + 0.5, PZ1 - 0.6), (3.2, 1.0, 0.8), 4)
+for x in (-1.0, 0.0, 1.0):
+    p.cajaJ((x, PY0 + 1.02, PZ1 - 0.75), (0.6, 0.04, 0.4), 10)
+p.cajaJ((0.9, PY0 + 1.2, PZ1 - 0.55), (0.55, 0.35, 0.45), 9)                        # la caja negra
+p.cajaJ((0.9, PY0 + 1.2, PZ1 - 0.55), (0.6, 0.06, 0.5), 5)                          # sus franjas
+p.cajaJ((0.9, PY0 + 1.42, PZ1 - 0.55), (0.08, 0.08, 0.08), 10)
+p.cajaJ((-0.6, PY0 + 0.6, PZ0 + 1.2), (0.5, 1.2, 0.5), 5)                           # silla volcada
+# mástil sobre el techo
+p.tubo([(0.9, PY1, 9.7, 0.08), (0.9, PY1 + 2.7, 9.7, 0.06)], 5, 2, True)
+p.cajaJ((0.9, PY1 + 2.1, 9.7), (1.2, 0.08, 0.08), 2)
 # hélice partida en la popa y planchas sueltas en el fondo
 p.cuad((-2.6, 1.2, -17.5), (2.6, 1.2, -17.5), (1.6, 2.6, -21), (-1.6, 2.6, -21), 1, doble=True)
 for i in range(8):
