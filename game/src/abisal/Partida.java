@@ -2947,6 +2947,7 @@ public final class Partida {
             } else if (depredadores.eCoral <= 0) {
                 avisar(T.s(1100));
             } else if (inv.meter(Inventario.CORAL_E)) {
+                gestoRecoger(true);
                 depredadores.eCoral--;
                 depredadores.eCoralCut++;
                 avisar(T.s(813));
@@ -2967,6 +2968,8 @@ public final class Partida {
                 return;
             }
             if (inv.meter(item)) {
+                // the arm moves: a knife cut for what needs the blade, a grab for the rest
+                gestoRecoger(Mundo.CUCHILLO[tipo]);
                 mundo.recoger(sel[0], sel[1]);
                 String extra = "";
                 if (tipo == Mundo.P_VAINAS && inv.meter(Inventario.BULBO)) {
@@ -2981,6 +2984,16 @@ public final class Partida {
             } else {
                 avisar(T.s(979));
             }
+        }
+    }
+
+    /** picking something up shows on the hands: the knife cuts it free, or the left hand grabs it */
+    private void gestoRecoger(boolean cuchillo) {
+        if (cuchillo && cuchilloEnMano()) {
+            tajo = TAJO;
+            tajoLado = -tajoLado;
+        } else {
+            accionIzq(ACC_AGARRAR, 0.45f);
         }
     }
 
