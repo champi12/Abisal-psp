@@ -1,0 +1,249 @@
+0|Kelp lurker
+1|Ironback
+2|Needlefish
+3|Lead-glass spire
+4|Quartz needlefish
+5|Burst it and it releases breathable air.
+6|Ribbon kelp
+7|Giant kelp of the forest. Some carry pods
+8|A unique coral grows there, and parasites live
+9|Ember eel
+10|Thermal-vent eel whose body glows
+11|Pale ossuary eel with plates of bone.
+12|Anemone
+13|Soft-tentacled anemone of the shallows.
+14|Spiny bush that stings when you brush it.
+15|BESTIARY  
+16|Sulphur bomb
+17|Bubblefin
+18|Seahorse
+19|A squid that lurks in the kelp. It lunges
+20|Ember shrimp
+21|A translucent bell drifting aimlessly.
+22|Bone candle
+23|A huge crab with a plated shell.
+24|Dune snail
+25|A slow snail that buries itself in the sand.
+26|Silver school
+27|Ossuary scavenger: its back half is almost
+28|A trench hunter that steals the air of its
+29|Canyon screecher
+30|A vent on the floor that spews boiling water.
+31|Hundreds of silver fish turning together.
+32|A living ribbon some 36 m long, rippling in the trench.
+33|A colossus fang stuck in the floor. With the
+34|Ivory fang
+35|Ash Colossus
+36|Edible.
+37|Fan coral
+38|Ash coral
+39|Tube coral
+40|Fan-shaped coral. With the knife
+41|Grey coral that grows by the vents,
+42|Sulphur crust
+43|Yellow crusts on the red rock of the
+44|Grows in clusters on the terraces.
+45|A canyon creature whose screech
+46|A crystal that forms in the thermal vents.
+47|Thermal crystal
+48|Raw they sting; roasted they are good food.
+49|Colossus skull
+50|At night it sleeps among the spires.
+51|A plateau predator with a crest of
+52|Sawtooth
+53|The skull of an ancient colossus. Bigger than
+54|Red swarms that live over the vents.
+55|Equip the hand scanner and
+56|Puffer urchin
+57|Reef wanderer
+58|Cave spitter
+59|Stinging thorn
+60|Sponge
+61|A porous sponge that filters the water. Common in
+62|Plain lantern
+63|Lantern fish
+64|Fauna
+65|Great fauna
+66|Abyssal flower
+67|Crystal flower
+68|Meadow flower: pluck its fruit by
+69|A deep-water flower that glows in the
+70|Marrow flower
+71|A glass flower that glows on the reef.
+72|Flora
+73|Gas floater
+74|Vent
+75|Open geode
+76|An iridescent geode found only inside
+77|A trench giant with ash wings and glowing
+78|A peaceful giant with a garden on its back.
+79|A gas balloon drifting through the canyons.
+80|Void Guardian
+81|Sand worm
+82|A meadow worm that waits buried in
+83|A large horned herbivore grazing on the
+84|Tall grass
+85|Thick grass of the meadows and the forest.
+86|Cave mushroom
+87|A mushroom that grows inside caves. It heals,
+88|Harmless to the diver.
+89|Harmless and very skittish.
+90|Glass spear
+91|Ribbonfin
+92|Slow, but its pincers hit hard.
+93|An armoured leviathan from the edge of the void.
+94|Dune lily
+95|The biters hide inside it.
+96|Prowlers avoid its glow: swimming by
+97|Glass manta
+98|A transparent manta gliding over the dunes.
+99|Jellyfish
+100|A giant, peaceful jellyfish that only appears at
+101|Moon jellyfish
+102|A jellyfish that stores charge and releases it in a
+103|Lightning jelly
+104|Better to go around it.
+105|Minerals and vents
+106|Grass biter
+107|Very salty: costs a little water.
+108|Needed for the Remora's depth.
+109|It is not afraid of the diver.
+110|Do not swim over the column.
+111|Seagrass
+112|Sand shepherd
+113|It patrols and charges at anything that moves.
+114|A tiny triangular fish of violet glass. Swims in
+115|Needlefish that hunt in packs at night in the
+116|A small deep-water fish with a lamp
+117|An armoured fish of red plates, like the terraces
+118|Candle fish
+119|Ash fish
+120|A blind fish of the outer shelf. It carries a
+121|A trench fish with a huge glowing eye.
+122|A canyon fish with fins like wings.
+123|Mirror fish
+124|A hatchetfish with glass-like scales and a
+125|A long thin fish like a quartz splinter,
+126|Slab fish
+127|Bat fish
+128|A black vent fish with ember slits
+129|Eye fish
+130|A flat fish that lies on the grey sediment
+131|Prism fish
+132|A pale fish with three spines that burn like
+133|A plump three-tailed fish that lives in shoals.
+134|A round fish of the plateau and the canyons. If you
+135|Tile fish
+136|An upright fish with a curled tail that sways in the
+137|It glides on broad wings over the shallows.
+138|It glides between the pillars. Not edible.
+139|Glider
+140|A plant with sacs of breathable gas. Press [] next
+141|Spear plant
+142|A rigid spear-shaped plant of the plateau.
+143|Meadows of short grass that sway with the
+144|Prisms of lead-laden glass. With the
+145|Clusters of coral tubes. With the knife
+146|Bonefish
+147|Spark ray
+148|A broad-winged ray that only comes out at night in the
+149|A flat broad-winged ray gliding over the
+150|Pale ray
+151|A split hollow rock with crystals inside and a
+152|Bone gnawer
+153|Abyssal prowler
+154|A living sac of sulphur gas from the plateau. It follows
+155|Comes out at night, in packs, to gnaw the
+156|Only comes out at night in the shallows. Its light
+157|It jumps on whoever passes close.
+158|A sea toad that hides in the tall grass.
+159|It can be brought down, but it takes a lot.
+160|It barely sways with the current.
+161|They split up and rejoin as you pass.
+162|You can see its glass skeleton inside.
+163|A glass serpent of the crystal reef. By
+164|If it swells up, swim away. Best
+165|Not recorded.
+166|Its gas sac glows faintly. Edible:
+167|Its tentacles burn whoever attacks it.
+168|Hollow bone stalks with a drop of
+169|It takes a minute and a half to refill.
+170|Coral turtle
+171|A slow turtle with a reef on its shell.
+172|Giant tube
+173|Huge tubes that grow on the plateau and the
+174|A disc with two long ribbons that ripple.
+175|It sees in total darkness. Edible.
+176|Air bladder
+177|Abyssal veil
+178|Lives among the forest kelp. Juicy:
+179|Lives stuck to cave ceilings. It spits
+180|Colossus vertebra
+181|The vertebra of a colossus dead for centuries, half
+182|at anything that moves, swells and bursts.
+183|bring it down from afar with the harpoon.
+184|come close it swells into a ball of spines:
+185|red-hot. It bites and hides in the heat.
+186|orange light at the tip. Only in the ossuary.
+187|pale sand of the outer shelf. Its long tail
+188|up/down choose   <- -> skip   (O) back
+189|draws other fish. Comforting to eat.
+190|catch it by hand and cook it.
+191|catch it by hand.
+192|shallows. Its sting poisons. They defend
+193|forest and the meadows. Its blue stripes
+194|almost every zone.
+195|canyons.
+196|with its arms open.
+197|with a needle snout. It stings if you grab it.
+198|current.
+199|knife it gives lead glass: it stops
+200|knife it gives ivory: hard, light and insulating.
+201|caves and tunnels. Rare.
+202|gives water as well as food.
+203|it gives coral samples.
+204|of the plateau. Edible and tasty.
+205|of the ossuary like a slab. Edible.
+206|discharge that stuns.
+207|disorients. It attacks while you are confused.
+208|teeth. It flees when wounded and comes back.
+209|for a while.
+210|day the light goes through its body and it is almost
+211|on its forehead. Raw it gives you night vision
+212|on its sides. Edible, if you let it cool.
+213|buried in the ossuary's sediment.
+214|floor. Peaceful, but it rams you if you hurt it.
+215|groups among the crystal flowers. Edible.
+216|hold charge: touching it gives a stunning shock.
+217|grass of the shallows. Small and tasty:
+218|invisible: only its glowing spine shows.
+219|the Remora. Something lives in its sockets.
+220|open sand. It bursts out with four
+221|hand and quenches thirst.
+222|side is a refuge in the deep.
+223|glowing. Very tough: it takes
+224|jaws when you swim over it.
+225|hold (L) pointing at something.
+226|marks where it passes without touching the floor.
+227|plateau. They give sulphur for ceramics.
+228|many blows to bring it down.
+229|orange: they give fibre and bulbs.
+230|do not touch it while inflated.
+231|not edible, but its light shows the currents.
+232|night. Its light lights up the water as it passes.
+233|glowing core. You can swim close.
+234|darkness of the canyons and the trench.
+235|but it makes you dizzy for a while.
+236|prey with a bite.
+237|that glows. Lives on the crystal reef.
+238|radiation (visors and suits).
+239|resistant to boiling water.
+240|remains of the colossi... and whatever moves.
+241|a cold lure that glows in the dark;
+242|only spines. Not edible.
+243|it to breathe: +20 s of air.
+244|their zone and they do not follow you far.
+245|candles. Their light guides you among the bones.
+246|and biters hidden in the grass.
+247|Cave opal
+248|acid at whoever enters its lair.

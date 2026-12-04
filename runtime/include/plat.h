@@ -19,7 +19,8 @@ extern volatile int plat_frames;
 extern volatile int plat_fase_java;
 extern const char *volatile plat_fase_motor;
 size_t plat_free_mem(void);     /* free system memory in bytes (0 if unknown) */
-int plat_fw_version(void);      /* firmware as 0xMMmm0000 style number (0 if unknown) */
+int plat_fw_version(void);
+int plat_idioma(void);          /* system language: PSP codes (1 English, 3 Spanish) */      /* firmware as 0xMMmm0000 style number (0 if unknown) */
 const char *plat_data_dir(void); /* directory holding the game resources (no trailing slash) */
 const char *plat_save_dir(void); /* directory for record stores */
 size_t plat_heap_size(void);    /* bytes to give the Java heap */

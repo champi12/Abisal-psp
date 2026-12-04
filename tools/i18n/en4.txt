@@ -1,0 +1,24 @@
+790|Loading the ocean...
+791|Continue
+792|New game
+793|Survival in the ocean of Talassa
+799|Base
+800|Places found
+801|CRATER MAP   explored 
+802|North up     (O) back
+803|Remora
+804|Mission signal
+805|Your signal beacons
+806|Zone: 
+810|Crystal reef
+811|Shallows
+812|Kelp forest
+813|Canyons
+814|Abyssal trench
+815|Thermal vents
+816|Outer shelf
+817|Red plateau
+818|Colossi's ossuary
+819|Sand meadows
+820|Void
+1301|INTERFERENCE

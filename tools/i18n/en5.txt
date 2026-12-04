@@ -1,0 +1,219 @@
+823|  (locked)
+824|  (done)
+825|  - farm growing
+826|  - farm: 
+827|  - ready
+828|  - recharge
+829| (L to use)
+830| (bestiary in the PDA, L)
+831| (bulbs and water)
+832| (hull -
+833| (in hand: L to use)
+834| hit
+835| beacons placed: pick one up
+836| placed
+837| harvest
+840| ready
+841| m; the heavy suit holds out longer)
+846| left)
+849| you already have them. Search another zone.
+851|% (the welder repairs it fully)
+852|(L) (hold) scan
+853|(L) (hold) thruster
+854|(L) (hold) weld the Remora
+855|(L) turn the flashlight off
+856|(L) turn the flashlight on
+857|(L) inflate buoy (x
+858|(L) throw flare (x
+859|(L) flashlight  [] use  /\\ PDA
+860|(L)/(R) tabs  (X) build  (O) exit
+861|(R) weapon  [] exit  (L) lights
+862|(R) wave
+863|(R) resonator
+864|(X) / (O) close   <- -> other logs
+866|+1 Wanderer coral
+867|, +1 Kelp bulb
+877|. Go in ([]) to collect it
+878|: its contents are in your backpack
+879|<- -> choose zone, X travel
+880|Aboard the Remora. (R) pressure wave  [] exit
+881|Aboard the Batel. (R) resonator  [] exit
+882|WAT
+883|HARPOON
+884|STUNNED
+885|You brought down a 
+886|Open the PDA with /\\: inventory, food, water and the mission
+887|Get close to the Remora to weld the hull
+888|Something hunts there by day, transparent as water.
+889|Something beats under the trench. I call it the Heartbeat.
+890|Dawn on Talassa.
+891|Night falls. The flashlight will be useful.
+892|Antidote: poison, burns, bleeding and food poisoning cured
+893|Harpoon! The 
+894|Caught: 
+895|You have not found any logs yet (search the station's wreckage)
+896|BATEL
+897|BATTERY 
+898|Signal beacon 
+899|Base built. [] at the hatch to go in
+900|Base moved here
+901|Base: go in ([]) to the recharge room to heal and repair the Remora
+902|Base: the farm is growing (one harvest every 2.5 min)
+903|Base: the farm has 
+904|Flashlight battery empty
+905|Drink
+906|You drank filtered water (+30 water)
+907|Flare thrown (
+908|Flares
+909|Bestiary
+910|Buoy inflated: going up!
+911|HULL 
+912|FOOD
+913|D-PAD
+914|QUARTZ 
+915|Cooked seahorse (+20 food, +12 water)
+916|Raw seahorse: you breathe slower (air lasts longer, 60 s)
+917|Supply crate:
+918|Roasted shrimp (+28 food)
+919|Raw ember shrimp: they burn inside! (+16 food)
+920|Cooked candle fish (+22 food, +6 health)
+921|Cooked snail (+28 food, +2 water)
+922|Dune snail: very salty (+18 food, -6 water)
+923|Remora hull creaking: go up to shallower water
+924|Remora hull critical!
+925|Hull patched: 
+926|Hull repaired: Remora at 100%
+927|Place the habitat underwater, on foot
+928|Place here
+929|Eat
+930|You ate a cooked fish (+30 food)
+931|You ate a raw fish (+14 food, +4 water)
+932|Console resumed
+933|Build the Remora
+934|Cut 
+935|I think they are parts of one single instrument. If they
+936|D-pad: turn and look. X swim
+937|Heal
+938|POD 
+940|At night it sleeps. At night we work.
+941|Too close to the module
+942|Too much raw fish: food poisoning (dizziness, inverted controls)
+943|Too deep for the habitat (260 m maximum)
+944|Discharge!
+945|Discharge! 
+946|Go down into the abyssal trench (460 m)
+947|From the air the shelf looks dead. It is not:
+948|Dehydration: you needed water
+949|You wake up next to the module. You lost part of your inventory.
+950|Day 1. The Halcyon station has vanished. Survive.
+951|POISONED
+952|EQUIPMENT
+953|Data echo 
+954|Crew data echoes 
+955|O2 runs out underwater: go up to the surface to breathe
+956|The harpoon brought down: 
+957|The crystal reef is silica laden with lead:
+958|The edge of the void: there is no floor here
+959|The Remora's hull is intact
+960|The Remora's hull is cracking
+961|The ivory of the fangs insulates better than lead.
+962|The spare module was in container 7, which fell
+963|The sand shepherd charges at you...
+964|The reactor did not explode: it shut itself down when
+965|The poison finished you off
+966|The acid eats your suit: you are losing air
+967|In hand: 
+968|I found pieces of the Albatros kilometres from the wreck.
+969|Equip the knife (PDA, L)
+970|Equip the knife (PDA, L) to cut this
+971|Equip the knife (PDA, L) to cut its coral
+972|Equip a battery tool in your left hand
+973|Equip in right hand
+974|Equip in left hand
+975|It is for the beacon: it cannot be dropped
+976|That tool is already charged
+977|Scanned: 
+978|Scanning...
+979|LIGHTS ...
+980|LIGHTS OFF
+981|LIGHTS ON
+982|Built: 
+983|Built: Harpoon (+10 bolts)
+984|Make a knife
+985|Make a flashlight
+986|Missing materials: 
+987|Cooked lantern fish (+20 food, +4 water)
+988|Raw lantern fish: your eyes glow... night vision
+989|Lily fruit (+6 food, +12 water)
+990|Radiation outside: without an anti-radiation suit you cannot get out
+991|Farm ready, but the backpack is full
+992|Farm: +
+993|Put away (left hand)
+994|YOU HAVE LOST CONSCIOUSNESS
+995|Hunger and thirst
+996|You have left the irradiated zone
+997|I have recorded the Heartbeat for weeks. It is not noise:
+998|Passive tool: always working
+999|Cave mushroom: it heals... but everything spins
+1000|FOOD POISONING
+1001|Starvation: you needed food
+1002|Next to the module there is quartz, titanium and copper: collect them with [] (knife and flashlight)
+1003|The Halcyon asked for help and we came. As we crossed
+1004|The Remora has broken down! Repair it with a repair kit
+1005|The flare ignites underwater
+1006|The buoy only works underwater
+1007|The creature is stunned
+1008|The jellyfish turns on you...
+1009|The pressure is crushing your suit: go up (limit 
+1010|Radiation makes the Remora fail (plating: thermal vents)
+1011|The main signal melted in the last quake.
+1012|The turtle turns and charges...
+1013|The turtle hit you with its shell
+1014|The rod has no battery (change the cell in the PDA)
+1015|The bladder is refilling (
+1016|Launch the beacon from the surface
+1017|Launch (at the surface)
+1018|The glyph stones and the Heartbeat share a signature.
+1019|The burns finished you off
+1020|Cooked ribbonfin (+20 food, +16 water)
+1021|Raw ribbonfin: you feel agile (you swim faster, 45 s)
+1022|Whatever it is, it is bigger than the ship.
+1023|The canyon screechers hunt blind: their
+1024|The colossi come here to die. Their bones are
+1025|The trench crystals vibrate at the same frequency
+1026|The reef giants do not run from us. They have
+1027|The bone gnawers come out at night, in packs. If you hear a crunch
+1028|The quakes are no longer random. The floor sensors
+1029|The sonars lost it in two seconds.
+1030|DIZZY
+1031|MISSION: 
+1032|Right hand: 
+1033|Right hand: 
+1034|Left hand (L): 
+1035|Left hand empty: equip something from the PDA
+1036|Free hand
+1037|Map
+1038|Upgrade installed: 
+1039|New message on the pod's radio
+1040|Look with the stick (or the d-pad) and swim with (X) where you look
+1041|Look with: 
+1042|Backpack 
+1043|Backpack full: drop something from the PDA
+1044|No one... that we know of.
+1045|You need the knife to cut its coral
+1046|You need a knife
+1047|You need a knife to cut this
+1048|It is not a monster. It is asleep... and it is listening to us.
+1049|No signal active
+1050|There is no one left to rescue. We leave circuits and a
+1052|It did not crash into the floor: something dragged it along.
+1053|Our engines resonated with it. That is why we sank
+1054|OBJECTIVES   
+1055|Pressure wave
+1056|Pressure wave recharging...
+1057|Pressure wave: 
+1058|Options
+1059|I order the evacuation to the pods. The Halcyon will not hold
+1060|I ordered the reactor shut down and no one obeyed: without it
+1061|Low oxygen. Go up to the surface.
+1062|PAUSE

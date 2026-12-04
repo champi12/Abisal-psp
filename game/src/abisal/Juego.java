@@ -10,7 +10,7 @@ public final class Juego extends GameCanvas implements Runnable {
     public static final int W = 480;
     public static final int H = 272;
     static final int FPS = 30;
-    public static final String VERSION = "0.61";
+    public static final String VERSION = "0.62";
 
     static final int TITULO = 0, CARGANDO = 1, JUGANDO = 2, GALERIA = 3;
 
@@ -154,8 +154,8 @@ public final class Juego extends GameCanvas implements Runnable {
 
     private void prepararTitulo() {
         hayGuardado = Guardado.existe();
-        opciones = hayGuardado ? new String[] { "Continuar", "Nueva partida" }
-                : new String[] { "Nueva partida" };
+        opciones = hayGuardado ? new String[] { T.s(759), T.s(760) }
+                : new String[] { T.s(760) };
         selTitulo = 0;
         Log.d("titulo: " + (hayGuardado ? "hay partida guardada" : "sin partida guardada"));
     }
@@ -187,7 +187,7 @@ public final class Juego extends GameCanvas implements Runnable {
             if (in.pulso(Entrada.X)) {
                 String op = opciones[selTitulo];
                 Log.d("menu: " + op);
-                continuar = op.equals("Continuar");
+                continuar = hayGuardado && selTitulo == 0;
                 estado = CARGANDO;
             }
             break;
@@ -196,7 +196,7 @@ public final class Juego extends GameCanvas implements Runnable {
             g.setColor(0x041420);
             g.fillRect(0, 0, W, H);
             g.setColor(0x7fe8f4);
-            Iconos.texto(g, "Cargando el océano...", W / 2, H / 2 - 5, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, T.s(758), W / 2, H / 2 - 5, Graphics.TOP | Graphics.HCENTER);
             in.finFrame();
             flushGraphics();
             fondoTitulo = null;
@@ -270,7 +270,7 @@ public final class Juego extends GameCanvas implements Runnable {
         Iconos.texto(g, "A B I S A L", W / 2, 28, Graphics.TOP | Graphics.HCENTER);
         g.setFont(Font.getDefaultFont());
         g.setColor(0x9fe6f0);
-        Iconos.texto(g, "Supervivencia en el océano de Talassa", W / 2, 54, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, T.s(761), W / 2, 54, Graphics.TOP | Graphics.HCENTER);
         String[] op = opciones;
         int y0 = H - 20 - op.length * 20;
         for (int i = 0; i < op.length; i++) {

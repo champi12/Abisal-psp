@@ -3,6 +3,7 @@
 #include <pspctrl.h>
 #include <pspdisplay.h>
 #include <pspkernel.h>
+#include <psputility.h>
 #include <psppower.h>
 #include <psputils.h>
 #include <stdio.h>
@@ -583,6 +584,14 @@ int plat_file_pread(void *f, void *buf, int len, long offset) {
 }
 
 void plat_file_close(void *f) { sceIoClose((SceUID)(intptr_t)f - 1); }
+
+int plat_idioma(void) {
+    int v = PSP_SYSTEMPARAM_LANGUAGE_ENGLISH;
+    if (sceUtilityGetSystemParamInt(PSP_SYSTEMPARAM_ID_INT_LANGUAGE, &v) < 0) {
+        return PSP_SYSTEMPARAM_LANGUAGE_ENGLISH;
+    }
+    return v;
+}
 
 /* ---- audio --------------------------------------------------------------------- */
 

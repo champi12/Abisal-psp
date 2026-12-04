@@ -258,7 +258,7 @@ public final class Hostiles {
                 if (d < 3.2f) {
                     boMecha[i] = 0;
                     Sonido.tocar(Sonido.HINCHAR);
-                    p.avisar("Una bomba de azufre se hincha: aléjate!");
+                    p.avisar(T.s(567));
                 }
             }
             if (vel > 0 && d > 0.01f) {
@@ -283,7 +283,7 @@ public final class Hostiles {
         float d = FMath.sqrt(ox * ox + oy * oy + oz * oz);
         if (d < RADIO_EXPLOSION) {
             float k = 1 - d / RADIO_EXPLOSION;
-            p.danar(12 + 26 * k, "Te alcanzó la explosión de una bomba de azufre");
+            p.danar(12 + 26 * k, T.s(561));
             p.cegar(1.2f);
             p.quemar(4 + 6 * k); // burning sulphur sticks to the suit
             if (d > 0.01f) {
@@ -370,7 +370,7 @@ public final class Hostiles {
                     if (!p.enRemora) {
                         p.envenenar(6); // the hull keeps the poison out
                     }
-                    p.danar(3, p.enRemora ? "Un aguijonero choca contra el casco" : "Te pico un aguijonero: veneno");
+                    p.danar(3, p.enRemora ? T.s(565) : T.s(564));
                     agDardo[i] = false;
                     agT[i] = 2.5f;
                 } else if (agT[i] <= 0) {
@@ -455,7 +455,7 @@ public final class Hostiles {
                     Sonido.tocar(Sonido.DESCARGA);
                     if (d2 < 6.5f * 6.5f) {
                         p.aturdir(3);
-                        p.danar(8, "Descarga de una medusa rayo: aturdido");
+                        p.danar(8, T.s(557));
                     }
                 }
             } else {
@@ -497,7 +497,7 @@ public final class Hostiles {
                 chT = 1.0f;
                 Sonido.tocar(Sonido.CHILLIDO);
                 p.cegar(p.enRemora ? 1.5f : 4);
-                p.avisar("Un chillido te desorienta!");
+                p.avisar(T.s(566));
             }
             break;
         case 1: // screeching
@@ -512,7 +512,7 @@ public final class Hostiles {
             ty = oy;
             tz = oz;
             if (d < 1.8f) {
-                p.danar(10, "Te mordió un chillón de cañón");
+                p.danar(10, T.s(562));
                 chEstado = 3;
                 chT = 5;
             } else if (chT <= 0) {
@@ -604,7 +604,7 @@ public final class Hostiles {
                 roz[i] = tmp[2];
             }
                 if (d < 1.9f) {
-                    p.danar(12, "Te mordió un rondador abisal");
+                    p.danar(12, T.s(563));
                     p.robarOxigeno(15);
                     roT[i] = 5;
                 }
@@ -683,19 +683,19 @@ public final class Hostiles {
         for (int i = 0; i < NTI; i++) {
             if (tiVivo[i] && delante(tix[i] - px, tiy[i] - py, tiz[i] - pz, fx, fy, fz, 2.4f)) {
                 tiVivo[i] = false;
-                return "Ahuyentaste al tintero";
+                return T.s(553);
             }
         }
         for (int i = 0; i < NBO; i++) {
             if (boVivo[i] && delante(box[i] - px, boy[i] - py, boz[i] - pz, fx, fy, fz, aDistancia ? 2.6f : 2.2f)) {
                 explotar(i, p); // a blade or a bolt: it bursts right there
-                return aDistancia ? "La bomba de azufre revienta lejos de ti" : "La bomba de azufre te estalla en la cara!";
+                return aDistancia ? T.s(558) : T.s(559);
             }
         }
         for (int i = 0; i < NAG; i++) {
             if (agVivo[i] && delante(agx[i] - px, agy[i] - py, agz[i] - pz, fx, fy, fz, 2.2f)) {
                 agVivo[i] = false;
-                return "Abatiste un aguijonero";
+                return T.s(552);
             }
         }
         for (int i = 0; i < NMR; i++) {
@@ -706,28 +706,28 @@ public final class Hostiles {
                 }
                 if (--mrVida[i] <= 0) {
                     mrVivo[i] = false;
-                    return "Cortaste la medusa rayo, pero te dio calambre";
+                    return T.s(554);
                 }
-                return "La medusa rayo chisporrotea al cortarla";
+                return T.s(560);
             }
         }
         if (chVivo && delante(chx - px, chy - py, chz - pz, fx, fy, fz, 2.6f)) {
             if (--chVida <= 0) {
                 chVivo = false;
-                return "Abatiste al chillón de cañón";
+                return T.s(550);
             }
             chEstado = 3;
             chT = 6;
-            return "Cuchillazo! El chillón huye";
+            return T.s(555);
         }
         for (int i = 0; i < NRO; i++) {
             if (roVivo[i] && delante(rox[i] - px, roy[i] - py, roz[i] - pz, fx, fy, fz, 2.6f)) {
                 if (--roVida[i] <= 0) {
                     roVivo[i] = false;
-                    return "Abatiste al rondador abisal";
+                    return T.s(551);
                 }
                 roT[i] = 3;
-                return "Cuchillazo! El rondador se repliega";
+                return T.s(556);
             }
         }
         return null;

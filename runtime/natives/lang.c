@@ -287,3 +287,6 @@ int32_t M_j2me_Storage__delete__Ljava_lang_String_2__Z(JObject *name) {
     save_path(name, path, sizeof path);
     return plat_delete_file(path);
 }
+
+/* the console's system language (PSP codes: 1 English, 3 Spanish) */
+int32_t M_j2me_VM__idioma____I(void) { return plat_idioma(); }

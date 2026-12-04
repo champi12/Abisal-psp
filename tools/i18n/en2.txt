@@ -1,0 +1,159 @@
+249| min)
+250|(O) exit   /\\ PDA   
+251|(X) options   (O) close
+252|+1 Medkit (use it from the PDA)
+253|<- -> stations
+254|Cancel
+255|POD  Saving...
+256|Store 1
+257|Store all (
+258|Mission: 
+259|Backpack full
+260|MODULE  Could not save
+261|MODULE  O2 refilled, game saved
+262|Nothing to store
+263|New mission: 
+264|Radio repaired
+265|Replicator (recharging)
+266|Replicator out of cells: one a day (tomorrow, in 
+267|Take 1
+268|Take all (
+269|LOCKER              backpack  locker
+270|Locker full (
+271|[] Sample locker
+272|[] Halcyon core
+273|[] Radio - NEW MESSAGE
+274|[] Cell replicator
+275|[] Fabricator
+276|[] Climb the hatch (exit)
+277|d-pad look
+278|no signal: build a repair kit
+279| stops following you
+280| dodges the bolt
+281| flees wounded
+282| bursts out from behind the rock!
+283| twists round and bites you
+284|You brought down the 
+285|You brought down the ironback
+286|You brought down the cave spitter
+287|You brought down: 
+288|Something huge is moving in the dark...
+289|Something immense coils at the edge of the void...
+290|Something heavy is crawling towards you... (leave its zone)
+291|Something bursts out of the sand!
+292|Something leaps out of the grass on its back!
+293|Something leaps out of the grass!
+294|Something is circling you in the dark... (a flare scares it off)
+295|You squashed a group of parasites
+296|Knife blow to the Colossus (
+297|Knife blow to the Guardian (
+298|Knife blow! The ironback defends itself
+299|Knife blow! The spitter twists round
+300|Knife blow! Flees wounded: 
+301|The Ash Colossus flies into a fury!
+302|The Ash Colossus sinks wounded into the dark
+303|The Ash Colossus lashed you with its tail
+304|The Ash Colossus rammed you
+305|The Void Guardian flies into a fury!
+306|The Void Guardian retreats wounded into the dark
+307|The Void Guardian whipped you with its tail
+308|The Void Guardian rammed you
+309|The weaver injects you with venom
+310|Hit on the 
+311|The ember eel twists round and bites you
+312|The glass spear runs you through: you are bleeding
+313|A cave spitter's acid hit you
+314|You were bitten by the 
+315|You were bitten: 
+316|The wanderer's parasites pinched you
+317|An ironback hit you with its pincers
+318|kelp lurker
+319|acido
+320|ironback
+321|ember eel
+322|calamar
+323|cardumen
+324|coloso
+325|sawtooth
+326|errante
+327|escupidor
+328|smelter
+329|guardian
+330|guardian
+331|gusano
+332|sand worm
+333|glass spear
+334|medusa
+335|monton_arena
+336|grass biter
+337|parasitos
+338|bone gnawer
+339|sapo
+340|segador
+341|abyssal reaper
+342|serpiente_anguila
+343|serpiente_diente
+344|serpiente_hueso
+345|serpiente_vitrea
+346|weaver
+347|velo
+348|Down there everything is huge and everything follows the Mother's heartbeat.
+349|I went down to the trench looking for survivors. There are none.
+350|With them you can go deeper than we thought.
+351|When they hiss you have a moment. Swim away, in a straight line,
+352|The closer you are, the more things hear you. Do not go down hurt.
+353|By day they sleep among the bones: go in by day, leave before nightfall.
+354|By day the light passes through the glass and it is invisible in it.
+355|By day, the lightning jellies: do not touch them with the knife, they discharge.
+356|At night, the kelp lurker hunts among the stalks.
+357|I am leaving flares in the box. Use them.
+358|I am leaving thermal crystal and a kit.
+359|I am leaving fibre and bulbs for whoever needs them.
+360|Echo 10: Nora Gil, pilot
+361|Echo 11: Tomas Ferro, botanist
+362|Echo 12: Ana Rivas, doctor
+363|Echo 1: Inés Valdivia, diver
+364|Echo 2: Tomas Ferro, botanist
+365|Echo 3: Lucía Arrieta, cartographer
+366|Echo 4: Bruno Salcedo, engineer
+367|Echo 5: Marta Quiroga, geologist
+368|Echo 6: Dr. Elías Mora, director
+369|Echo 7: Raúl Ortega, miner
+370|Echo 8: Sara Ibáñez, biologist
+371|Echo 9: Iker Lasa, radio technician
+372|The depth module needs thermal crystal
+373|The meadow floor moves. It is not the current:
+374|On the crystal reef the glass spear hunts.
+375|In the ossuary we are not alone. The bone gnawers come out
+376|On the plateau there are yellow balls floating still.
+377|It was my fault. We drilled too close to the Mother
+378|The Remora holds out more than it seems. If the hull
+379|The shelf looks empty, but the ironback lives there.
+380|The vents are alive. Every one of them beats at the same
+381|I measured them: they refill in a minute and a half.
+382|The forest's bladders hold real air.
+383|I leave you batteries and a circuit to fix what it breaks.
+384|I leave you my spare batteries.
+385|The needlefish hunt in packs and do not follow far:
+386|Swim over the grass or close to the rocks.
+387|It is not geology. It is a heart.
+388|Do not stay in its reach: go over it and keep swimming.
+389|It hates the light of flares: throw one and it will flee. I leave two.
+390|Me again. The forest changes owner with the light.
+391|If anyone hears this: do not swim at night without a light.
+392|If you hear this, finish properly what we started:
+393|If they surround you, a bolt or a flare drives them off. I leave both.
+394|They are sulphur bombs: if you get close they swell and follow you.
+395|Its shell takes almost anything and its pincers split a suit.
+396|Its cut does not stop bleeding: bring medkits and come at night,
+397|I leave you what I had left: medkits, kits and a buoy.
+398|something lives buried in the open sand.
+399|move away from their zone and they will leave you alone.
+400|creaks, go up: the welder fixes it, but not while moving.
+401|when it sleeps. I leave you bandages and glass for the scanner.
+402|from the vents. Here are some circuits.
+403|at night and when one sees you, it calls the others.
+404|take the fragments to the sanctuary. And leave.
+405|rhythm as what we measured under the trench.
+406|and do not come back until they burst. I leave medkits and a kit.
+407|and it answered. The station did not sink: it dragged it down.

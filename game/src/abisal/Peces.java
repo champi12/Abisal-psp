@@ -180,7 +180,7 @@ public final class Peces {
             partes[11] = Modelos.constructor(11, fog).buildPartes(fog, 255, true, 0,
                     new float[][] { { -B, B, -B, B, -B, -0.18f } }); // tail, body
         }
-        mallas[12] = pm("flotador", fog, 220);
+        mallas[12] = pm(T.s(1144), fog, 220);
         if (mallas[12] == null) {
             mallas[12] = Modelos.flotador(fog);
         }

@@ -13,25 +13,25 @@ public final class Inventario {
             ALEACION = 46, MECANISMO = 47, AZUFRE = 48, CERAMICA = 49, BIOPOLIMERO = 50, URANIO = 51, VIROTE = 52,
             CRISTAL_PLOMO = 53, MARFIL = 54, DIAPASON = 55, ANTIDOTO = 56, CELULA = 57;
     public static final int N = 58;
-    public static final String[] NOMBRE = { "Cobre", "Cuarzo", "Muestra de coral", "Pez crudo", "Titanio",
-            "Fibra de alga", "Bulbo de alga", "Pez cocido", "Agua filtrada", "Kit de reparación", "Botiquín",
-            "Cristal térmico", "Módulo de baliza", "Núcleo de energía", "Cristal resonante", "Baliza de rescate",
-            "Coral del errante", "Ópalo de cueva", "Lámina de titanio", "Cable de cobre", "Vidrio", "Cuerda de fibra",
-            "Batería", "Circuito", "Módulo de hábitat", "Sensor sísmico", "Llave de resonancia",
-            "Fragmento de glifo",
-            "Lazofín crudo", "Farolillo crudo", "Caracol de duna", "Camarones igneos", "Camarones asados", "Pez candil",
-            "Fruto de lirio", "Hongo de cueva",
-            "Boya de emergencia", "Bengala", "Baliza de señal", "Sopa de algas", "Caballito crudo",
-            "Lazofín cocido", "Farolillo cocido", "Caracol cocido", "Candil cocido", "Caballito cocido",
-            "Aleación de titanio", "Mecanismo", "Azufre", "Cerámica", "Biopolímero", "Uranio", "Virotes de arpón",
-            "Cristal plomado", "Marfil de coloso", "Diapasón de hueso", "Antídoto", "Célula de uranio" };
+    public static final String[] NOMBRE = { T.s(628), T.s(638), T.s(679), T.s(689), T.s(705),
+            T.s(652), T.s(609), T.s(688), T.s(589), T.s(663), T.s(605),
+            T.s(47), T.s(681), T.s(686), T.s(408), T.s(597),
+            T.s(632), T.s(245), T.s(672), T.s(616), T.s(712), T.s(641),
+            T.s(601), T.s(627), T.s(682), T.s(698), T.s(670),
+            T.s(654),
+            T.s(666), T.s(650), T.s(24), T.s(20), T.s(619), T.s(116),
+            T.s(656), T.s(84),
+            T.s(607), T.s(602), T.s(598), T.s(702), T.s(614),
+            T.s(665), T.s(649), T.s(625), T.s(622), T.s(613),
+            T.s(591), T.s(676), T.s(595), T.s(626), T.s(603), T.s(709), T.s(714),
+            T.s(637), T.s(675), T.s(645), T.s(593), T.s(643) };
     /** short names for the fabricator's ingredient lines */
-    static final String[] CORTO = { "Cobre", "Cuarzo", "Coral", "Pez", "Titanio", "Fibra", "Bulbo", "Cocido",
-            "Agua", "Kit", "Botiquín", "Cr.térmico", "Módulo", "Núcleo", "Cr.resonante", "Baliza", "Coral errante",
-            "Ópalo", "Lámina", "Cable", "Vidrio", "Cuerda", "Batería", "Circuito", "Hábitat", "Sensor", "Llave", "Fragmento",
-            "Lazofín", "Farolillo", "Caracol", "Camarones", "Cam.asados", "Candil", "Fruto", "Hongo", "Boya", "Bengala", "Baliza señal", "Sopa", "Caballito",
-            "Laz.cocido", "Far.cocido", "Car.cocido", "Can.cocido", "Cab.cocido", "Aleación", "Mecanismo", "Azufre",
-            "Cerámica", "Biopolímero", "Uranio", "Virotes", "Cr.plomado", "Marfil", "Diapasón", "Antídoto", "Célula U" };
+    static final String[] CORTO = { T.s(628), T.s(638), "Coral", T.s(687), T.s(705), T.s(651), T.s(608), T.s(629),
+            T.s(588), "Kit", T.s(605), T.s(636), T.s(680), T.s(685), T.s(635), T.s(596), T.s(633),
+            T.s(757), T.s(671), T.s(615), T.s(712), T.s(640), T.s(601), T.s(627), T.s(661), "Sensor", T.s(669), T.s(653),
+            T.s(89), T.s(63), T.s(624), T.s(618), T.s(617), T.s(621), T.s(655), T.s(660), T.s(606), T.s(602), T.s(599), T.s(701), T.s(612),
+            T.s(664), T.s(648), T.s(623), T.s(620), T.s(611), T.s(590), T.s(676), T.s(595),
+            T.s(626), T.s(603), T.s(709), T.s(713), T.s(634), T.s(674), T.s(644), T.s(593), T.s(642) };
 
     /** story items cannot be dropped from the PDA */
     static boolean deHistoria(int i) {
@@ -53,14 +53,14 @@ public final class Inventario {
             H_TRAJE_RAD = 19, H_TRAJE_RAD2 = 20, H_ESCUDO_REMORA = 21, H_BATEL = 22,
             H_PILAS = 23, H_ARPON2 = 24, H_CARGADOR = 25;
     public static final int NH = 26;
-    public static final String[] HERRAMIENTA = { "Cuchillo", "Linterna", "Tanque de O2 mejorado", "Aletas",
-            "Rémora (minisubmarino)", "Escáner de radar", "Módulo de profundidad (Rémora)", "Tanque de coral",
-            "Linterna mejorada", "Mochila ampliada",
-            "Granja de algas (base)", "Sala de recarga (base)", "Soldador", "Impulsor de mano",
-            "Vara de descarga", "Escáner de mano", "Arpón",
-            "Turbo de la Rémora", "Sonar de largo alcance", "Traje anti-radiación ligero",
-            "Traje anti-radiación pesado", "Blindaje anti-radiación (Rémora)", "Batel (submarino de gran profundidad)",
-            "Pilas de uranio (herramientas)", "Puntas de marfil (arpón)", "Condensador del arma (vehículo)" };
+    public static final String[] HERRAMIENTA = { T.s(639), T.s(667), T.s(703), T.s(592),
+            T.s(694), T.s(647), T.s(684), T.s(704),
+            T.s(668), T.s(678),
+            T.s(658), T.s(697), T.s(699), T.s(662),
+            T.s(711), T.s(646), T.s(594),
+            T.s(708), T.s(700), T.s(706),
+            T.s(707), T.s(604), T.s(600),
+            T.s(691), T.s(693), T.s(631) };
 
     final int[] cant = new int[N];
     final boolean[] tiene = new boolean[NH];
@@ -113,109 +113,109 @@ public final class Inventario {
      * circuits) and every tool needs its own mix of components, so each one has its own
      * path through the crater.
      */
-    static final String[] CATEGORIAS = { "COMPONENTES", "SUPERVIVENCIA", "HERRAMIENTAS", "VEHÍC./BASE", "MISIÓN" };
+    static final String[] CATEGORIAS = { T.s(610), T.s(695), T.s(659), T.s(710), T.s(673) };
 
     static final Receta[] RECETAS = {
             // components
-            new Receta(0, "Lámina de titanio", "componente", new int[] { TITANIO, 2 }, LAMINA, -1),
-            new Receta(0, "Cable de cobre", "componente", new int[] { COBRE, 2 }, CABLE, -1),
-            new Receta(0, "Vidrio", "componente", new int[] { CUARZO, 2 }, VIDRIO, -1),
-            new Receta(0, "Cuerda de fibra", "componente", new int[] { FIBRA, 3 }, CUERDA, -1),
-            new Receta(0, "Batería", "pila de agua de mar: electrodos de cobre y titanio", new int[] { COBRE, 1, TITANIO, 1 },
+            new Receta(0, T.s(672), T.s(718), new int[] { TITANIO, 2 }, LAMINA, -1),
+            new Receta(0, T.s(616), T.s(718), new int[] { COBRE, 2 }, CABLE, -1),
+            new Receta(0, T.s(712), T.s(718), new int[] { CUARZO, 2 }, VIDRIO, -1),
+            new Receta(0, T.s(641), T.s(718), new int[] { FIBRA, 3 }, CUERDA, -1),
+            new Receta(0, T.s(601), T.s(746), new int[] { COBRE, 1, TITANIO, 1 },
                     BATERIA, -1),
-            new Receta(0, "Circuito", "pistas de cobre sobre una placa de vidrio", new int[] { CABLE, 1, VIDRIO, 1 }, CIRCUITO,
+            new Receta(0, T.s(627), T.s(747), new int[] { CABLE, 1, VIDRIO, 1 }, CIRCUITO,
                     -1),
-            new Receta(0, "Aleación de titanio", "titanio fundido con cobre: más duro",
+            new Receta(0, T.s(591), T.s(753),
                     new int[] { LAMINA, 1, CABLE, 1 }, ALEACION, -1),
-            new Receta(0, "Mecanismo", "engranajes de aleación movidos por un circuito",
+            new Receta(0, T.s(676), T.s(733),
                     new int[] { ALEACION, 1, CIRCUITO, 1 }, MECANISMO, -1),
             // the uranium the radiation suits let you mine: sealed in ceramic it is a long-lived
             // power cell for the late tools
-            new Receta(0, "Célula de uranio", "uranio sellado en cerámica: energía para mucho tiempo",
+            new Receta(0, T.s(643), T.s(755),
                     new int[] { URANIO, 1, CERAMICA, 1, CABLE, 1 }, CELULA, -1),
-            new Receta(0, "Cerámica", "sílice cocida con azufre de la meseta: aguanta calor y presión", new int[] { CUARZO, 2, AZUFRE, 1 }, CERAMICA, -1),
-            new Receta(0, "Biopolímero", "componente (fibra del bosque + fruto de las praderas)",
+            new Receta(0, T.s(626), T.s(751), new int[] { CUARZO, 2, AZUFRE, 1 }, CERAMICA, -1),
+            new Receta(0, T.s(603), T.s(719),
                     new int[] { FIBRA, 2, BULBO, 1, FRUTO, 1 }, BIOPOLIMERO,
                     -1),
             // food and medicine
-            new Receta(1, "Pez cocido", "+30 comida", new int[] { PEZ, 1 }, PEZ_COCIDO, -1),
-            new Receta(1, "Camarones asados", "+28 comida (ya no pican)", new int[] { CAMARONES, 1 }, CAMARONES_ASADOS, -1),
-            new Receta(1, "Lazofín cocido", "+20 comida, +16 agua", new int[] { LAZOFIN, 1 }, LAZOFIN_COCIDO, -1),
-            new Receta(1, "Farolillo cocido", "+20 comida, +4 agua", new int[] { FAROLILLO, 1 }, FAROLILLO_COCIDO, -1),
-            new Receta(1, "Caracol cocido", "+28 comida, +2 agua", new int[] { CARACOL, 1 }, CARACOL_COCIDO, -1),
-            new Receta(1, "Candil cocido", "+22 comida, +6 salud", new int[] { CANDIL, 1 }, CANDIL_COCIDO, -1),
-            new Receta(1, "Caballito cocido", "+20 comida, +12 agua", new int[] { CABALLITO_CRUDO, 1 }, CABALLITO_COCIDO, -1),
-            new Receta(1, "Sopa de algas", "+25 comida, +25 agua", new int[] { BULBO, 2, FIBRA, 1, AGUA, 1 }, SOPA, -1),
-            new Receta(1, "Agua filtrada", "+30 agua", new int[] { BULBO, 2 }, AGUA, -1),
-            new Receta(1, "Boya de emergencia", "te sube rápido a la superficie (PDA, X)",
+            new Receta(1, T.s(688), T.s(577), new int[] { PEZ, 1 }, PEZ_COCIDO, -1),
+            new Receta(1, T.s(619), T.s(574), new int[] { CAMARONES, 1 }, CAMARONES_ASADOS, -1),
+            new Receta(1, T.s(665), T.s(570), new int[] { LAZOFIN, 1 }, LAZOFIN_COCIDO, -1),
+            new Receta(1, T.s(649), T.s(571), new int[] { FAROLILLO, 1 }, FAROLILLO_COCIDO, -1),
+            new Receta(1, T.s(625), T.s(575), new int[] { CARACOL, 1 }, CARACOL_COCIDO, -1),
+            new Receta(1, T.s(622), T.s(572), new int[] { CANDIL, 1 }, CANDIL_COCIDO, -1),
+            new Receta(1, T.s(613), T.s(569), new int[] { CABALLITO_CRUDO, 1 }, CABALLITO_COCIDO, -1),
+            new Receta(1, T.s(702), T.s(573), new int[] { BULBO, 2, FIBRA, 1, AGUA, 1 }, SOPA, -1),
+            new Receta(1, T.s(589), T.s(576), new int[] { BULBO, 2 }, AGUA, -1),
+            new Receta(1, T.s(607), T.s(752),
                     new int[] { BULBO, 2, CUERDA, 1 }, BOYA, -1),
-            new Receta(1, "Mochila ampliada", "48 espacios en la mochila",
+            new Receta(1, T.s(678), T.s(585),
                     new int[] { CUERDA, 3, FIBRA, 2, LAMINA, 1 }, -1, H_MOCHILA),
-            new Receta(1, "Bengala", "luz que lanzas (en la mano: R)", new int[] { BULBO, 1, COBRE, 1 }, BENGALA, -1),
-            new Receta(1, "Botiquín", "+50 salud (PDA, X)", new int[] { BULBO, 2, CORAL, 1, FIBRA, 1 }, BOTIQUIN, -1),
+            new Receta(1, T.s(602), T.s(738), new int[] { BULBO, 1, COBRE, 1 }, BENGALA, -1),
+            new Receta(1, T.s(605), T.s(578), new int[] { BULBO, 2, CORAL, 1, FIBRA, 1 }, BOTIQUIN, -1),
             // the antidote: the bladder algae's gel binds toxins, the anemone's coral calms burns
-            new Receta(1, "Antídoto", "cura veneno, quemaduras, sangrado e intoxicación",
+            new Receta(1, T.s(593), T.s(729),
                     new int[] { BULBO, 1, CORAL, 1, AGUA, 1 }, ANTIDOTO, -1),
             // tools
-            new Receta(2, "Cuchillo", "corta coral y algas, ataca", new int[] { TITANIO, 1, CUARZO, 1 }, -1, H_CUCHILLO),
-            new Receta(2, "Linterna", "(L) encender/apagar (gasta batería)", new int[] { BATERIA, 1, VIDRIO, 1 }, -1,
+            new Receta(2, T.s(639), T.s(726), new int[] { TITANIO, 1, CUARZO, 1 }, -1, H_CUCHILLO),
+            new Receta(2, T.s(667), T.s(568), new int[] { BATERIA, 1, VIDRIO, 1 }, -1,
                     H_LINTERNA),
-            new Receta(1, "Tanque de O2 mejorado", "75 s de oxígeno", new int[] { CERAMICA, 1, LAMINA, 1 }, -1, H_TANQUE),
-            new Receta(1, "Aletas", "nadas un 30% más rápido", new int[] { BIOPOLIMERO, 1, CUERDA, 1 }, -1, H_ALETAS),
-            new Receta(2, "Kit de reparación", "repara la radio; parchea la Rémora (+20%)", new int[] { CIRCUITO, 1, CABLE, 1 }, KIT,
+            new Receta(1, T.s(703), T.s(586), new int[] { CERAMICA, 1, LAMINA, 1 }, -1, H_TANQUE),
+            new Receta(1, T.s(592), T.s(745), new int[] { BIOPOLIMERO, 1, CUERDA, 1 }, -1, H_ALETAS),
+            new Receta(2, T.s(663), T.s(750), new int[] { CIRCUITO, 1, CABLE, 1 }, KIT,
                     -1),
-            new Receta(2, "Escáner de mano", "registra fauna y flora (en la mano: L)",
+            new Receta(2, T.s(646), T.s(749),
                     new int[] { CIRCUITO, 1, VIDRIO, 1, BATERIA, 1 }, -1, H_ESCANER),
-            new Receta(2, "Arpón", "arma a distancia: dispara con [] (recarga 1,3 s)",
+            new Receta(2, T.s(594), T.s(716),
                     new int[] { MECANISMO, 1, ALEACION, 1, CUERDA, 2 }, -1, H_ARPON),
-            new Receta(1, "Virotes de arpón", "10 virotes (el arpón gasta uno por disparo)",
+            new Receta(1, T.s(714), T.s(581),
                     new int[] { TITANIO, 1, CUERDA, 1 }, VIROTE, -1, 10),
-            new Receta(2, "Vara de descarga", "arma eléctrica: cristal térmico y mango aislante de marfil",
+            new Receta(2, T.s(711), T.s(717),
                     new int[] { MECANISMO, 1, ALEACION, 1, CRISTAL_T, 1, BATERIA, 1, MARFIL, 1 }, -1, H_VARA),
-            new Receta(2, "Soldador", "arco eléctrico para el casco; visor de cristal plomado",
+            new Receta(2, T.s(699), T.s(715),
                     new int[] { MECANISMO, 1, CABLE, 1, BATERIA, 2, CRISTAL_PLOMO, 1 }, -1, H_SOLDADOR),
-            new Receta(2, "Impulsor de mano", "nadas muy rápido (en la mano: R)",
+            new Receta(2, T.s(662), T.s(744),
                     new int[] { MECANISMO, 2, ALEACION, 1, BATERIA, 2 }, -1, H_IMPULSOR),
-            new Receta(2, "Escáner de radar", "radar en el visor (criaturas y señales)",
+            new Receta(2, T.s(647), T.s(748),
                     new int[] { CIRCUITO, 2, CABLE, 2, BATERIA, 1 }, -1, H_RADAR),
-            new Receta(2, "Traje anti-radiación ligero", "-70% radiación: visor de plomo, traje de biopolímero",
+            new Receta(2, T.s(706), T.s(579),
                     new int[] { CRISTAL_PLOMO, 3, BIOPOLIMERO, 2, CERAMICA, 1, CABLE, 1 }, -1, H_TRAJE_RAD),
-            new Receta(2, "Traje anti-radiación pesado", "-95% radiación: placas de marfil y forro de plomo",
+            new Receta(2, T.s(707), T.s(580),
                     new int[] { MARFIL, 3, CRISTAL_PLOMO, 2, CERAMICA, 2, ALEACION, 2 }, -1, H_TRAJE_RAD2),
-            new Receta(3, "Blindaje anti-radiación (Rémora)", "el casco de la Rémora aguanta la radiación",
+            new Receta(3, T.s(604), T.s(732),
                     new int[] { ALEACION, 4, CERAMICA, 3, CRISTAL_PLOMO, 3 }, -1, H_ESCUDO_REMORA),
-            new Receta(3, "Batel (submarino de gran profundidad)",
-                    "900 m: casco de marfil, reactor de uranio, blindado contra la radiación",
+            new Receta(3, T.s(600),
+                    T.s(587),
                     new int[] { ALEACION, 5, CERAMICA, 4, MECANISMO, 3, URANIO, 2, MARFIL, 4 }, -1, H_BATEL),
-            new Receta(3, "Rémora (minisubmarino)", "vehículo: rápido, con aire, hasta 300 m",
+            new Receta(3, T.s(694), T.s(756),
                     new int[] { MECANISMO, 3, ALEACION, 3, VIDRIO, 2, BATERIA, 2, BIOPOLIMERO, 1 }, -1, H_REMORA),
-            new Receta(3, "Turbo de la Rémora", "la Rémora va un 30% más rápido",
+            new Receta(3, T.s(708), T.s(734),
                     new int[] { BATERIA, 3, MECANISMO, 1, ALEACION, 1 }, -1, H_TURBO),
-            new Receta(3, "Sonar de largo alcance", "250 m: transductor de cristal plomado del arrecife",
+            new Receta(3, T.s(700), T.s(583),
                     new int[] { CIRCUITO, 2, CABLE, 2, CRISTAL_PLOMO, 1 }, -1, H_SONAR),
-            new Receta(3, "Módulo de profundidad", "450 m (el osario): refuerzo de cerámica y aleación",
+            new Receta(3, T.s(683), T.s(584),
                     new int[] { ALEACION, 3, CERAMICA, 2, CRISTAL_PLOMO, 1 }, -1, H_PROFUNDIDAD),
-            new Receta(1, "Tanque de coral", "120 s de oxígeno (coral del errante)",
+            new Receta(1, T.s(704), T.s(582),
                     new int[] { CORAL_E, 3, LAMINA, 1, VIDRIO, 1 }, -1, H_TANQUE2),
-            new Receta(2, "Mejora de linterna", "lente de ópalo: haz más ancho y fuerte, batería más larga",
+            new Receta(2, T.s(677), T.s(737),
                     new int[] { OPALO, 2, BATERIA, 1, VIDRIO, 1 }, -1, H_LINTERNA2),
-            new Receta(2, "Pilas de uranio", "las herramientas gastan la mitad de batería",
+            new Receta(2, T.s(690), T.s(736),
                     new int[] { CELULA, 2, CIRCUITO, 1, CABLE, 1 }, -1, H_PILAS),
-            new Receta(2, "Puntas de marfil", "el arpón hace el doble de daño (marfil de coloso)",
+            new Receta(2, T.s(692), T.s(731),
                     new int[] { MARFIL, 2, ALEACION, 1, MECANISMO, 1 }, -1, H_ARPON2),
-            new Receta(3, "Condensador del arma", "la onda / el resonador cargan un 40% antes",
+            new Receta(3, T.s(630), T.s(735),
                     new int[] { CELULA, 2, CERAMICA, 2, CIRCUITO, 2, CRISTAL_T, 1 }, -1, H_CARGADOR),
-            new Receta(3, "Módulo de hábitat", "tu base: colócala desde la PDA (X)",
+            new Receta(3, T.s(682), T.s(754),
                     new int[] { LAMINA, 4, VIDRIO, 2, CIRCUITO, 1, BATERIA, 1 }, HABITAT, -1),
-            new Receta(3, "Baliza de señal", "marca un sitio en la brujula y el mapa (PDA)",
+            new Receta(3, T.s(598), T.s(740),
                     new int[] { COBRE, 1, BATERIA, 1, VIDRIO, 1 }, SENAL, -1),
-            new Receta(3, "Granja de algas", "módulo de la base: semillas de lirio, cultiva bulbos y agua",
+            new Receta(3, T.s(657), T.s(743),
                     new int[] { FIBRA, 3, BULBO, 2, FRUTO, 2, VIDRIO, 2, LAMINA, 1 }, -1, H_GRANJA),
-            new Receta(3, "Sala de recarga", "módulo de la base: cristal térmico como fuente de calor",
+            new Receta(3, T.s(696), T.s(742),
                     new int[] { BATERIA, 2, CIRCUITO, 1, CABLE, 2, LAMINA, 2, CRISTAL_T, 1 }, -1, H_RECARGA),
-            new Receta(4, "Sensor sísmico", "mide el Latido: carcasa de cerámica",
+            new Receta(4, T.s(698), T.s(741),
                     new int[] { CERAMICA, 1, CIRCUITO, 1, BATERIA, 1 }, SENSOR, -1),
-            new Receta(4, "Baliza de rescate", "lánzala desde la superficie (PDA)",
+            new Receta(4, T.s(597), T.s(739),
                     new int[] { MODULO_BALIZA, 1, NUCLEO, 1, CRISTAL_R, 1, LAMINA, 1, CIRCUITO, 1 }, BALIZA, -1), };
 
     /** "Lámina 1/3, Vidrio 2/2": have/need for each ingredient */
@@ -241,48 +241,48 @@ public final class Inventario {
     String bloqueo(Receta r) {
         switch (r.herramienta) {
         case H_REMORA:
-            return etapa < 3 ? "con la historia (acto I)" : null;
+            return etapa < 3 ? T.s(722) : null;
         case H_SOLDADOR:
         case H_TURBO:
         case H_SONAR:
-            return tiene[H_REMORA] ? null : "cuando tengas la Rémora";
+            return tiene[H_REMORA] ? null : T.s(728);
         case H_ESCUDO_REMORA:
-            return !tiene[H_REMORA] ? "cuando tengas la Rémora" : (etapa < 9 ? "con la historia (acto II)" : null);
+            return !tiene[H_REMORA] ? T.s(728) : (etapa < 9 ? T.s(723) : null);
         case H_PROFUNDIDAD:
-            return !tiene[H_REMORA] ? "cuando tengas la Rémora" : (etapa < 12 ? "con la historia (acto III)" : null);
+            return !tiene[H_REMORA] ? T.s(728) : (etapa < 12 ? T.s(724) : null);
         case H_BATEL:
-            return etapa < 13 ? "con la historia (acto III)" : null;
+            return etapa < 13 ? T.s(724) : null;
         case H_TRAJE_RAD:
-            return etapa < 6 ? "con la historia (acto II)" : null;
+            return etapa < 6 ? T.s(723) : null;
         case H_TRAJE_RAD2:
-            return !tiene[H_TRAJE_RAD] ? "después del traje ligero" : (etapa < 12 ? "con la historia (acto III)" : null);
+            return !tiene[H_TRAJE_RAD] ? T.s(730) : (etapa < 12 ? T.s(724) : null);
         case H_ARPON:
-            return etapa < 3 ? "con la historia (acto I)" : null;
+            return etapa < 3 ? T.s(722) : null;
         case H_VARA:
-            return etapa < 8 ? "con la historia (acto II)" : null;
+            return etapa < 8 ? T.s(723) : null;
         case H_IMPULSOR:
         case H_GRANJA:
         case H_RECARGA:
-            return etapa < 5 ? "con la historia (acto I)" : null;
+            return etapa < 5 ? T.s(722) : null;
         case H_RADAR:
-            return etapa < 2 ? "con la historia (acto I)" : null;
+            return etapa < 2 ? T.s(722) : null;
         case H_PILAS:
-            return !tiene[H_TRAJE_RAD] ? "con el traje anti-radiación (para sacar uranio)" : null;
+            return !tiene[H_TRAJE_RAD] ? T.s(721) : null;
         case H_ARPON2:
-            return !tiene[H_ARPON] ? "cuando tengas el arpón" : (etapa < 12 ? "con la historia (el osario)" : null);
+            return !tiene[H_ARPON] ? T.s(727) : (etapa < 12 ? T.s(725) : null);
         case H_CARGADOR:
-            return !tiene[H_REMORA] ? "cuando tengas la Rémora" : (!tiene[H_TRAJE_RAD] ? "con el traje anti-radiación" : null);
+            return !tiene[H_REMORA] ? T.s(728) : (!tiene[H_TRAJE_RAD] ? T.s(720) : null);
         default:
             break;
         }
         if (r.item == CELULA) {
-            return !tiene[H_TRAJE_RAD] ? "con el traje anti-radiación (para sacar uranio)" : null;
+            return !tiene[H_TRAJE_RAD] ? T.s(721) : null;
         }
         if (r.item == HABITAT) {
-            return etapa < 5 ? "con la historia (acto I)" : null;
+            return etapa < 5 ? T.s(722) : null;
         }
         if (r.item == SENSOR) {
-            return etapa < 6 ? "con la historia (acto II)" : null;
+            return etapa < 6 ? T.s(723) : null;
         }
         return null;
     }

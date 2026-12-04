@@ -30,7 +30,7 @@ final class Radar {
                 g.fillRect(x, y, 2, 2);
             }
             g.setColor(0xffd040);
-            g.drawString("INTERFERENCIA", cx, cy + r + 2, Graphics.TOP | Graphics.HCENTER);
+            g.drawString(T.s(1190), cx, cy + r + 2, Graphics.TOP | Graphics.HCENTER);
             return;
         }
         float sy = j2me.FMath.sin(p.yaw * j2me.FMath.RAD), cyw = j2me.FMath.cos(p.yaw * j2me.FMath.RAD);

@@ -1,0 +1,192 @@
+1063|DEPTH 
+1064|SLOW LUNGS
+1065|Patch the Remora
+1066|Game loaded. Day 
+1067|Game saved automatically
+1068|Candle fish: comforting (+12 food, +8 health)
+1069|Cell changed: tool at 100%
+1070|Going down to the edge of the void is forbidden. Two probes
+1078|Press X to wake up in the module
+1079|Pages
+1080|BURNS
+1081|RADIATION 
+1082|RESOURCES
+1083|LOG 1 - Dr. Inés Vargas, biologist
+1084|LOG 10 - Commander Okafor
+1085|LOG 11 - Dr. Inés Vargas
+1086|LOG 12 - unsigned
+1087|LOG 13 - Dr. Inés Vargas
+1088|LOG 14 - Commander Okafor
+1089|LOG 15 - Mara Lund
+1090|LOG 16 - Teo Ruiz
+1091|LOG 17 - Dr. Inés Vargas
+1092|LOG 18 - Commander Okafor
+1093|LOG 19 - Dr. Inés Vargas
+1094|LOG 2 - Teo Ruiz, engineer
+1095|LOG 20 - unsigned
+1096|LOG 21 - Albatros, rescue ship
+1097|LOG 22 - Albatros engine room
+1098|LOG 3 - Commander Okafor
+1099|LOG 4 - Dr. Inés Vargas
+1100|LOG 5 - Teo Ruiz
+1101|LOG 6 - unsigned
+1102|LOG 7 - Mara Lund, pilot
+1103|LOG 8 - Teo Ruiz
+1104|LOG 9 - Dr. Inés Vargas
+1105|High radiation: it is hurting you
+1106|Radiation! The light suit is made with lead glass from the reef
+1107|Radiation: the suit filters most of it
+1108|Reloading the harpoon...
+1109|Collect 
+1110|You picked up the signal beacon
+1111|Logs
+1112|Resonator
+1113|Resonator charging...
+1114|Resonator: 
+1115|You breathe from the bladder: +20 s of air
+1116|You burst a floater: +15 s of air
+1117|REMORA
+1118|Remora broken down (needs a kit or the welder)
+1119|Remora broken down: you need a repair kit
+1120|HP
+1121|BLEEDING
+1122|SIGNAL 
+1124|SUPPLIES
+1125|Recharge room: Remora repaired and health at maximum
+1126|Recharge room: health at maximum
+1127|You leave the Remora
+1128|Quit to title
+1129|Unlocks 
+1130|If anyone gets in through the crack, do not touch the core:
+1131|If anyone hears this: do not be afraid of the Mother.
+1132|If the Heartbeat is a voice, the Halcyon heard it first.
+1133|If you are still alive: repair the signal. It will need a core
+1134|No battery: change this tool's cell in the PDA
+1135|No equipment
+1136|No resources in the backpack
+1137|No supplies
+1138|No bolts: build harpoon bolts (10 per batch)
+1139|Only scrap. You already have all the logs.
+1140|Only scrap: the logs of 
+1141|Kelp soup: warm and comforting (+25 food, +25 water)
+1142|Stick: look. X swim where you look
+1143|TITANIUM 
+1144|SUIT CORRODED
+1145|You bled to death
+1146|A spark ray shocked you
+1147|A sand shepherd rammed you
+1148|It stole your air! (-
+1149|The wanderer's parasites sting you
+1150|A stinging thorn pricked you
+1151|A puffer urchin pricked you
+1152|You ran out of oxygen
+1153|The boiling water of a vent burns you
+1154|You are burning! (cure: antidote)
+1155|A jellyfish burned you
+1156|It had lights hanging under its mouth, like lures.
+1157|Drop one
+1158|You dropped 1 
+1159|Take
+1160|Your wounds
+1161|An ink squid fills your mask with ink!
+1162|A shadow with ash wings crossed the floodlights at 600 m.
+1163|Use the kit aboard the Remora or next to it
+1164|You used a medkit (+50 health)
+1165|ROD
+1166|NIGHT VISION
+1167|Rod recharging...
+1168|Air bladder (refilling)
+1171|I was flying over the canyons when I saw violet lights
+1172|Back
+1173|And hurry. The Heartbeat is listening to us.
+1174|You already have it in your right hand
+1175|There is no healthy coral left on its back
+1176|You already have 
+1177|[] Open supply crate
+1178|[] Attack with the knife
+1179|[] Catch: 
+1180|[] Cut the wanderer's coral
+1181|[] Discharge
+1182|[] Enter the module
+1183|[] Enter your base
+1184|[] Listen to the data echo
+1185|[] Patch the Remora (kit, +20%)
+1186|[] Pick up the signal beacon
+1187|[] Recover the Albatros' black box
+1188|[] Breathe from the air bladder
+1189|[] Search the station's wreckage
+1190|[] Leave the Remora
+1191|[] Board the Remora
+1192|[R]
+1193|[L]
+1194|[L] 
+1198|quartz needlefish
+1199|here, in the crater: the station woke something that was asleep.
+1202|bubblefin
+1203|seahorse
+1205|bone candle
+1207|dune snail
+1208|screech stuns the prey. If you hear one, look away
+1209|with the glyphs, maybe the floor would stop hurting.
+1210|with plates that shone like blue ice.
+1211|beware of the sulphur bombs
+1212|by day the glass spear hunts
+1213|of station power and crystal from the trench.
+1214|at night the lurkers hunt
+1215|at night the bone gnawers come out
+1216|the edge of the crater the propeller stopped responding: the water
+1217|the crater heard it. The pipes are still warm.
+1218|the sediment, go up. If one bites, the others come.
+1219|in the kelp forest. Without it there is no signal.
+1220|on a carved stone. Nobody carves stones on Talassa.
+1221|ember shrimp swarm
+1222|puffer urchin
+1223|was too still, as if something were holding it.
+1225|plain lantern
+1226|lantern fish
+1227|floater
+1228|it blocks radiation. A visor can be made with it.
+1229|cold, ironbacks and the edge of the void
+1231|there is a station. If the Heartbeat is pain, the wound is
+1233|tool
+1234|hollow and they sing with the current. Someone, long ago,
+1235|ribbonfin
+1236|the ironbacks walk in single file towards the edge of the
+1237|glass manta
+1240|show movement where there should be nothing.
+1241|nothing
+1242|do not swim over the open sand
+1243|us. God forgive me, I left it on.
+1245|another pulse. Nobody goes down to the trench: the sonars
+1246|parasites on its back and a coral that grows nowhere
+1247|sand shepherd
+1249|lost. The last one transmitted the image of something
+1250|candle fish
+1251|ash fish
+1252|mirror fish
+1253|slab fish
+1254|bat fish
+1255|eye fish
+1256|prism fish
+1257|tile fish
+1258|glider
+1262|high radiation
+1263|high radiation: without a suit you will not last
+1264|light radiation, screechers at night
+1265|radiation and total darkness
+1266|bonefish
+1267|spark ray
+1268|pale ray
+1269|record a pulse every 41 minutes, always the same.
+1270|come together... maybe they can talk to what sleeps below.
+1271|mission signal
+1273|else. Samples collected: excellent for tanks.
+1274|carved one of those skulls into an instrument.
+1275|it has pauses, accents, almost a sentence. If we answered it
+1276|still holds the last transmission we heard.
+1277|coral turtle
+1280|void, as if something were calling them from below.
+1282|and get the knife ready.
+1283|and it is bigger than the whole station.
+1284|AGILE
+1285|last reading: the Heartbeat is not an earthquake. It answers.

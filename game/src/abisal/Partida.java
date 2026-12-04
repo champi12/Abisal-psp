@@ -50,10 +50,10 @@ public final class Partida {
     private int tutorial;
     private boolean tutPda, tutSuperficie;
     private float tutX, tutZ;
-    static final String[] TUTORIAL = { "Mira con el stick (o la cruceta) y nada con (X) hacia donde miras",
-            "Junto al módulo hay cuarzo, titanio y cobre: recógelos con [] (cuchillo y linterna)",
-            "El O2 se gasta bajo el agua: sube a la superficie a respirar",
-            "Abre la PDA con /\\: inventario, comida, agua y la misión" };
+    static final String[] TUTORIAL = { T.s(976),
+            T.s(938),
+            T.s(891),
+            T.s(824) };
 
     /** seconds the current hint has been on screen: none stays longer than 20 s */
     private float tutT;
@@ -128,27 +128,27 @@ public final class Partida {
             return causaMuerte;
         }
         if (o2 <= 0) {
-            return "Te quedaste sin oxígeno";
+            return T.s(1079);
         }
         if (veneno > 0) {
-            return "El veneno acabo contigo";
+            return T.s(901);
         }
         if (quemado > 0) {
-            return "Las quemaduras acabaron contigo";
+            return T.s(955);
         }
         if (sangrado > 0) {
-            return "Te desangraste";
+            return T.s(1072);
         }
         if (agua <= 0 && comida <= 0) {
-            return "Hambre y sed";
+            return T.s(931);
         }
         if (agua <= 0) {
-            return "Deshidratación: necesitabas agua";
+            return T.s(884);
         }
         if (comida <= 0) {
-            return "Inanición: necesitabas comer";
+            return T.s(937);
         }
-        return causaMuerte != null && tiempo - causaT < 20 ? causaMuerte : "Tus heridas";
+        return causaMuerte != null && tiempo - causaT < 20 ? causaMuerte : T.s(1087);
     }
 
     // ------------------------------------------------------------------ hand equipment
@@ -157,8 +157,8 @@ public final class Partida {
     // left empty.
     static final int EQ_NADA = 0, EQ_LINTERNA = 1, EQ_BOYA = 2, EQ_BENGALA = 3, EQ_SOLDADOR = 4, EQ_IMPULSOR = 5,
             EQ_ESCANER = 6;
-    static final String[] EQ_NOMBRE = { "nada", "Linterna", "Boya de emergencia", "Bengalas", "Soldador",
-            "Impulsor de mano", "Escáner de mano" };
+    static final String[] EQ_NOMBRE = { T.s(1154), T.s(667), T.s(607), T.s(845), T.s(699),
+            T.s(662), T.s(646) };
     int equipo;
     private float impBurbuja;
     /** hand scanner: what it is pointed at (Bestiario code, -1 none) and the progress */
@@ -173,7 +173,7 @@ public final class Partida {
     private String[] ecoTexto;
     /** right hand: 0 knife, 1 discharge rod */
     static final int ARMA_CUCHILLO = 0, ARMA_VARA = 1, ARMA_ARPON = 2;
-    static final String[] ARMA_NOMBRE = { "Cuchillo", "Vara de descarga", "Arpón" };
+    static final String[] ARMA_NOMBRE = { T.s(639), T.s(711), T.s(594) };
     int arma;
     private float varaT;
     /** the rod's discharge burst in the water: where, and for how long it shows */
@@ -228,9 +228,9 @@ public final class Partida {
         equipo = e;
         linterna = false;
         if (e != EQ_NADA) {
-            avisar("En la mano: " + EQ_NOMBRE[e] + " (L para usar)");
+            avisar(T.s(903) + EQ_NOMBRE[e] + T.s(786));
         } else {
-            avisar("Mano libre");
+            avisar(T.s(972));
         }
         Sonido.tocar(Sonido.CLICK);
     }
@@ -258,7 +258,7 @@ public final class Partida {
         int ci = cargaIdx();
         if (ci >= 0 && carga[ci] <= 0) {
             if (pulso) {
-                avisar("Sin batería: cambia la pila de esta herramienta en la PDA");
+                avisar(T.s(1061));
             }
             linterna = false;
             impulsando = false;
@@ -273,7 +273,7 @@ public final class Partida {
         switch (equipo) {
         case EQ_NADA:
             if (pulso) {
-                avisar("Mano izquierda vacia: equipa algo desde la PDA");
+                avisar(T.s(971));
             }
             break;
         case EQ_LINTERNA:
@@ -337,7 +337,7 @@ public final class Partida {
         escProgreso += dt;
         if (escProgreso >= 1.6f) {
             bestiario.conocido[escObjetivo] = true;
-            avisar("Escaneado: " + Bestiario.NOMBRE[escObjetivo] + " (bestiario en la PDA, L)");
+            avisar(T.s(913) + Bestiario.NOMBRE[escObjetivo] + T.s(787));
             Sonido.tocar(Sonido.ESCANER);
             Log.d("escaner: " + Bestiario.NOMBRE[escObjetivo] + " (" + bestiario.total() + "/" + Bestiario.N + ")");
         }
@@ -345,7 +345,7 @@ public final class Partida {
 
     private void lanzarBengala() {
         if (fuera) {
-            avisar("La bengala se enciende bajo el agua");
+            avisar(T.s(941));
             return;
         }
         if (accIzqT > 0 || bengalaPend > 0) {
@@ -378,7 +378,7 @@ public final class Partida {
         bgVZ[b] = fz * 9;
         bgT[b] = BENGALA_T;
         Sonido.tocar(Sonido.TAJO);
-        avisar("Bengala lanzada (" + inv.cant[Inventario.BENGALA] + " quedan)");
+        avisar(T.s(844) + inv.cant[Inventario.BENGALA] + T.s(797));
         if (inv.cant[Inventario.BENGALA] <= 0) {
             equipo = EQ_NADA;
         }
@@ -431,13 +431,13 @@ public final class Partida {
         float dx = rx - px, dy = ry - py, dz = rz - pz;
         if (!inv.tiene[Inventario.H_REMORA] || dx * dx + dy * dy + dz * dz > 5.5f * 5.5f) {
             if (pulso) {
-                avisar("Acércate a la Rémora para soldar el casco");
+                avisar(T.s(825));
             }
             return;
         }
         if (rCasco >= 100) {
             if (pulso) {
-                avisar("El casco de la Rémora esta intacto");
+                avisar(T.s(895));
             }
             return;
         }
@@ -450,14 +450,14 @@ public final class Partida {
         }
         if (rCasco >= 100) {
             rAveriada = false;
-            avisar("Casco reparado: Rémora al 100%");
+            avisar(T.s(863));
             Sonido.tocar(Sonido.FABRICAR);
         }
     }
 
     private void inflarBoya() {
         if (fuera) {
-            avisar("La boya solo sirve bajo el agua");
+            avisar(T.s(942));
             return;
         }
         if (boya > 0) {
@@ -478,7 +478,7 @@ public final class Partida {
         }
         burSemilla++;
         Sonido.tocar(Sonido.BURBUJAS);
-        avisar("Boya inflada: subiendo!");
+        avisar(T.s(847));
         Log.d("boya inflada a " + (int) -py + " m");
     }
 
@@ -489,8 +489,8 @@ public final class Partida {
         veneno = Math.max(veneno, s);
     }
 
-    static final String[] ESTADO_NOMBRE = { "ENVENENADO", "QUEMADURAS", "SANGRANDO", "TRAJE CORROÍDO",
-            "INTOXICADO", "ATURDIDO", "MAREADO", "VISIÓN NOCTURNA", "ÁGIL", "PULMONES LENTOS" };
+    static final String[] ESTADO_NOMBRE = { T.s(887), T.s(1008), T.s(1049), T.s(1071),
+            T.s(936), T.s(822), T.s(966), T.s(1093), T.s(1188), T.s(999) };
     static final int[] ESTADO_COLOR = { 0xd070ff, 0xffa040, 0xff4040, 0xb8ff40, 0xa0ff80, 0x8ae0ff, 0xd0a0ff,
             0x6affc0, 0x80ffff, 0x80c0ff };
 
@@ -552,7 +552,7 @@ public final class Partida {
 
     void entintar(float s) {
         tinta = Math.max(tinta, s);
-        avisar("Un tintero te llena la máscara de tinta!");
+        avisar(T.s(1088));
     }
 
     /** the uranium cells halve every tool's battery drain */
@@ -562,7 +562,7 @@ public final class Partida {
 
     void quemar(float s) {
         if (quemado <= 0 && !enRemora) {
-            avisar("Te quemas! (cura: antídoto)");
+            avisar(T.s(1081));
         }
         if (!enRemora) {
             quemado = Math.max(quemado, s);
@@ -578,7 +578,7 @@ public final class Partida {
     void corroer(float s) {
         if (!enRemora) {
             if (corrosion <= 0) {
-                avisar("El ácido corroe tu traje: pierdes aire");
+                avisar(T.s(902));
             }
             corrosion = Math.max(corrosion, s);
         }
@@ -598,7 +598,7 @@ public final class Partida {
         if (crudos >= 3) {
             crudos = 0;
             intox = 30;
-            avisar("Demasiado pescado crudo: intoxicado (mareos, controles invertidos)");
+            avisar(T.s(878));
             Sonido.tocar(Sonido.VENENO);
         }
     }
@@ -614,7 +614,7 @@ public final class Partida {
     void robarOxigeno(float s) {
         if (!enRemora) {
             o2 = Math.max(0, o2 - s);
-            avisar("Te ha robado aire! (-" + (int) s + " s de O2)");
+            avisar(T.s(1075) + (int) s + " s de O2)");
         }
     }
 
@@ -809,80 +809,80 @@ public final class Partida {
 
     /** the crew's logs, found in the station wreckage (original story) */
     static final String[][] REGISTROS = {
-            { "REGISTRO 1 - Dra. Inés Vargas, biologa",
-                    "Los sismos ya no son aleatorios. Los sensores del fondo",
-                    "registran un pulso cada 41 minutos, siempre igual.",
-                    "Algo late bajo la fosa. Lo llamo el Latido." },
-            { "REGISTRO 2 - Teo Ruiz, ingeniero",
-                    "La señal principal se fundió con la última sacudida.",
-                    "El módulo de repuesto iba en el contenedor 7, que cayó",
-                    "en el bosque de algas. Sin él no hay señal." },
-            { "REGISTRO 3 - Comandante Okafor",
-                    "Ordeno evacuar a las cápsulas. La Halcyon no aguantara",
-                    "otro pulso. Que nadie baje a la fosa: los sonares",
-                    "muestran movimiento donde no deberia haber nada." },
-            { "REGISTRO 4 - Dra. Inés Vargas",
-                    "Los cristales de la fosa vibran a la misma frecuencia",
+            { T.s(1011),
+                    T.s(964),
+                    T.s(1177),
+                    T.s(827) },
+            { T.s(1022),
+                    T.s(947),
+                    T.s(898),
+                    T.s(1137) },
+            { T.s(1026),
+                    T.s(994),
+                    T.s(1157),
+                    T.s(1153) },
+            { T.s(1027),
+                    T.s(961),
                     "que el pulso. No es geología. Es un organismo...",
-                    "y es más grande que la estación entera." },
-            { "REGISTRO 5 - Teo Ruiz",
-                    "Una sombra con alas de ceniza cruzo los focos a 600 m.",
-                    "Tenía luces colgando bajo la boca, como cebos.",
-                    "Los sonares la perdieron en dos segundos." },
-            { "REGISTRO 6 - sin firma",
-                    "Si sigues vivo: repara la señal. Hará falta un núcleo",
-                    "de energía de la estación y cristal de la fosa.",
-                    "Y date prisa. El Latido nos escucha." },
-            { "REGISTRO 7 - Mara Lund, piloto", "Volaba sobre los cañones cuando vi luces violetas",
-                    "en una piedra tallada. Nadie talla piedras en Talassa.",
-                    "Nadie... que nosotros conozcamos." },
-            { "REGISTRO 8 - Teo Ruiz", "Los gigantes de arrecife no huyen de nosotros. Tienen",
-                    "parasitos en el lomo y un coral que no crece en otro",
-                    "sitio. Muestras recogidas: excelentes para tanques." },
-            { "REGISTRO 9 - Dra. Inés Vargas", "Los chillones de los cañones cazan a ciegas: su",
-                    "chillido aturde a la presa. Si oyes uno, aparta la",
-                    "vista y prepara el cuchillo." },
-            { "REGISTRO 10 - Comandante Okafor", "Prohibido bajar al borde del vacío. Dos sondas",
-                    "perdidas. La última transmitio la imagen de algo",
-                    "con placas que brillaban como hielo azul." },
-            { "REGISTRO 11 - Dra. Inés Vargas", "Las piedras de glifo y el Latido comparten firma.",
-                    "Creo que son partes de un mismo instrumento. Si se",
-                    "reunen... quiza puedan hablar con lo que duerme abajo." },
-            { "REGISTRO 12 - sin firma", "Si alguien escucha esto: no tengan miedo de la Madre.",
-                    "No es un monstruo. Esta dormida... y nos escucha." },
-            { "REGISTRO 13 - Dra. Inés Vargas", "He grabado el Latido durante semanas. No es ruido:",
-                    "tiene pausas, acentos, casi una frase. Si le respondiera",
-                    "con los glifos, quizá dejaría de dolerle el fondo." },
-            { "REGISTRO 14 - Comandante Okafor", "Si el Latido es una voz, la Halcyon la oyó primero.",
-                    "Nuestros motores resonaban con ella. Por eso nos hundimos",
-                    "aquí, en el cráter: la estación despertó algo que dormía." },
-            { "REGISTRO 15 - Mara Lund", "Desde el aire la llanura parece muerta. No lo está:",
-                    "los acorazados caminan en fila hacia el borde del",
-                    "vacío, como si algo los llamara desde abajo." },
-            { "REGISTRO 16 - Teo Ruiz", "Encontré piezas de la Albatros a kilómetros del pecio.",
-                    "No se estrelló contra el fondo: algo la arrastró por él.",
-                    "Lo que sea, es más grande que la nave." },
-            { "REGISTRO 17 - Dra. Inés Vargas", "El arrecife de cristal es sílice cargada de plomo:",
-                    "frena la radiación. Con él se puede hacer un visor.",
-                    "Algo caza allí de día, transparente como el agua.", "De noche duerme. De noche se trabaja." },
-            { "REGISTRO 18 - Comandante Okafor", "Ordené apagar el reactor y nadie obedeció: sin él no",
-                    "hay estación. Si el Latido es dolor, la herida somos",
-                    "nosotros. Dios me perdone, lo dejé encendido." },
-            { "REGISTRO 19 - Dra. Inés Vargas", "Los colosos vienen aquí a morir. Sus huesos están",
-                    "huecos y cantan con la corriente. Alguien, hace mucho,",
-                    "talló uno de esos cráneos como un instrumento." },
-            { "REGISTRO 20 - sin firma", "Los roehuesos salen de noche, en grupo. Si oyes crujir",
-                    "el sedimento, sube. Si muerde uno, vienen los demás.",
-                    "El marfil de los colmillos aísla mejor que el plomo." },
-            { "REGISTRO 21 - Albatros, nave de rescate", "La Halcyon pidió ayuda y vinimos. Al cruzar",
-                    "el borde del cráter la hélice dejó de responder: el agua",
-                    "estaba demasiado quieta, como si algo la sostuviera.",
-                    "No queda nadie a quien rescatar. Dejamos circuitos y una",
-                    "última lectura: el Latido no es un terremoto. Contesta." },
-            { "REGISTRO 22 - Sala de máquinas del Albatros", "El reactor no explotó: se apagó solo cuando",
-                    "el cráter lo escuchó. Los tubos siguen calientes.",
-                    "Si alguien entra por la grieta, que no toque el núcleo:",
-                    "todavía guarda la última transmisión que oímos." } };
+                    T.s(1187) },
+            { T.s(1028),
+                    T.s(1089),
+                    T.s(1083),
+                    T.s(965) },
+            { T.s(1029),
+                    T.s(1060),
+                    T.s(1131),
+                    T.s(1098) },
+            { T.s(1030), T.s(1096),
+                    T.s(1138),
+                    T.s(980) },
+            { T.s(1031), T.s(962),
+                    T.s(1158),
+                    T.s(1180) },
+            { T.s(1032), T.s(959),
+                    T.s(1126),
+                    T.s(1186) },
+            { T.s(1012), T.s(1005),
+                    T.s(1160),
+                    T.s(1128) },
+            { T.s(1013), T.s(954),
+                    T.s(872),
+                    T.s(1178) },
+            { T.s(1014), T.s(1058),
+                    T.s(984) },
+            { T.s(1015), T.s(933),
+                    T.s(1182),
+                    T.s(1127) },
+            { T.s(1016), T.s(1059),
+                    T.s(988),
+                    T.s(1121) },
+            { T.s(1017), T.s(883),
+                    T.s(1151),
+                    T.s(1185) },
+            { T.s(1018), T.s(904),
+                    T.s(987),
+                    T.s(958) },
+            { T.s(1019), T.s(893),
+                    T.s(1145),
+                    T.s(826), T.s(876) },
+            { T.s(1020), T.s(995),
+                    T.s(1147),
+                    T.s(1156) },
+            { T.s(1021), T.s(960),
+                    T.s(1149),
+                    T.s(1181) },
+            { T.s(1023), T.s(963),
+                    T.s(1136),
+                    T.s(897) },
+            { T.s(1024), T.s(939),
+                    T.s(1134),
+                    T.s(1141),
+                    T.s(986),
+                    T.s(1189) },
+            { T.s(1025), T.s(900),
+                    T.s(1135),
+                    T.s(1057),
+                    T.s(1183) } };
     /**
      * Which zone each crew log belongs to. A wreck hands out the first unread log of the zone
      * it lies in, so the story can be found in any order, any wreck can be revisited, and a
@@ -1151,9 +1151,9 @@ public final class Partida {
             sz[i] = (Terreno.azar(i, 3, 300) - 0.5f) * 24;
         }
         if (cargada) {
-            avisar("Partida cargada. Día " + (1 + (int) (tiempo / 1200)) + ".");
+            avisar(T.s(1001) + (1 + (int) (tiempo / 1200)) + ".");
         } else {
-            avisar("Día 1. La estación Halcyon ha desaparecido. Sobrevive.");
+            avisar(T.s(886));
         }
         // clear the loading garbage now, behind the loading screen: otherwise the heap starts
         // the game almost full and the first collection is a pause in the middle of play
@@ -1203,23 +1203,23 @@ public final class Partida {
     /** place the habitat module on the floor here (one base; it can be moved) */
     private void colocarBase() {
         if (fuera || enRemora) {
-            avisar("Coloca el hábitat bajo el agua, a pie");
+            avisar(T.s(864));
             return;
         }
         float suelo = Terreno.altura(px, pz);
         if (-suelo > 260) {
-            avisar("Demasiado profundo para el hábitat (máximo 260 m)");
+            avisar(T.s(879));
             return;
         }
         if (px * px + pz * pz < 20 * 20) {
-            avisar("Demasiado cerca del módulo");
+            avisar(T.s(877));
             return;
         }
         inv.cant[Inventario.HABITAT]--;
         if (hayBase) {
-            avisar("Base trasladada aquí");
+            avisar(T.s(837));
         } else {
-            avisar("Base construida. [] en la escotilla para entrar");
+            avisar(T.s(836));
         }
         hayBase = true;
         baseX = px + fx * 4;
@@ -1249,7 +1249,7 @@ public final class Partida {
                 cosecha--;
                 dados++;
             }
-            avisar(dados > 0 ? "Granja: +" + dados + " (bulbos y agua)" : "Granja lista, pero la mochila esta llena");
+            avisar(dados > 0 ? T.s(928) + dados + T.s(788) : T.s(927));
         }
         if (inv.tiene[Inventario.H_RECARGA]) {
             salud = 100;
@@ -1260,9 +1260,9 @@ public final class Partida {
             if (inv.tiene[Inventario.H_REMORA] && dx * dx + dz * dz < 40 * 40 && rCasco < 100) {
                 rCasco = 100;
                 rAveriada = false;
-                avisar("Sala de recarga: Rémora reparada y salud al máximo");
+                avisar(T.s(1052));
             } else {
-                avisar("Sala de recarga: salud al máximo");
+                avisar(T.s(1053));
             }
         }
     }
@@ -1272,12 +1272,12 @@ public final class Partida {
         int clave = (inv.tiene[Inventario.H_GRANJA] ? cosecha + 1 : 0) * 2 + (inv.tiene[Inventario.H_RECARGA] ? 1 : 0);
         if (clave != baseClave || baseTexto == null) {
             baseClave = clave;
-            StringBuffer sb = new StringBuffer("[] Entrar en tu base");
+            StringBuffer sb = new StringBuffer(T.s(1108));
             if (inv.tiene[Inventario.H_GRANJA]) {
-                sb.append(cosecha > 0 ? "  - granja: " + cosecha + " lista" + (cosecha > 1 ? "s" : "") : "  - granja creciendo");
+                sb.append(cosecha > 0 ? T.s(783) + cosecha + T.s(795) + (cosecha > 1 ? "s" : "") : T.s(782));
             }
             if (inv.tiene[Inventario.H_RECARGA]) {
-                sb.append("  - recarga");
+                sb.append(T.s(785));
             }
             baseTexto = sb.toString();
         }
@@ -1310,12 +1310,12 @@ public final class Partida {
         }
         boolean danado = salud < 100 || (inv.tiene[Inventario.H_REMORA] && rCasco < 100);
         if (granja && cosecha > 0) {
-            avisar("Base: la granja tiene " + cosecha + " cosecha" + (cosecha > 1 ? "s" : "")
-                    + " lista" + (cosecha > 1 ? "s" : "") + ". Entra ([]) para recogerla");
+            avisar(T.s(840) + cosecha + T.s(794) + (cosecha > 1 ? "s" : "")
+                    + T.s(795) + (cosecha > 1 ? "s" : "") + T.s(815));
         } else if (recarga && danado) {
-            avisar("Base: entra ([]) en la sala de recarga para curarte y reparar la Rémora");
+            avisar(T.s(838));
         } else if (granja) {
-            avisar("Base: la granja está creciendo (una cosecha cada 2 min y medio)");
+            avisar(T.s(839));
         }
     }
 
@@ -1339,7 +1339,7 @@ public final class Partida {
             estado = PAUSA;
             selPausa = 0;
         }
-        avisar("Consola reanudada");
+        avisar(T.s(869));
     }
 
     private void comer(float c, float a, float sal, String msg) {
@@ -1833,7 +1833,7 @@ public final class Partida {
         if (autoT > 300 && estado == JUEGO && o2 > 15 && salud > 30) {
             autoT = 0;
             if (Guardado.guardar(this)) {
-                avisar("Partida guardada automáticamente");
+                avisar(T.s(1002));
             }
         }
         // the propeller loop follows the throttle, not the hull's inertia: releasing X cuts it
@@ -1855,7 +1855,7 @@ public final class Partida {
             carga[0] = Math.max(0, carga[0] - (inv.tiene[Inventario.H_LINTERNA2] ? 0.08f : 0.12f) * dt * pilas());
             if (carga[0] <= 0) {
                 linterna = false;
-                avisar("Batería de la linterna agotada");
+                avisar(T.s(841));
             }
         }
         if (equipo == EQ_ESCANER && escObjetivo >= 0 && escProgreso > 0) {
@@ -1974,28 +1974,28 @@ public final class Partida {
         }
         if (!enRemora && calorT <= 0 && (bio == Terreno.TERMAL) && mundo.cercaFumarola(px, py, pz)) {
             calorT = 0.8f;
-            danar(6, "Te quema el agua hirviendo de una fumarola");
+            danar(6, T.s(1080));
         }
         // the reef wanderer's parasites nip whoever gets right next to them
         if (!enRemora && calorT <= 0 && depredadores.parasitoCerca(px, py, pz)) {
             calorT = 3;
-            danar(4, "Te pican los parasitos del errante");
+            danar(4, T.s(1076));
         }
         // a spark ray: a shock that leaves you dizzy
         if (!enRemora && calorT <= 0 && peces.tocaRaya(px, py, pz)) {
             calorT = 2;
             aturdir(2);
-            danar(4, "Te dio una descarga una raya chispa");
+            danar(4, T.s(1073));
         }
         // an inflated puffer urchin pricks whoever touches it
         if (!enRemora && calorT <= 0 && peces.pinchaErizo(px, py, pz)) {
             calorT = 1.2f;
-            danar(5, "Te pinchó un erizo globo");
+            danar(5, T.s(1078));
         }
         // stinging thorns (checked a few times a second: it scans the props)
         if (!enRemora && calorT <= 0 && ((int) (tiempo * 10) & 1) == 0 && mundo.cercaEspino(px, py, pz)) {
             calorT = 0.9f;
-            danar(5, "Te pico un espino urticante");
+            danar(5, T.s(1077));
         }
         // a living anemone: rest against it and its polyps slowly close your wounds
         if (curarT > 0) {
@@ -2078,7 +2078,7 @@ public final class Partida {
         if (enRemora && in.pulso(Entrada.R)) {
             boolean bat = inv.tiene[Inventario.H_BATEL];
             if (pulsoCarga > 0) {
-                avisar(bat ? "Resonador cargando..." : "Onda de presión recargando...");
+                avisar(bat ? T.s(1041) : T.s(991));
             } else {
                 disparoOnda(bat);
             }
@@ -2170,7 +2170,7 @@ public final class Partida {
             zonaConocida[b] = true;
         }
         if (b == Terreno.VACIO) {
-            avisar("El borde del vacío: aquí no hay fondo");
+            avisar(T.s(894));
             Sonido.tocar(Sonido.ZONA, 80);
             return;
         }
@@ -2184,23 +2184,23 @@ public final class Partida {
     private String peligroZona(int b) {
         switch (b) {
         case Terreno.BOSQUE:
-            return "de noche cazan los acechadores";
+            return T.s(1132);
         case Terreno.PRADERA:
-            return "no nades sobre la arena abierta";
+            return T.s(1155);
         case Terreno.MESETA:
-            return "cuidado con las bombas de azufre";
+            return T.s(1129);
         case Terreno.CANONES:
-            return "radiación leve, chillones de noche";
+            return T.s(1172);
         case Terreno.TERMAL:
-            return inv.tiene[Inventario.H_TRAJE_RAD] ? "radiación alta" : "radiación alta: sin traje no aguantas";
+            return inv.tiene[Inventario.H_TRAJE_RAD] ? T.s(1170) : T.s(1171);
         case Terreno.ABISMO:
-            return "radiación y oscuridad total";
+            return T.s(1173);
         case Terreno.LLANURA:
-            return "frío, acorazados y el borde del vacío";
+            return T.s(1146);
         case Terreno.CRISTAL:
-            return "de día caza la lanza vítrea";
+            return T.s(1130);
         case Terreno.OSARIO:
-            return "de noche salen los roehuesos";
+            return T.s(1133);
         default:
             return null;
         }
@@ -2218,7 +2218,7 @@ public final class Partida {
         if (dosis <= 0.05f) {
             if (radAviso) {
                 radAviso = false;
-                avisar("Has salido de la zona irradiada");
+                avisar(T.s(932));
             }
             rad = 0;
             return;
@@ -2242,7 +2242,7 @@ public final class Partida {
             if (falloT <= 0) {
                 falloT = 3 + Terreno.azar((int) tiempo, 5, 771) * 5;
                 motorCortado = 0.8f + Terreno.azar((int) tiempo, 6, 772) * 0.8f;
-                avisar("La radiación hace fallar la Rémora (blindaje: grietas termales)");
+                avisar(T.s(946));
                 Sonido.tocar(Sonido.DESCARGA, 60);
             }
             danarCasco(0.6f * dosis * dt);
@@ -2251,9 +2251,9 @@ public final class Partida {
             if (!radAviso) {
                 radAviso = true;
                 // with no suit, point to where its materials come from
-                avisar(prot >= 0.7f ? "Radiación: el traje filtra la mayor parte"
-                        : (inv.tiene[Inventario.H_TRAJE_RAD] || enRemora ? "Radiación alta: te está dañando"
-                                : "Radiación! El traje ligero se hace con cristal plomado del arrecife"));
+                avisar(prot >= 0.7f ? T.s(1035)
+                        : (inv.tiene[Inventario.H_TRAJE_RAD] || enRemora ? T.s(1033)
+                                : T.s(1034)));
             }
             if (!o2Infinito) {
                 salud = Math.max(0, salud - 3.2f * rad * dt);
@@ -2278,7 +2278,7 @@ public final class Partida {
                 if (-py > remoraMax()) {
                     danarCasco(4 * dt);
                     if (((int) (tiempo * 2) & 3) == 0) {
-                        avisar("Casco de la Rémora crujiendo: sube a menos profundidad");
+                        avisar(T.s(860));
                         alarma();
                     }
                 }
@@ -2291,12 +2291,12 @@ public final class Partida {
                     salud -= 4 * dt;
                     golpeT = Math.max(golpeT, 0.15f);
                     if (((int) (tiempo * 2) & 3) == 0) {
-                        avisar("La presión aplasta tu traje: sube (límite " + (int) lim + " m; el traje pesado aguanta más)");
+                        avisar(T.s(945) + (int) lim + T.s(796));
                     }
                 }
             }
             if (o2 < 10 && o2 + dt >= 10) {
-                avisar("Oxígeno bajo. Sube a la superficie.");
+                avisar(T.s(996));
             }
             if (o2 < 10 && !enRemora) {
                 alarma();
@@ -2371,13 +2371,13 @@ public final class Partida {
 
     /** progress checklist shown in the PDA */
     String[] objetivos() {
-        return new String[] { "MISIÓN: " + historia.mision(),
-                (inv.tiene[Inventario.H_CUCHILLO] ? "OK " : "-  ") + "Fabricar un cuchillo",
-                (ecos.hallados() == Ecos.N ? "OK " : "-  ") + "Ecos de datos de la tripulación " + ecos.hallados() + "/"
+        return new String[] { T.s(967) + historia.mision(),
+                (inv.tiene[Inventario.H_CUCHILLO] ? "OK " : "-  ") + T.s(920),
+                (ecos.hallados() == Ecos.N ? "OK " : "-  ") + T.s(890) + ecos.hallados() + "/"
                         + Ecos.N,
-                (inv.tiene[Inventario.H_LINTERNA] ? "OK " : "-  ") + "Fabricar una linterna",
-                (inv.tiene[Inventario.H_REMORA] ? "OK " : "-  ") + "Construir la Rémora",
-                (maxProf >= 460 ? "OK " : "-  ") + "Descender a la fosa abisal (460 m)" };
+                (inv.tiene[Inventario.H_LINTERNA] ? "OK " : "-  ") + T.s(921),
+                (inv.tiene[Inventario.H_REMORA] ? "OK " : "-  ") + T.s(870),
+                (maxProf >= 460 ? "OK " : "-  ") + T.s(882) };
     }
 
     float maxProf;
@@ -2414,7 +2414,7 @@ public final class Partida {
             Iconos.texto(g, r[i], 44, 98 + (i - 1) * 16, Graphics.TOP | Graphics.LEFT);
         }
         g.setColor(0x9fc4cc);
-        Iconos.texto(g, "(X) / (O) cerrar   <- -> otros registros", 436, 174, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, T.s(812), 436, 174, Graphics.TOP | Graphics.RIGHT);
     }
 
     /** damage from a creature */
@@ -2440,7 +2440,7 @@ public final class Partida {
             // aboard, the hull takes the blow, not the diver
             danarCasco(cant * 0.8f);
             golpeT = 0.3f;
-            avisar(causa + " (casco -" + (int) (cant * 0.8f) + "%)");
+            avisar(causa + T.s(789) + (int) (cant * 0.8f) + "%)");
             Sonido.tocar(Sonido.GOLPE);
             return;
         }
@@ -2461,10 +2461,10 @@ public final class Partida {
         // every time a new set of cracks opens (60 / 40 / 20) the hull groans and snaps
         if ((antes >= 60 && rCasco < 60) || (antes >= 40 && rCasco < 40) || (antes >= 20 && rCasco < 20)) {
             Sonido.tocar(Sonido.CASCO_ROTO, 92);
-            avisar("El casco de la Rémora se agrieta");
+            avisar(T.s(896));
         }
         if (antes >= 30 && rCasco < 30) {
-            avisar("Casco de la Rémora crítico!");
+            avisar(T.s(861));
             alarma();
         }
         if (rCasco <= 0 && enRemora) {
@@ -2481,7 +2481,7 @@ public final class Partida {
             px += j2me.FMath.cos(yaw * j2me.FMath.RAD) * 2.5f;
             pz -= j2me.FMath.sin(yaw * j2me.FMath.RAD) * 2.5f;
             heliceVel = 0;
-            avisar("La Rémora se ha averiado! Repárala con un kit de reparación");
+            avisar(T.s(940));
             Sonido.tocar(Sonido.ALARMA);
             Log.d("remora averiada");
         }
@@ -2505,7 +2505,7 @@ public final class Partida {
     private void interactuar() {
         // the Remora: get out, or get in when parked nearby (no knife swing for this)
         if (enRemora && Terreno.radiacion(px, pz, py) > 0.2f && !inv.tiene[Inventario.H_TRAJE_RAD]) {
-            avisar("Fuera hay radiación: sin traje antirradiación no puedes salir");
+            avisar(T.s(926));
             Sonido.tocar(Sonido.ALARMA);
             return;
         }
@@ -2520,7 +2520,7 @@ public final class Partida {
             rRumbo = yaw;
             px += j2me.FMath.cos(yaw * j2me.FMath.RAD) * 2.5f;
             pz -= j2me.FMath.sin(yaw * j2me.FMath.RAD) * 2.5f;
-            avisar("Sales de la Rémora");
+            avisar(T.s(1054));
             Log.d("jugador sale de la remora");
             heliceVel = 400; // still spinning fast when you step out
             return;
@@ -2529,7 +2529,7 @@ public final class Partida {
             if (inv.cant[Inventario.KIT] > 0) {
                 usarKit();
             } else {
-                avisar("Rémora averiada: necesitas un kit de reparación");
+                avisar(T.s(1047));
             }
             return;
         }
@@ -2541,8 +2541,8 @@ public final class Partida {
             pz = rz;
             yaw = rRumbo;
             vx = vy = vz = 0;
-            avisar(inv.tiene[Inventario.H_BATEL] ? "A bordo del Batel. (R) resonador  [] salir"
-                    : "A bordo de la Rémora. (R) onda de presión  [] salir");
+            avisar(inv.tiene[Inventario.H_BATEL] ? T.s(819)
+                    : T.s(818));
             bordoT = 5;
             Log.d("jugador entra en la remora");
             Sonido.tocar(Sonido.MOTOR);
@@ -2553,7 +2553,7 @@ public final class Partida {
         if (mundo.vejigaCerca(px, py, pz, sel)) {
             float falta = mundo.vejigaFalta(sel[0], sel[1]);
             if (falta > 0) {
-                avisar("La vejiga se esta rellenando (" + (int) (falta + 1) + " s)");
+                avisar(T.s(951) + (int) (falta + 1) + " s)");
             } else {
                 o2 = Math.min(o2Max(), o2 + 20);
                 mundo.vaciarVejiga(sel[0], sel[1]);
@@ -2563,7 +2563,7 @@ public final class Partida {
                             pz + fz * 0.8f + (Terreno.azar(q, burSemilla, 22) - 0.5f) * 0.8f, 2 + q * 0.3f);
                 }
                 burSemilla++;
-                avisar("Respiras de la vejiga: +20 s de aire");
+                avisar(T.s(1043));
             }
             return;
         }
@@ -2573,7 +2573,7 @@ public final class Partida {
             ecoTexto = ecos.abrir(this, eco);
             estado = ECO;
             Sonido.tocar(Sonido.SONAR);
-            avisar("Eco de datos " + ecos.hallados() + "/" + Ecos.N + ": su contenido esta en tu mochila");
+            avisar(T.s(889) + ecos.hallados() + "/" + Ecos.N + T.s(816));
             return;
         }
         // the Albatros: two rooms inside the hull, each one with its own page of the story
@@ -2609,10 +2609,10 @@ public final class Partida {
         if (sb >= 0) {
             if (inv.meter(Inventario.SENAL)) {
                 sbPuesta[sb] = false;
-                avisar("Recogiste la baliza de señal");
+                avisar(T.s(1038));
                 Sonido.tocar(Sonido.RECOGER);
             } else {
-                avisar("Mochila llena: tira algo desde la PDA");
+                avisar(T.s(979));
             }
             return;
         }
@@ -2626,8 +2626,8 @@ public final class Partida {
             int n = registroDeZona(bioR);
             if (n < 0) {
                 mundo.recogidos.remove(resto); // still worth a look later, nothing taken
-                avisar(registroSinLeer() < 0 ? "Solo chatarra. Ya tienes todos los registros."
-                        : "Solo chatarra: los registros de " + Mundo.nombreBioma(bioR) + " ya los tienes. Busca en otra zona.");
+                avisar(registroSinLeer() < 0 ? T.s(1066)
+                        : T.s(1067) + Mundo.nombreBioma(bioR) + T.s(798));
                 return;
             }
             if (n < REGISTROS.length) {
@@ -2637,7 +2637,7 @@ public final class Partida {
                 Sonido.tocar(Sonido.RECOGER);
                 Log.d("registro encontrado: " + (n + 1));
             } else {
-                avisar("Solo chatarra. Ya tienes todos los registros.");
+                avisar(T.s(1066));
             }
             return;
         }
@@ -2671,7 +2671,7 @@ public final class Partida {
             inv.meter(item);
             peces.vivo[f] = false;
             accionIzq(ACC_AGARRAR, 0.45f);
-            avisar("Atrapaste: " + Inventario.NOMBRE[item]);
+            avisar(T.s(832) + Inventario.NOMBRE[item]);
             Sonido.tocar(Sonido.GOLPE_PEZ);
             return;
         }
@@ -2699,19 +2699,19 @@ public final class Partida {
                 || hostiles.alAlcance(px, py, pz, fx, fy, fz) || peces.alAlcance(px, py, pz, fx, fy, fz) >= 0;
         if (!vivoDelante && depredadores.sobreErrante(px, py, pz)) {
             if (!cuchilloEnMano()) {
-                avisar(inv.tiene[Inventario.H_CUCHILLO] ? "Equipa el cuchillo (PDA, L) para cortar su coral"
-                        : "Necesitas el cuchillo para cortar su coral");
+                avisar(inv.tiene[Inventario.H_CUCHILLO] ? T.s(907)
+                        : T.s(981));
             } else if (depredadores.eCoral <= 0) {
-                avisar("Ya no queda coral sano en su lomo");
+                avisar(T.s(1100));
             } else if (inv.meter(Inventario.CORAL_E)) {
                 depredadores.eCoral--;
                 depredadores.eCoralCut++;
-                avisar("+1 Coral del errante");
+                avisar(T.s(813));
                 Sonido.tocar(Sonido.CORTAR);
                 golpeCam = 0.15f;
                 reboteT = 0.15f;
             } else {
-                avisar("Mochila llena: tira algo desde la PDA");
+                avisar(T.s(979));
             }
             return;
         }
@@ -2723,12 +2723,12 @@ public final class Partida {
             if (criatura || !mundo.alcanzable(px, py, pz, fx, fy, fz, sel)) {
                 if (varaT > 0) {
                     if (criatura) {
-                        avisar("Vara recargando...");
+                        avisar(T.s(1094));
                     }
                     return;
                 }
                 if (carga[5] <= 0) {
-                    avisar("La vara no tiene batería (cambia la pila en la PDA)");
+                    avisar(T.s(950));
                     return;
                 }
                 carga[5] = Math.max(0, carga[5] - 4);
@@ -2746,9 +2746,9 @@ public final class Partida {
                 boolean pez = atacarFauna(); // the fish in front takes the shock too
                 peces.asustar(cx, cy, cz, 6);
                 if (n > 0) {
-                    avisar("Descarga! " + (n == 1 ? "La criatura queda aturdida" : n + " criaturas aturdidas"));
+                    avisar(T.s(881) + (n == 1 ? T.s(943) : n + " criaturas aturdidas"));
                 } else if (!pez && criatura) {
-                    avisar("Descarga!");
+                    avisar(T.s(880));
                 }
                 return;
             }
@@ -2776,15 +2776,15 @@ public final class Partida {
             int tipo = mundo.chunks[sel[0]].tipo[sel[1]];
             int item = Mundo.DA[tipo];
             if (Mundo.CUCHILLO[tipo] && !cuchilloEnMano()) {
-                avisar(inv.tiene[Inventario.H_CUCHILLO] ? "Equipa el cuchillo (PDA, L) para cortar esto"
-                        : "Necesitas un cuchillo para cortar esto");
+                avisar(inv.tiene[Inventario.H_CUCHILLO] ? T.s(906)
+                        : T.s(983));
                 return;
             }
             if (inv.meter(item)) {
                 mundo.recoger(sel[0], sel[1]);
                 String extra = "";
                 if (tipo == Mundo.P_VAINAS && inv.meter(Inventario.BULBO)) {
-                    extra = ", +1 Bulbo de alga";
+                    extra = T.s(814);
                 }
                 avisar("+1 " + Inventario.NOMBRE[item] + extra);
                 boolean roca = tipo == Mundo.P_COBRE || tipo == Mundo.P_CUARZO || tipo == Mundo.P_ROCA
@@ -2793,16 +2793,16 @@ public final class Partida {
                         : (tipo == Mundo.P_COLMILLO ? Sonido.HUESO : (roca ? Sonido.GOLPE_ROCA : Sonido.CORTAR)));
                 golpeCam = 0.1f;
             } else {
-                avisar("Mochila llena: tira algo desde la PDA");
+                avisar(T.s(979));
             }
         }
     }
 
-    private static final String[] NOMBRE_PEZ = { "burbujín", "farolillo", "lazofín", "planeador", "medusa",
-            "cardumen", "pastor de arena", "manta de cristal", "caracol de duna", "enjambre de camarones", "tortuga coralina", "pez candil", "flotador",
-            "erizo globo", "raya chispa", "caballito de mar", "farol de llanura", "raya pálida",
-            "pez espejo", "raspa", "pez prisma", "aguja de cuarzo", "pez lápida", "candela de hueso", "pez teja",
-            "pez ceniza", "pez ojo", "pez murciélago" };
+    private static final String[] NOMBRE_PEZ = { T.s(1122), T.s(1143), T.s(1150), T.s(1169), "medusa",
+            "cardumen", T.s(1159), T.s(1152), T.s(1125), T.s(1139), T.s(1184), T.s(1161), T.s(1144),
+            T.s(1140), T.s(1175), T.s(1123), T.s(1142), T.s(1176),
+            T.s(1163), T.s(1174), T.s(1167), T.s(1120), T.s(1164), T.s(1124), T.s(1168),
+            T.s(1162), T.s(1166), T.s(1165) };
 
     /** knife on the peaceful fauna: most flee, the ones with stingers or horns hit back */
     private boolean atacarFauna() {
@@ -2820,19 +2820,19 @@ public final class Partida {
             peces.velAct[f] = Math.max(peces.velAct[f] * 2.4f, 3.2f);
             peces.miedo[f] = 0;
             danoPendCant = e == 4 ? 7 : (e == 6 ? 10 : 5);
-            danoPendCausa = e == 4 ? "Te quemó una medusa" : (e == 6 ? "Te embistió un pastor de arena"
-                    : "La tortuga te golpeó con el caparazón");
+            danoPendCausa = e == 4 ? T.s(1082) : (e == 6 ? T.s(1074)
+                    : T.s(949));
             danoPendT = 0.38f;
-            avisar(e == 4 ? "La medusa se revuelve contra ti..." : (e == 6
-                    ? "El pastor de arena carga contra ti..." : "La tortuga se gira y embiste..."));
+            avisar(e == 4 ? T.s(944) : (e == 6
+                    ? T.s(899) : T.s(948)));
         } else if (e == 12) {
             o2 = Math.min(o2Max(), o2 + 15);
-            avisar("Reventaste un flotador: +15 s de aire");
+            avisar(T.s(1044));
             Sonido.tocar(Sonido.BURBUJAS);
         } else if (muerto && Peces.CAPTURA[e] >= 0 && inv.meter(Peces.CAPTURA[e])) {
             avisar("+1 " + Inventario.NOMBRE[Peces.CAPTURA[e]]);
         } else {
-            avisar(muerto ? "Abatiste un " + NOMBRE_PEZ[e] : "El " + NOMBRE_PEZ[e] + " huye herido");
+            avisar(muerto ? T.s(823) + NOMBRE_PEZ[e] : "El " + NOMBRE_PEZ[e] + T.s(277));
         }
         Log.d("cuchillazo a fauna: " + NOMBRE_PEZ[e] + (muerto ? " muere" : " herido"));
         return true;
@@ -2853,7 +2853,7 @@ public final class Partida {
             inv.cant[i] /= 2;
         }
         estado = JUEGO;
-        avisar("Despiertas junto al módulo. Perdiste parte del inventario.");
+        avisar(T.s(885));
         Log.d("reaparicion en la capsula");
     }
 
@@ -2863,7 +2863,7 @@ public final class Partida {
     private int nPda, posPda;
     /** PDA page: 0 resources, 1 supplies (food, medicine, flares), 2 equipment */
     private int pdaTab;
-    static final String[] PDA_TABS = { "RECURSOS", "SUMINISTROS", "EQUIPO" };
+    static final String[] PDA_TABS = { T.s(1010), T.s(1051), T.s(888) };
     /** the small action menu over the selected entry (-1 = closed) */
     private int menuPda = -1;
     private final String[] menuOp = new String[5];
@@ -2918,43 +2918,43 @@ public final class Partida {
      */
     private void usarKit() {
         if (!inv.tiene[Inventario.H_REMORA] || !(enRemora || cercaRemora())) {
-            avisar("Usa el kit a bordo de la Rémora o junto a ella");
+            avisar(T.s(1090));
             return;
         }
         if (rCasco >= 100) {
-            avisar("El casco de la Rémora esta intacto");
+            avisar(T.s(895));
             return;
         }
         inv.cant[Inventario.KIT]--;
         rCasco = Math.min(100, rCasco + 20);
         rAveriada = false;
-        avisar("Casco parcheado: " + (int) rCasco + "% (el soldador lo repara del todo)");
+        avisar(T.s(862) + (int) rCasco + T.s(799));
         Sonido.tocar(Sonido.FABRICAR);
     }
 
     /** what "use" means for an item, or null */
     private static String usoDe(int i) {
         if (i == Inventario.AGUA) {
-            return "Beber";
+            return T.s(842);
         }
         if (i == Inventario.PEZ || i == Inventario.PEZ_COCIDO || i == Inventario.SOPA
                 || (i >= Inventario.LAZOFIN && i <= Inventario.HONGO)) {
-            return "Comer";
+            return T.s(866);
         }
         if (i == Inventario.BOTIQUIN) {
-            return "Curar";
+            return T.s(874);
         }
         if (i == Inventario.KIT) {
-            return "Parchear la Rémora";
+            return T.s(1000);
         }
         if (i == Inventario.ANTIDOTO) {
-            return "Tomar";
+            return T.s(1086);
         }
         if (i == Inventario.BALIZA) {
-            return "Lanzar (en la superficie)";
+            return T.s(953);
         }
         if (i == Inventario.HABITAT || i == Inventario.SENAL) {
-            return "Colocar aquí";
+            return T.s(865);
         }
         return null;
     }
@@ -3004,20 +3004,20 @@ public final class Partida {
             opcion(usoDe(c), A_USAR);
         }
         if (eq >= 0) {
-            opcion(equipo == eq ? "Guardar (mano izq.)" : "Equipar en la mano izq.", equipo == eq ? A_GUARDAR : A_EQUIPAR);
+            opcion(equipo == eq ? T.s(929) : T.s(910), equipo == eq ? A_GUARDAR : A_EQUIPAR);
         }
         if (ar >= 0 && !(arma == ar && armaEnMano())) {
-            opcion("Equipar en la mano der.", A_EQUIPAR);
+            opcion(T.s(909), A_EQUIPAR);
         }
         if (c < 1000 && !Inventario.deHistoria(c)) {
-            opcion("Tirar uno", A_TIRAR);
+            opcion(T.s(1084), A_TIRAR);
         }
         if (nMenu == 0) {
-            avisar(c >= 1000 ? (ar >= 0 ? "Ya la tienes en la mano derecha" : "Herramienta pasiva: siempre funciona")
-                    : "Es para la baliza: no se puede tirar");
+            avisar(c >= 1000 ? (ar >= 0 ? T.s(1099) : T.s(934))
+                    : T.s(911));
             return;
         }
-        opcion("Cancelar", A_CANCELAR);
+        opcion(T.s(251), A_CANCELAR);
         menuPda = 0;
         Sonido.tocar(Sonido.CLICK);
     }
@@ -3032,7 +3032,7 @@ public final class Partida {
         case A_EQUIPAR:
             if (armaDe(c) >= 0) {
                 arma = armaDe(c);
-                avisar("Mano derecha: " + ARMA_NOMBRE[arma]);
+                avisar(T.s(969) + ARMA_NOMBRE[arma]);
                 Sonido.tocar(Sonido.CLICK);
             } else {
                 equipar(equipoDe(c));
@@ -3043,7 +3043,7 @@ public final class Partida {
             break;
         case A_TIRAR:
             inv.cant[c]--;
-            avisar("Tiraste 1 " + Inventario.NOMBRE[c]);
+            avisar(T.s(1085) + Inventario.NOMBRE[c]);
             break;
         default:
             break;
@@ -3101,7 +3101,7 @@ public final class Partida {
                 leyendo = otroRegistro(REGISTROS.length - 1, 1); // the first one read
                 estado = LEYENDO;
             } else {
-                avisar("Aún no has encontrado registros (busca restos de la estación)");
+                avisar(T.s(833));
             }
             return;
         }
@@ -3129,72 +3129,72 @@ public final class Partida {
             inv.cant[selPda]--;
             comida = Math.min(100, comida + 14);
             agua = Math.min(100, agua + 4);
-            avisar("Comiste un pez crudo (+14 comida, +4 agua)");
+            avisar(T.s(868));
             Sonido.tocar(Sonido.COMER);
             comerCrudo();
         } else if (selPda == Inventario.CABALLITO_CRUDO) {
-            comer(10, 8, 0, "Caballito crudo: respiras más lento (aire dura más, 60 s)");
+            comer(10, 8, 0, T.s(853));
             pulmones = 60;
             comerCrudo();
         } else if (selPda == Inventario.LAZOFIN_COCIDO) {
-            comer(20, 16, 0, "Lazofín cocido (+20 comida, +16 agua)");
+            comer(20, 16, 0, T.s(956));
         } else if (selPda == Inventario.FAROLILLO_COCIDO) {
-            comer(20, 4, 0, "Farolillo cocido (+20 comida, +4 agua)");
+            comer(20, 4, 0, T.s(923));
         } else if (selPda == Inventario.CARACOL_COCIDO) {
-            comer(28, 2, 0, "Caracol cocido (+28 comida, +2 agua)");
+            comer(28, 2, 0, T.s(858));
         } else if (selPda == Inventario.CANDIL_COCIDO) {
-            comer(22, 4, 6, "Candil cocido (+22 comida, +6 salud)");
+            comer(22, 4, 6, T.s(857));
         } else if (selPda == Inventario.CABALLITO_COCIDO) {
-            comer(20, 12, 0, "Caballito cocido (+20 comida, +12 agua)");
+            comer(20, 12, 0, T.s(852));
         } else if (selPda == Inventario.LAZOFIN) {
-            comer(8, 12, 0, "Lazofín crudo: te sientes ágil (nadas más rápido, 45 s)");
+            comer(8, 12, 0, T.s(957));
             agil = 45;
             comerCrudo();
         } else if (selPda == Inventario.FAROLILLO) {
-            comer(10, 2, 0, "Farolillo crudo: tus ojos brillan... visión nocturna");
+            comer(10, 2, 0, T.s(924));
             vision = 90;
             comerCrudo();
         } else if (selPda == Inventario.CARACOL) {
-            comer(18, -6, 0, "Caracol de duna: muy salado (+18 comida, -6 agua)");
+            comer(18, -6, 0, T.s(859));
             comerCrudo();
         } else if (selPda == Inventario.CAMARONES) {
-            comer(16, 0, -8, "Camarones igneos crudos: queman por dentro! (+16 comida)");
+            comer(16, 0, -8, T.s(856));
             quemado = Math.max(quemado, 5);
             comerCrudo();
         } else if (selPda == Inventario.CAMARONES_ASADOS) {
-            comer(28, 0, 0, "Camarones asados (+28 comida)");
+            comer(28, 0, 0, T.s(855));
         } else if (selPda == Inventario.CANDIL) {
-            comer(12, 2, 8, "Pez candil: reconfortante (+12 comida, +8 salud)");
+            comer(12, 2, 8, T.s(1003));
         } else if (selPda == Inventario.FRUTO) {
-            comer(6, 12, 0, "Fruto de lirio (+6 comida, +12 agua)");
+            comer(6, 12, 0, T.s(925));
         } else if (selPda == Inventario.HONGO) {
-            comer(4, 0, 25, "Hongo de cueva: cura... pero todo da vueltas");
+            comer(4, 0, 25, T.s(935));
             mareo = 20;
         } else if (selPda == Inventario.PEZ_COCIDO) {
             inv.cant[selPda]--;
             comida = Math.min(100, comida + 30);
             agua = Math.min(100, agua + 2);
-            avisar("Comiste un pez cocido (+30 comida)");
+            avisar(T.s(867));
             Sonido.tocar(Sonido.COMER);
         } else if (selPda == Inventario.HABITAT) {
             colocarBase();
         } else if (selPda == Inventario.SENAL) {
             colocarBaliza();
         } else if (selPda == Inventario.SOPA) {
-            comer(25, 25, 5, "Sopa de algas: caliente y reconfortante (+25 comida, +25 agua)");
+            comer(25, 25, 5, T.s(1068));
         } else if (selPda == Inventario.BATERIA) {
             int ci = cargaIdx();
             if (ci < 0 && arma == ARMA_VARA && inv.tiene[Inventario.H_VARA]) {
                 ci = 5;
             }
             if (ci < 0) {
-                avisar("Equipa una herramienta con batería en la mano izquierda");
+                avisar(T.s(908));
             } else if (carga[ci] > 95) {
-                avisar("Esa herramienta ya está cargada");
+                avisar(T.s(912));
             } else {
                 inv.cant[selPda]--;
                 carga[ci] = 100;
-                avisar("Pila cambiada: herramienta al 100%");
+                avisar(T.s(1004));
                 Sonido.tocar(Sonido.FABRICAR);
             }
         } else if (selPda == Inventario.KIT) {
@@ -3203,12 +3203,12 @@ public final class Partida {
             inv.cant[selPda]--;
             curarEstados();
             salud = Math.min(100, salud + 10);
-            avisar("Antídoto: veneno, quemaduras, sangrado e intoxicación curados");
+            avisar(T.s(830));
             Sonido.tocar(Sonido.RECOGER);
         } else if (selPda == Inventario.BOTIQUIN) {
             inv.cant[selPda]--;
             salud = Math.min(100, salud + 50);
-            avisar("Usaste un botiquín (+50 salud)");
+            avisar(T.s(1091));
             Sonido.tocar(Sonido.RECOGER);
         } else if (selPda == Inventario.BALIZA) {
             if (fuera) {
@@ -3220,11 +3220,11 @@ public final class Partida {
                 Log.d("historia: baliza lanzada - FINAL");
                 return;
             }
-            avisar("Lanza la baliza desde la superficie");
+            avisar(T.s(952));
         } else if (selPda == Inventario.AGUA) {
             inv.cant[selPda]--;
             agua = Math.min(100, agua + 30);
-            avisar("Bebiste agua filtrada (+30 agua)");
+            avisar(T.s(843));
             Sonido.tocar(Sonido.COMER);
         }
     }
@@ -3349,7 +3349,7 @@ public final class Partida {
         if (zona == SENAL) {
             // test: next to the current mission signal
             if (historia.objetivo() < 0) {
-                avisar("No hay ninguna señal activa");
+                avisar(T.s(985));
                 return;
             }
             float lejosObj = historia.objetivo() == Historia.MADRE ? 42 : 12;
@@ -3424,7 +3424,7 @@ public final class Partida {
             if (inv.fabricar(r)) {
                 boolean mejora = r.herramienta >= 0 && equipoDe(1000 + r.herramienta) < 0
                         && armaDe(1000 + r.herramienta) < 0;
-                avisar((mejora ? "Mejora instalada: " : "Fabricado: ") + r.nombre);
+                avisar((mejora ? T.s(974) : T.s(918)) + r.nombre);
                 if (r.herramienta == Inventario.H_TANQUE || r.herramienta == Inventario.H_TANQUE2) {
                     o2 = o2Max();
                 }
@@ -3436,7 +3436,7 @@ public final class Partida {
                 if (r.herramienta == Inventario.H_ARPON) {
                     // the harpoon comes loaded: its first ten bolts are in the box
                     inv.cant[Inventario.VIROTE] += 10;
-                    avisar("Fabricado: Arpón (+10 virotes)");
+                    avisar(T.s(919));
                 }
                 Log.d("fabricado: " + r.nombre);
                 Sonido.tocar(Sonido.FABRICAR);
@@ -3444,12 +3444,12 @@ public final class Partida {
                 int eq = equipoDe(r.herramienta >= 0 ? 1000 + r.herramienta : r.item);
                 if (eq >= 0 && equipo == EQ_NADA) {
                     equipo = eq;
-                    avisar("Fabricado: " + r.nombre + " (en la mano: L para usar)");
+                    avisar(T.s(918) + r.nombre + T.s(790));
                 }
             } else if (r.herramienta >= 0 && inv.tiene[r.herramienta]) {
-                avisar("Ya tienes " + r.nombre);
+                avisar(T.s(1101) + r.nombre);
             } else {
-                avisar("Faltan materiales: " + Inventario.ingredientes(r));
+                avisar(T.s(922) + Inventario.ingredientes(r));
             }
         }
     }
@@ -3626,7 +3626,7 @@ public final class Partida {
         int noche = l < 0.3f ? 1 : 0;
         if (noche != nocheAvisada) {
             if (nocheAvisada >= 0) {
-                avisar(noche == 1 ? "Anochece. La linterna sera útil." : "Amanece en Talassa.");
+                avisar(noche == 1 ? T.s(829) : T.s(828));
             }
             nocheAvisada = noche;
         }
@@ -4287,7 +4287,7 @@ public final class Partida {
         Mundo.Chunk c = mundo.chunks[ci];
         int semilla = c.cx * 31 + c.cz * 17 + k;
         float hondo = Math.min(1, -py / 300);
-        StringBuffer sb = new StringBuffer("Caja de suministros:");
+        StringBuffer sb = new StringBuffer(T.s(854));
         int dados = 0;
         for (int q = 0; q < 3; q++) {
             float r = Terreno.azar(semilla, q, 971);
@@ -4300,7 +4300,7 @@ public final class Partida {
             dados++;
         }
         if (dados == 0) {
-            avisar("Mochila llena: tira algo desde la PDA");
+            avisar(T.s(979));
             return;
         }
         mundo.recoger(ci, k);
@@ -4325,12 +4325,12 @@ public final class Partida {
                 sbY[i] = fuera ? Terreno.altura(sbX[i], sbZ[i]) : Math.max(Terreno.altura(sbX[i], sbZ[i]), py - 1.6f);
                 inv.cant[Inventario.SENAL]--;
                 estado = JUEGO;
-                avisar("Baliza de señal " + (i + 1) + " colocada");
+                avisar(T.s(835) + (i + 1) + T.s(793));
                 Sonido.tocar(Sonido.FABRICAR);
                 return;
             }
         }
-        avisar("Ya tienes " + NSENAL + " balizas puestas: recoge alguna");
+        avisar(T.s(1101) + NSENAL + T.s(792));
     }
 
     private int balizaCerca() {
@@ -4379,11 +4379,11 @@ public final class Partida {
 
     private void dispararArpon() {
         if (arpT > 0) {
-            avisar("Recargando el arpón...");
+            avisar(T.s(1036));
             return;
         }
         if (inv.cant[Inventario.VIROTE] <= 0) {
-            avisar("Sin virotes: fabrica virotes de arpón (10 por tanda)");
+            avisar(T.s(1065));
             Sonido.tocar(Sonido.CLICK);
             return;
         }
@@ -4469,7 +4469,7 @@ public final class Partida {
                 ondaPaso++;
             }
             if (ondaPaso == 2 && ondaT < 9) {
-                avisar(ondaGolpes > 0 ? "Resonador: " + ondaGolpes + " alcanzados" : "Resonador");
+                avisar(ondaGolpes > 0 ? T.s(1042) + ondaGolpes + T.s(791) : T.s(1040));
                 Log.d("resonador del batel: " + ondaGolpes);
                 ondaT = 9; // shown until the ring fades
             }
@@ -4486,7 +4486,7 @@ public final class Partida {
                 ondaPaso++;
             }
             if (ondaPaso == 3 && ondaT < 9) {
-                avisar(ondaGolpes > 0 ? "Onda de presión: " + ondaGolpes + " alcanzados" : "Onda de presión");
+                avisar(ondaGolpes > 0 ? T.s(992) + ondaGolpes + T.s(791) : T.s(990));
                 Log.d("onda de presion de la remora: " + ondaGolpes);
                 ondaT = 9;
             }
@@ -4603,8 +4603,8 @@ public final class Partida {
         if (m == null) {
             int f = peces.golpear(bx, by, bz, dx, dy, dz);
             if (f >= 0) {
-                m = !peces.vivo[f] ? "El arpón abatió: " + NOMBRE_PEZ[peces.especie[f]]
-                        : "Arpón! El " + NOMBRE_PEZ[peces.especie[f]] + " huye herido";
+                m = !peces.vivo[f] ? T.s(892) + NOMBRE_PEZ[peces.especie[f]]
+                        : T.s(831) + NOMBRE_PEZ[peces.especie[f]] + T.s(277);
                 if (!peces.vivo[f] && peces.especie[f] == 0) {
                     inv.meter(Inventario.PEZ); // a bubblefin: it comes back on the line
                 }
@@ -5078,20 +5078,20 @@ public final class Partida {
         // depth gauge
         boolean peligro = -py > remoraMax();
         g.setColor(peligro ? 0xff5040 : 0xf08a3a);
-        Iconos.texto(g, inv.tiene[Inventario.H_BATEL] ? "BATEL" : "RÉMORA", W / 2, H - 56,
+        Iconos.texto(g, inv.tiene[Inventario.H_BATEL] ? "BATEL" : T.s(1045), W / 2, H - 56,
                 Graphics.TOP | Graphics.HCENTER);
         int pr = (int) -py * 10000 + (int) remoraMax();
         if (pr != profRemoraN || profRemoraCad == null) {
             profRemoraN = pr;
-            profRemoraCad = "PROF " + (int) -py + " / " + (int) remoraMax() + " m";
+            profRemoraCad = T.s(998) + (int) -py + " / " + (int) remoraMax() + " m";
         }
         Iconos.texto(g, profRemoraCad, W / 2, H - 42,
                 Graphics.TOP | Graphics.HCENTER);
         g.setColor(0x9fc4cc);
         if (bordoT > 0) {
-            Iconos.texto(g, "(R) arma  [] salir  (L) faros", W / 2, H - 27, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, T.s(809), W / 2, H - 27, Graphics.TOP | Graphics.HCENTER);
         } else {
-            Iconos.texto(g, farosActivos() ? "FAROS ON" : (faros ? "FAROS ..." : "FAROS OFF"), W / 2, H - 27,
+            Iconos.texto(g, farosActivos() ? T.s(917) : (faros ? T.s(915) : T.s(916)), W / 2, H - 27,
                     Graphics.TOP | Graphics.HCENTER);
         }
         // hull integrity (right of the dashboard, next to the sonar)
@@ -5100,7 +5100,7 @@ public final class Partida {
         g.setColor(critico ? 0xff4030 : 0x9fc4cc);
         if ((int) rCasco != cascoN || cascoCad == null) {
             cascoN = (int) rCasco;
-            cascoCad = "CASCO " + cascoN + "%";
+            cascoCad = T.s(848) + cascoN + "%";
         }
         Iconos.texto(g, cascoCad, cx0, cy0 - 13, Graphics.TOP | Graphics.LEFT);
         g.setColor(0x0a2430);
@@ -5116,7 +5116,7 @@ public final class Partida {
         boolean bat = inv.tiene[Inventario.H_BATEL];
         g.setColor(carga >= 1 ? (bat ? 0xc080ff : 0x6ff0ff) : 0x2f7f90);
         g.fillRect(bx, by, (int) (bw * carga), 6);
-        Iconos.texto(g, bat ? "(R) resonador" : "(R) onda", bx - 4, by - 4, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, bat ? T.s(811) : T.s(810), bx - 4, by - 4, Graphics.TOP | Graphics.RIGHT);
     }
 
     /** cracks in the canopy glass: the more damaged the hull, the more of them */
@@ -5162,7 +5162,8 @@ public final class Partida {
         g.drawLine(W - 64, H - 1, W, H - 44);
     }
 
-    private static final String[] RUMBOS = { "N", "NO", "O", "SO", "S", "SE", "E", "NE" };
+    private static final String[] RUMBOS = T.EN ? new String[] { "N", "NW", "W", "SW", "S", "SE", "E", "NE" }
+            : new String[] { "N", "NO", "O", "SO", "S", "SE", "E", "NE" };
     // cached HUD strings
     private int o2Txt = -1, profTxt = -999, minTxt = -1, mochilaTxt = -1;
     private String o2Cad, barraSup, mochilaCad, rumboTxt;
@@ -5206,9 +5207,9 @@ public final class Partida {
         Iconos.texto(g, o2NumCad, ox, oy - 7, Graphics.TOP | Graphics.HCENTER);
         g.setColor(0x7fc4cc);
         Iconos.texto(g, "s", ox, oy + 4, Graphics.TOP | Graphics.HCENTER);
-        barraMini(g, px0 + 52, py0 + 7, "SAL", salud, 100, 0xff5a5a);
-        barraMini(g, px0 + 52, py0 + 19, "COM", comida, 100, 0xffa040);
-        barraMini(g, px0 + 52, py0 + 31, "AGU", agua, 100, 0x5aa0ff);
+        barraMini(g, px0 + 52, py0 + 7, T.s(1048), salud, 100, 0xff5a5a);
+        barraMini(g, px0 + 52, py0 + 19, T.s(849), comida, 100, 0xffa040);
+        barraMini(g, px0 + 52, py0 + 31, T.s(820), agua, 100, 0x5aa0ff);
         // right hand readout: hidden inside the submarine, where it covered the dashboard
         if (!enRemora && armaEnMano()) {
             int wx = px0 + 132, wy = py0 + 8;
@@ -5218,7 +5219,7 @@ public final class Partida {
             g.drawRect(wx, wy, 91, 31);
             if (arma == ARMA_ARPON) {
                 g.setColor(0x9fe8ff);
-                Iconos.texto(g, "ARPÓN", wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
+                Iconos.texto(g, T.s(821), wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
                 // rounds loaded, then the darts left in the backpack
                 for (int i = 0; i < ARPON_CARGA; i++) {
                     g.setColor(i < arponEnCarga ? 0x8fe0ff : 0x1d3a44);
@@ -5228,7 +5229,7 @@ public final class Partida {
                 Iconos.texto(g, "x" + inv.cant[Inventario.VIROTE], wx + 46, wy + 20, Graphics.TOP | Graphics.HCENTER);
             } else if (arma == ARMA_VARA) {
                 g.setColor(carga[5] > 25 ? 0x9fe8ff : 0xff8a40);
-                Iconos.texto(g, "VARA", wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
+                Iconos.texto(g, T.s(1092), wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
                 g.setColor(0x0a2430);
                 g.fillRect(wx + 7, wy + 14, 78, 9);
                 g.setColor(carga[5] > 25 ? 0x6ff0ff : 0xff8a40);
@@ -5240,7 +5241,7 @@ public final class Partida {
         if (rad > 0.2f && ((int) (tiempo * 3) & 1) == 0) {
             // the hazard warning blinks so it reads before the health bar drops
             g.setColor(0xff3b30);
-            Iconos.texto(g, "RADIACIÓN " + (int) (rad * 100) + "%", Juego.W / 2, py0 - 26,
+            Iconos.texto(g, T.s(1009) + (int) (rad * 100) + "%", Juego.W / 2, py0 - 26,
                     Graphics.TOP | Graphics.HCENTER);
         }
         if (equipo != EQ_NADA && !enRemora && boya <= 0) {
@@ -5252,12 +5253,12 @@ public final class Partida {
                 hintLint = linterna;
                 hintBoya = inv.cant[Inventario.BOYA];
                 hintBeng = inv.cant[Inventario.BENGALA];
-                hintCad = equipo == EQ_LINTERNA ? (linterna ? "(L) apagar linterna" : "(L) encender linterna")
-                        : equipo == EQ_BOYA ? "(L) inflar boya (x" + hintBoya + ")"
-                        : equipo == EQ_BENGALA ? "(L) lanzar bengala (x" + hintBeng + ")"
-                        : equipo == EQ_SOLDADOR ? "(L) (mantener) soldar la Rémora"
-                        : equipo == EQ_ESCANER ? "(L) (mantener) escanear"
-                        : "(L) (mantener) impulsor";
+                hintCad = equipo == EQ_LINTERNA ? (linterna ? T.s(803) : T.s(804))
+                        : equipo == EQ_BOYA ? T.s(805) + hintBoya + ")"
+                        : equipo == EQ_BENGALA ? T.s(806) + hintBeng + ")"
+                        : equipo == EQ_SOLDADOR ? T.s(802)
+                        : equipo == EQ_ESCANER ? T.s(800)
+                        : T.s(801);
             }
             Iconos.texto(g, hintCad, 8, py0 - 14, Graphics.TOP | Graphics.LEFT);
             int ciB = cargaIdx();
@@ -5267,7 +5268,7 @@ public final class Partida {
                 if (cv != batVisto || ciB != batIdx) {
                     batVisto = cv;
                     batIdx = ciB;
-                    batCad = "BATERÍA " + cv + "%";
+                    batCad = T.s(834) + cv + "%";
                 }
                 g.setColor(carga[ciB] > 25f ? 0x9fe8c0 : 0xff8a40);
                 Iconos.texto(g, batCad, 8, py0 - 25, Graphics.TOP | Graphics.LEFT);
@@ -5310,7 +5311,7 @@ public final class Partida {
             g.fillRect(sx, sy, 120, 20);
             g.setColor(0x6ff0ff);
             boolean ya = bestiario.conocido[escObjetivo];
-            Iconos.texto(g, ya ? Bestiario.NOMBRE[escObjetivo] : "Escaneando...", Juego.W / 2, sy + 1,
+            Iconos.texto(g, ya ? Bestiario.NOMBRE[escObjetivo] : T.s(914), Juego.W / 2, sy + 1,
                     Graphics.TOP | Graphics.HCENTER);
             g.fillRect(sx + 4, sy + 14, (int) (112 * (ya ? 1 : escProgreso / 1.6f)), 3);
         }
@@ -5352,7 +5353,7 @@ public final class Partida {
         int tot = inv.total();
         if (tot != mochilaTxt) {
             mochilaTxt = tot;
-            mochilaCad = "Mochila " + tot + "/" + inv.capacidad();
+            mochilaCad = T.s(978) + tot + "/" + inv.capacidad();
         }
         Iconos.texto(g, mochilaCad, Juego.W - 8, Juego.H - 14,
                 Graphics.TOP | Graphics.RIGHT);
@@ -5415,7 +5416,7 @@ public final class Partida {
         }
         if (historia.radioNueva() && estado == JUEGO && ((int) (tiempo * 2) & 1) == 0) {
             g.setColor(0xffd040);
-            Iconos.texto(g, "Mensaje nuevo en la radio de la cápsula", Juego.W / 2, 40, Graphics.TOP | Graphics.HCENTER);
+            Iconos.texto(g, T.s(975), Juego.W / 2, 40, Graphics.TOP | Graphics.HCENTER);
         }
         // handheld radar (the Remora has its own on the dashboard)
         if (inv.tiene[Inventario.H_RADAR] && !enRemora && !fuera) {
@@ -5505,7 +5506,7 @@ public final class Partida {
         int dist = marcadorEn(g, historia.objX(), historia.objY(), historia.objZ(), 0xffd040, marcaDist, true);
         if (dist != marcaDist) {
             marcaDist = dist;
-            marcaCad = (historia.objetivo() == Historia.LUGARES ? "CÁPSULA " : "SEÑAL ") + dist + " m";
+            marcaCad = (historia.objetivo() == Historia.LUGARES ? T.s(875) : T.s(1050)) + dist + " m";
         }
     }
 
@@ -5520,7 +5521,7 @@ public final class Partida {
         int dist = marcadorEn(g, 0, -1, 0, 0xffffff, capDist, false);
         if (dist != capDist) {
             capDist = dist;
-            capCad = "CÁPSULA " + dist + " m";
+            capCad = T.s(875) + dist + " m";
         }
     }
 
@@ -5552,7 +5553,7 @@ public final class Partida {
         g.drawLine(x + 6, y, x, y + 6);
         g.drawLine(x, y + 6, x - 6, y);
         g.drawLine(x - 6, y, x, y - 6);
-        Iconos.texto(g, (faltaCuarzo ? "CUARZO " : "TITANIO ") + dist + " m", x, y + 9, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, (faltaCuarzo ? T.s(851) : T.s(1070)) + dist + " m", x, y + 9, Graphics.TOP | Graphics.HCENTER);
     }
 
     /**
@@ -5590,7 +5591,8 @@ public final class Partida {
     }
 
 
-    private static final String[] CARDINALES = { "N", "NE", "E", "SE", "S", "SO", "O", "NO" };
+    private static final String[] CARDINALES = T.EN ? new String[] { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
+            : new String[] { "N", "NE", "E", "SE", "S", "SO", "O", "NO" };
 
     /** heading on the compass, degrees clockwise from north */
     private float rumboGrados() {
@@ -5693,65 +5695,65 @@ public final class Partida {
 
     private String accionDisponible() {
         if (cercaCapsula()) {
-            return "[] Entrar en el módulo";
+            return T.s(1107);
         }
         if (entrarBase() && !enRemora) {
             return textoBase();
         }
         if (enRemora) {
             // the hint only shows for a few seconds after boarding
-            return bordoT > 0 ? "[] Salir de la Rémora" : null;
+            return bordoT > 0 ? T.s(1115) : null;
         }
         if (mundo.vejigaCerca(px, py, pz, sel)) {
-            return mundo.vejigaFalta(sel[0], sel[1]) > 0 ? "Vejiga de aire (rellenándose)" : "[] Respirar de la vejiga de aire";
+            return mundo.vejigaFalta(sel[0], sel[1]) > 0 ? T.s(1095) : T.s(1113);
         }
         if (mundo.cajaCerca(px, py, pz, sel)) {
-            return "[] Abrir caja de suministros";
+            return T.s(1102);
         }
         if (ecos.cerca(px, py, pz) >= 0) {
-            return "[] Escuchar el eco de datos";
+            return T.s(1109);
         }
         if (balizaCerca() >= 0) {
-            return "[] Recoger baliza de señal";
+            return T.s(1111);
         }
         String resto = mundo.restoCercano(px, py, pz, 4.5f);
         if (resto != null && mundo.recogidos.get(resto) == null) {
-            return "[] Revisar restos de la estación";
+            return T.s(1114);
         }
         String lugar = historia.accion(px, py, pz);
         if (lugar != null) {
             return lugar;
         }
         if (depredadores.sobreErrante(px, py, pz) && depredadores.eCoral > 0) {
-            return "[] Cortar coral del errante";
+            return T.s(1105);
         }
         if (!pecioLeido && dentroPuente()) {
-            return "[] Recuperar la caja negra del Albatros";
+            return T.s(1112);
         }
         if (inv.tiene[Inventario.H_REMORA] && cercaRemora() && rAveriada) {
-            return inv.cant[Inventario.KIT] > 0 ? "[] Parchear la Rémora (kit, +20%)" : "Rémora averiada (falta kit o soldador)";
+            return inv.cant[Inventario.KIT] > 0 ? T.s(1110) : T.s(1046);
         }
         if (inv.tiene[Inventario.H_REMORA] && cercaRemora()) {
-            return "[] Subir a la Rémora";
+            return T.s(1116);
         }
         if (armaEnMano() && (depredadores.alAlcance(px, py, pz, fx, fy, fz)
                 || hostiles.alAlcance(px, py, pz, fx, fy, fz))) {
-            return arma == ARMA_VARA ? "[] Descarga" : "[] Atacar con el cuchillo";
+            return arma == ARMA_VARA ? T.s(1106) : T.s(1103);
         }
         int pez = peces.alcanzable(px, py, pz);
         if (pez >= 0 && inv.total() < inv.capacidad()) {
-            return "[] Atrapar: " + NOMBRE_PEZ[peces.especie[pez]];
+            return T.s(1104) + NOMBRE_PEZ[peces.especie[pez]];
         }
         if (armaEnMano() && peces.alAlcance(px, py, pz, fx, fy, fz) >= 0) {
-            return arma == ARMA_VARA ? "[] Descarga" : "[] Atacar con el cuchillo";
+            return arma == ARMA_VARA ? T.s(1106) : T.s(1103);
         }
         if (mundo.alcanzable(px, py, pz, fx, fy, fz, sel)) {
             int tipo = mundo.chunks[sel[0]].tipo[sel[1]];
             int item = Mundo.DA[tipo];
             if (Mundo.CUCHILLO[tipo] && !cuchilloEnMano()) {
-                return inv.tiene[Inventario.H_CUCHILLO] ? "Equipa el cuchillo (PDA, L)" : "Necesitas un cuchillo";
+                return inv.tiene[Inventario.H_CUCHILLO] ? T.s(905) : T.s(982);
             }
-            return "[] " + (Mundo.CUCHILLO[tipo] ? "Cortar " : "Recoger ") + Inventario.NOMBRE[item];
+            return "[] " + (Mundo.CUCHILLO[tipo] ? T.s(871) : T.s(1037)) + Inventario.NOMBRE[item];
         }
         return null;
     }
@@ -5845,7 +5847,7 @@ public final class Partida {
             if (c < 1000) {
                 g.setColor(0xffffff);
                 Iconos.texto(g, Inventario.NOMBRE[c], 100, y, Graphics.TOP | Graphics.LEFT);
-                Iconos.texto(g, (equipoDe(c) >= 0 && equipo == equipoDe(c) ? "[izq] " : "") + "x" + inv.cant[c], 380, y,
+                Iconos.texto(g, (equipoDe(c) >= 0 && equipo == equipoDe(c) ? T.s(1119) : "") + "x" + inv.cant[c], 380, y,
                         Graphics.TOP | Graphics.RIGHT);
             } else {
                 g.setColor(0x9fe0ff);
@@ -5858,29 +5860,29 @@ public final class Partida {
                 Iconos.texto(g, nomH, 100, y, Graphics.TOP | Graphics.LEFT);
                 boolean der = armaDe(c) >= 0 && arma == armaDe(c) && armaEnMano();
                 boolean izq = equipoDe(c) >= 0 && equipo == equipoDe(c);
-                Iconos.texto(g, der ? "[der]" : (izq ? "[izq]" : "herramienta"), 380, y, Graphics.TOP | Graphics.RIGHT);
+                Iconos.texto(g, der ? T.s(1117) : (izq ? T.s(1118) : T.s(1148)), 380, y, Graphics.TOP | Graphics.RIGHT);
             }
         }
         if (nPda == 0) {
             g.setColor(0x6a8a94);
-            Iconos.texto(g, pdaTab == 0 ? "Sin recursos en la mochila"
-                    : (pdaTab == 1 ? "Sin suministros" : "Sin equipo"), 100, 68, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, pdaTab == 0 ? T.s(1063)
+                    : (pdaTab == 1 ? T.s(1064) : T.s(1062)), 100, 68, Graphics.TOP | Graphics.LEFT);
         }
         // the two hands
         g.setColor(0x0b2430);
         g.fillRect(90, 178, 300, 13);
         g.setColor(0xf0b060);
-        Iconos.texto(g, "Mano izq (L): " + EQ_NOMBRE[equipo], 96, 179, Graphics.TOP | Graphics.LEFT);
-        Iconos.texto(g, "Mano der: " + (armaEnMano() ? ARMA_NOMBRE[arma] : "-"), 384, 179, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, T.s(970) + EQ_NOMBRE[equipo], 96, 179, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, T.s(968) + (armaEnMano() ? ARMA_NOMBRE[arma] : "-"), 384, 179, Graphics.TOP | Graphics.RIGHT);
         // the controls, with the PSP buttons drawn as icons, in two rows that fit the panel
         int hx = 96;
-        hx = ayuda(g, hx, 198, BOTON_CRUCETA, "Páginas");
-        hx = ayuda(g, hx + 14, 198, BOTON_X, "Opciones");
-        ayuda(g, hx + 14, 198, BOTON_CUADRADO, "Mapa");
-        hx = ayuda(g, 96, 213, BOTON_R, "Registros");
-        hx = ayuda(g, hx + 14, 213, BOTON_L, "Bestiario");
-        ayuda(g, hx + 14, 213, BOTON_CIRCULO, "Volver");
-        Iconos.texto(g, "Mochila " + inv.total() + "/" + inv.capacidad(), 384, 50, Graphics.TOP | Graphics.RIGHT);
+        hx = ayuda(g, hx, 198, BOTON_CRUCETA, T.s(1007));
+        hx = ayuda(g, hx + 14, 198, BOTON_X, T.s(993));
+        ayuda(g, hx + 14, 198, BOTON_CUADRADO, T.s(973));
+        hx = ayuda(g, 96, 213, BOTON_R, T.s(1039));
+        hx = ayuda(g, hx + 14, 213, BOTON_L, T.s(846));
+        ayuda(g, hx + 14, 213, BOTON_CIRCULO, T.s(1097));
+        Iconos.texto(g, T.s(978) + inv.total() + "/" + inv.capacidad(), 384, 50, Graphics.TOP | Graphics.RIGHT);
         // the action menu next to the selected entry
         if (menuPda >= 0) {
             int mx = 236, my = Math.min(ySel + 12, 200 - nMenu * 13), mw = 150;
@@ -5904,7 +5906,7 @@ public final class Partida {
         g.fillRect(0, 232, Juego.W, 40);
         g.setColor(0x7fe8f4);
         // the mission on its own row, the other goals in two columns below it
-        Iconos.texto(g, "OBJETIVOS   " + ob[0], 8, 234, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, T.s(989) + ob[0], 8, 234, Graphics.TOP | Graphics.LEFT);
         for (int i = 1; i < ob.length; i++) {
             g.setColor(ob[i].startsWith("OK") ? 0x6a8a94 : 0xffffff);
             Iconos.texto(g, ob[i], 8 + ((i - 1) % 2) * 236, 245 + ((i - 1) / 2) * 9, Graphics.TOP | Graphics.LEFT);
@@ -5938,10 +5940,10 @@ public final class Partida {
             }
             String bloq = hecho ? null : inv.bloqueo(r);
             g.setColor(hecho || bloq != null ? 0x6a8a94 : (puede ? 0x9fffa0 : 0xffffff));
-            Iconos.texto(g, r.nombre + (hecho ? "  (hecho)" : (bloq != null ? "  (bloqueado)" : (puede ? "  - listo" : ""))), 48, y,
+            Iconos.texto(g, r.nombre + (hecho ? T.s(781) : (bloq != null ? T.s(780) : (puede ? T.s(784) : ""))), 48, y,
                     Graphics.TOP | Graphics.LEFT);
             g.setColor(hecho ? 0x5a7a84 : (bloq != null ? 0x8a7aa0 : (puede ? 0x9fc4cc : 0xd09090)));
-            Iconos.texto(g, bloq != null ? "Se desbloquea " + bloq : inv.ingredientesCon(r), 48, y + 10,
+            Iconos.texto(g, bloq != null ? T.s(1056) + bloq : inv.ingredientesCon(r), 48, y + 10,
                     Graphics.TOP | Graphics.LEFT);
         }
         if (n > 0) {
@@ -5950,8 +5952,8 @@ public final class Partida {
             Iconos.texto(g, r.efecto, 48, 214, Graphics.TOP | Graphics.LEFT);
         }
         g.setColor(0x9fc4cc);
-        Iconos.texto(g, "(L)/(R) pestañas  (X) fabricar  (O) salir", 440, 230, Graphics.TOP | Graphics.RIGHT);
-        Iconos.texto(g, "Mochila " + inv.total() + "/" + inv.capacidad(), 48, 230, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, T.s(808), 440, 230, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, T.s(978) + inv.total() + "/" + inv.capacidad(), 48, 230, Graphics.TOP | Graphics.LEFT);
     }
 
 
@@ -5962,7 +5964,7 @@ public final class Partida {
     private void dibujarPausa(Graphics g) {
         panel(g, 100, 40, 280, 206);
         g.setColor(0x7fe8f4);
-        Iconos.texto(g, "PAUSA", Juego.W / 2, 50, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, T.s(997), Juego.W / 2, 50, Graphics.TOP | Graphics.HCENTER);
         // the option texts are rebuilt only when something in them changes: building them every
         // frame made ~4 KB of garbage per frame and a GC pause every few seconds in the menu
         String rel = reloj();
@@ -5970,11 +5972,11 @@ public final class Partida {
         if (opPausa == null || clave != opPausaClave || !rel.equals(opPausaReloj)) {
             opPausaClave = clave;
             opPausaReloj = rel;
-            opPausa = new String[] { "Continuar", "Mirar con: " + (Opciones.cruceta ? "CRUCETA" : "STICK"),
-                    "Prueba - viajar a: < " + (zonaViaje == SENAL ? "señal de la misión" : Mundo.nombreBioma(zonaViaje)) + " >",
+            opPausa = new String[] { T.s(759), T.s(977) + (Opciones.cruceta ? T.s(850) : "STICK"),
+                    "Prueba - viajar a: < " + (zonaViaje == SENAL ? T.s(1179) : Mundo.nombreBioma(zonaViaje)) + " >",
                     "Prueba - oxígeno infinito: " + (o2Infinito ? "SI" : "NO"),
                     "Prueba - adelantar 3 h (" + rel + ")", "Prueba - dar materiales y herramientas",
-                    "Prueba - saltar misión (" + historia.etapa + ")", "Salir al título" };
+                    "Prueba - saltar misión (" + historia.etapa + ")", T.s(1055) };
             opPausaSel = new String[opPausa.length];
             opPausaNo = new String[opPausa.length];
             for (int i = 0; i < opPausa.length; i++) {
@@ -5994,10 +5996,10 @@ public final class Partida {
             row++;
         }
         g.setColor(0x9fc4cc);
-        Iconos.texto(g, selPausa == 2 ? "<- -> elegir zona, X viajar" : (Opciones.cruceta
-                ? "Cruceta: girar y mirar. X nadar" : "Stick: mirar. X nadar hacia donde miras"), Juego.W / 2, 196,
+        Iconos.texto(g, selPausa == 2 ? T.s(817) : (Opciones.cruceta
+                ? T.s(873) : T.s(1069)), Juego.W / 2, 196,
                 Graphics.TOP | Graphics.HCENTER);
-        Iconos.texto(g, "(L) linterna  [] usar  /\\ PDA", Juego.W / 2, 212, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, T.s(807), Juego.W / 2, 212, Graphics.TOP | Graphics.HCENTER);
     }
 
     private void dibujarMuerte(Graphics g) {
@@ -6005,10 +6007,10 @@ public final class Partida {
         g.fillRect(0, 100, Juego.W, 70);
         g.setColor(0xff8a7a);
         g.setFont(Font.getFont(Font.FACE_SYSTEM, Font.STYLE_BOLD, Font.SIZE_LARGE));
-        Iconos.texto(g, "HAS PERDIDO EL CONOCIMIENTO", Juego.W / 2, 110, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, T.s(930), Juego.W / 2, 110, Graphics.TOP | Graphics.HCENTER);
         g.setFont(Font.getDefaultFont());
         g.setColor(0xffffff);
-        Iconos.texto(g, "Pulsa X para despertar en el módulo", Juego.W / 2, 145, Graphics.TOP | Graphics.HCENTER);
+        Iconos.texto(g, T.s(1006), Juego.W / 2, 145, Graphics.TOP | Graphics.HCENTER);
         if (causaMuerte != null) {
             g.setColor(0xffb0a0);
             Iconos.texto(g, causaMuerte, Juego.W / 2, 130, Graphics.TOP | Graphics.HCENTER);

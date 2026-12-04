@@ -121,6 +121,9 @@ public final class VM {
 
     public static native double parseDouble(String s);
 
+    /** the console's system language (PSP codes: 0 Japanese, 1 English, 3 Spanish...) */
+    public static native int idioma();
+
     // -- properties -----------------------------------------------------------
     public static String getProperty(String key) {
         if (key == null) {

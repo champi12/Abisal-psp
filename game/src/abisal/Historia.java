@@ -31,10 +31,10 @@ public final class Historia {
     static final int LUGARES = 14;
     static final int SENSOR_A = 3, SENSOR_B = 4, SANTUARIO = 5, MADRE = 6, FRAG = 7, ORGANO = 10, REACTOR = 11,
             PETREL = 12, PECIO = 13;
-    static final String[] NOMBRE_LUGAR = { "Contenedor 7", "Módulo Tetis", "Cristal resonante", "Punto sísmico A",
-            "Punto sísmico B", "Santuario", "Madre del Latido", "Piedra de glifo (cañones)",
-            "Piedra de glifo (grietas)", "Piedra de glifo (arrecife)", "Órgano de los colosos",
-            "Reactor de la Halcyon", "Boya de la Petrel", "Pecio Albatros" };
+    static final String[] NOMBRE_LUGAR = { T.s(407), T.s(460), T.s(408), T.s(478),
+            T.s(479), T.s(483), T.s(458), T.s(474),
+            T.s(475), T.s(473), T.s(549),
+            T.s(480), T.s(400), T.s(470) };
     /**
      * Four acts, each stage in a different zone of the crater:
      * I  Sobrevivir: shallows, kelp forest, sand meadows, glass reef, the surface;
@@ -42,125 +42,125 @@ public final class Historia {
      * III La cuna: the ossuary, the Batel, the Sanctuary and the Mother in the trench;
      * IV El corazón de Talassa: the Halcyon's reactor in the rifts and the choice at the Petrel.
      */
-    static final String[] MISION = { "Fabrica el cuchillo y la linterna",
-            "Repara la radio del módulo (kit de reparación)", "Busca el Contenedor 7 en el bosque de algas",
-            "Recupera el núcleo del módulo Tetis (praderas de arena)",
-            "Extrae un cristal resonante del arrecife de cristal (Rémora)",
-            "Fabrica la baliza y lánzala desde la superficie",
-            "Coloca un sensor sísmico en la meseta roja", "Coloca el segundo sensor en la llanura exterior",
-            "Entra en el puente del pecio Albatros (llanura exterior)",
-            "Fragmento de glifo de los cañones (radiación: traje ligero)",
-            "Fragmento de glifo de las grietas termales (radiación alta)",
-            "Fragmento de glifo del arrecife de cristal",
-            "Busca el órgano de los colosos en el osario (Rémora a 450 m)",
-            "Fabrica el Batel (marfil del osario, uranio de las grietas)",
-            "Abre el Santuario, al borde del vacío en la fosa",
-            "Lleva la llave de resonancia a la Madre del Latido",
-            "Apaga el reactor de la Halcyon (grietas termales, traje pesado)",
-            "Ve a la boya de la Petrel (llanura exterior, en la superficie)", "Talassa respira. Sigue explorando" };
+    static final String[] MISION = { T.s(434),
+            T.s(482), T.s(401),
+            T.s(481),
+            T.s(429),
+            T.s(435),
+            T.s(405), T.s(403),
+            T.s(426),
+            T.s(438),
+            T.s(437),
+            T.s(439),
+            T.s(402),
+            T.s(433),
+            T.s(396),
+            T.s(453),
+            T.s(398),
+            T.s(495), T.s(489) };
 
     /** radio messages: index = the stage they announce */
     static final String[][] RADIO = {
             {},
-            { "NÚCLEO - sin señal", "La radio está muda: el maremoto fundió el módulo.",
-                    "Fabrica un kit de reparación y úsalo aquí." },
-            { "NÚCLEO - Sistema de la Halcyon", "Emergencia. Baliza principal destruida.",
-                    "El repuesto viajaba en el Contenedor 7: su transpondedor",
-                    "emite desde el bosque de algas. Señal en el radar." },
-            { "NÚCLEO - Sistema de la Halcyon", "Módulo de baliza recibido. Falta energía.",
-                    "El módulo de investigación Tetis cayó en las praderas",
-                    "de arena con su núcleo intacto. Algo vive bajo la arena:", "nada sobre la hierba." },
-            { "NÚCLEO - Sistema de la Halcyon", "Núcleo aceptado. Para sintonizar la baliza hace falta",
-                    "un cristal resonante del arrecife de cristal (130 m).", "Demasiado hondo a pulmón: fabrica la Rémora.",
-                    "De día caza allí algo que no se ve. Ve de noche." },
-            { "NÚCLEO - Sistema de la Halcyon", "Componentes completos. Ensambla la baliza en el",
-                    "fabricador y lánzala desde la superficie (PDA, X)." },
-            { "NÚCLEO - Nave de rescate Petrel", "Tenemos tu baliza. Somos la segunda nave: la Albatros",
-                    "vino antes que nosotros y no volvió. No bajaremos",
-                    "mientras ese pulso sacuda el mar cada 41 minutos.",
-                    "Coloca sensores sísmicos en la meseta roja y en la", "llanura exterior (cerámica: azufre de la meseta)." },
-            { "NÚCLEO - Nave de rescate Petrel", "Primer sensor en línea. El segundo, en la llanura",
-                    "exterior: allí cayó la Albatros." },
-            { "NÚCLEO - Nave de rescate Petrel", "Triangulado... y los dos sensores apuntan a la",
-                    "Albatros. Su caja negra sigue emitiendo desde el", "puente del pecio. Entra y léela." },
-            { "NÚCLEO - Nave de rescate Petrel", "La caja negra marca tres piedras talladas: en los",
-                    "cañones, en las grietas termales y en el arrecife.",
-                    "Las grietas queman de radiación: fabrica el traje", "ligero (visor de cristal plomado del arrecife)." },
-            { "NÚCLEO - Nave de rescate Petrel", "Un fragmento. El siguiente, en las grietas termales." },
-            { "NÚCLEO - Nave de rescate Petrel", "Dos fragmentos. Queda el del arrecife de cristal." },
-            { "NÚCLEO - Nave de rescate Petrel", "Los tres fragmentos vibran juntos, pero no basta:",
-                    "les falta una voz. Al norte, en el osario, los antiguos",
-                    "convirtieron el cráneo de un coloso en un instrumento.",
-                    "La Rémora solo llega con el módulo de profundidad.", "De noche salen los roehuesos." },
-            { "NÚCLEO - Nave de rescate Petrel", "Ese diapasón es la voz que faltaba. El Santuario está",
-                    "bajo la fosa, a más de 800 m: ni la Rémora ni tu traje",
-                    "lo aguantan. Fabrica el Batel: marfil del osario y", "uranio de las grietas termales." },
-            { "NÚCLEO - Nave de rescate Petrel", "El Batel está listo. El Santuario está al borde del",
-                    "vacío, en la fosa. Algo enorme patrulla ese borde:", "no te separes del fondo." },
-            { "NÚCLEO - Nave de rescate Petrel", "Hemos leído la llave. Los antiguos no hicieron un",
-                    "templo: hicieron una cuna. El Latido es el corazón de",
-                    "una criatura que duerme bajo la fosa: la Madre.", "Los colosos eran sus voces. La llave puede calmarla." },
-            { "NÚCLEO - Nave de rescate Petrel", "El pulso cesó... pero la Madre se apaga. El Latido no",
-                    "era rabia: era dolor. Algo sigue cantando desafinado",
-                    "bajo las grietas termales: el reactor de la Halcyon.",
-                    "Okafor lo sabía. Apágalo (traje pesado o el Batel)." },
-            { "NÚCLEO - Nave de rescate Petrel", "Lo has hecho. Todo el cráter brilla. Hemos dejado una",
-                    "boya en la superficie de la llanura exterior.",
-                    "Embarcamos al amanecer. Si vienes, tus datos irán a la",
-                    "flota. Si te quedas... nadie sabrá que esto existe." },
+            { T.s(467), T.s(451),
+                    T.s(436) },
+            { T.s(466), T.s(425),
+                    T.s(422),
+                    T.s(521) },
+            { T.s(466), T.s(461),
+                    T.s(420),
+                    T.s(517), T.s(533) },
+            { T.s(466), T.s(468),
+                    T.s(541), T.s(413),
+                    T.s(410) },
+            { T.s(466), T.s(406),
+                    T.s(524) },
+            { T.s(465), T.s(490),
+                    T.s(546),
+                    T.s(532),
+                    T.s(404), T.s(529) },
+            { T.s(465), T.s(477),
+                    T.s(523) },
+            { T.s(465), T.s(491),
+                    T.s(397), T.s(536) },
+            { T.s(465), T.s(446),
+                    T.s(514),
+                    T.s(452), T.s(528) },
+            { T.s(465), T.s(493) },
+            { T.s(465), T.s(414) },
+            { T.s(465), T.s(457),
+                    T.s(527),
+                    T.s(516),
+                    T.s(445), T.s(411) },
+            { T.s(465), T.s(428),
+                    T.s(510),
+                    T.s(531), T.s(544) },
+            { T.s(465), T.s(418),
+                    T.s(545), T.s(534) },
+            { T.s(465), T.s(441),
+                    T.s(540),
+                    T.s(542), T.s(455) },
+            { T.s(465), T.s(421),
+                    T.s(522),
+                    T.s(511),
+                    T.s(469) },
+            { T.s(465), T.s(454),
+                    T.s(512),
+                    T.s(424),
+                    T.s(525) },
             {} };
 
-    static final String[] FINAL = { "LA BALIZA SUBE HACIA EL CIELO DE TALASSA",
-            "Una columna de luz atraviesa las nubes. La radio responde:", "una segunda nave, la Petrel, viene en camino...",
-            "pero bajo tus pies el Latido cambia de ritmo,", "como si algo, muy abajo, también hubiera escuchado.", "",
-            "FIN DEL ACTO I - escucha la radio de la cápsula", "(X para continuar)" };
+    static final String[] FINAL = { T.s(442),
+            T.s(494), T.s(543),
+            T.s(535), T.s(515), "",
+            T.s(431), T.s(388) };
 
-    static final String[] ORGANO_TXT = { "EL ÓRGANO DE LOS COLOSOS",
-            "Soplas por la boca del cráneo y los tubos de hueso cantan.",
-            "Ves a los colosos llevar el canto de la Madre de un borde",
-            "al otro del cráter. Cuando murieron, el canto se rompió.",
-            "Sobre el altar, un diapasón de hueso vibra con tus glifos.", "", "+1 Diapasón de hueso",
-            "(X para continuar)" };
+    static final String[] ORGANO_TXT = { T.s(417),
+            T.s(488),
+            T.s(496),
+            T.s(509),
+            T.s(487), "", T.s(391),
+            T.s(388) };
 
-    static final String[] INSCRIPCION = { "EL SANTUARIO",
-            "Los glifos se encienden al tocar el altar y el diapasón",
-            "les da voz. Imágenes de criaturas enormes que duermen,",
-            "de pueblos que cantaban para calmarlas.",
-            "Del núcleo se desprende una llave que vibra en tus manos.", "", "+1 Llave de resonancia",
-            "(X para continuar)" };
+    static final String[] INSCRIPCION = { T.s(416),
+            T.s(456),
+            T.s(526),
+            T.s(518),
+            T.s(412), "", T.s(393),
+            T.s(388) };
 
-    static final String[] FINAL2 = { "LA MADRE DEL LATIDO",
-            "La llave canta. Los tentáculos de la Madre se detienen,",
-            "su luz se vuelve lenta... y el pulso cesa.",
-            "Pero su brillo es débil, y bajo las grietas algo",
-            "sigue sonando, metálico y desafinado.", "",
-            "FIN DEL ACTO III - escucha la radio de la cápsula", "(X para continuar)" };
+    static final String[] FINAL2 = { T.s(443),
+            T.s(449),
+            T.s(539),
+            T.s(471),
+            T.s(538), "",
+            T.s(432), T.s(388) };
 
-    static final String[] REACTOR_TXT = { "EL REACTOR DE LA HALCYON",
-            "Bajas las barras de control una a una. El zumbido que",
-            "llenaba las grietas se apaga... y por primera vez oyes",
-            "el Latido limpio: lento, hondo, sano. La Madre contesta",
-            "y todo el cráter se enciende de luz.", "",
-            "Escucha la radio de la cápsula", "(X para continuar)" };
+    static final String[] REACTOR_TXT = { T.s(415),
+            T.s(399),
+            T.s(530),
+            T.s(519),
+            T.s(548), "",
+            T.s(427), T.s(388) };
 
-    static final String[] ELECCION = { "LA PETREL",
-            "La cápsula de embarque está abierta. Si subes, vuelves a",
-            "casa, y tus datos sobre la Madre llegarán a la flota,",
-            "que vendrá a estudiarla... o a desmontarla.",
-            "Si te quedas, el cráter guardará su secreto, y tú con él.", "",
-            "(X) subir a la Petrel", "(O) quedarte en Talassa" };
+    static final String[] ELECCION = { T.s(444),
+            T.s(447),
+            T.s(513),
+            T.s(537),
+            T.s(486), "",
+            T.s(390), T.s(387) };
 
-    static final String[] FINAL_IRSE = { "DE VUELTA A CASA",
-            "La cápsula sube entre burbujas. Por la ventanilla ves",
-            "el cráter encenderse una última vez, como un adiós.",
-            "Tus notas viajan contigo. Alguien, algún día, volverá.", "",
-            "FIN - gracias por jugar ABISAL", "", "(X para seguir explorando)" };
+    static final String[] FINAL_IRSE = { T.s(409),
+            T.s(448),
+            T.s(520),
+            T.s(492), "",
+            T.s(430), "", T.s(389) };
 
-    static final String[] FINAL_QUEDARSE = { "GUARDIÁN DE TALASSA",
-            "Ves la Petrel alejarse hasta ser una estrella más.",
-            "Abajo, la Madre late tranquila. Los colosos jóvenes",
-            "vuelven a cantar, y tú aprendes su canción.", "",
-            "FIN - gracias por jugar ABISAL", "", "(X para seguir explorando)" };
+    static final String[] FINAL_QUEDARSE = { T.s(440),
+            T.s(497),
+            T.s(395),
+            T.s(547), "",
+            T.s(430), "", T.s(389) };
 
     /** the choice at the Petrel is on screen (X leave, O stay) */
     boolean eligiendo;
@@ -369,7 +369,7 @@ public final class Historia {
     /** the mission line for the HUD and the PDA */
     String mision() {
         if (necesitaRadio(etapa) && radioOida < etapa) {
-            return "Vuelve a la cápsula y escucha la radio";
+            return T.s(498);
         }
         return MISION[Math.min(etapa, MISION.length - 1)];
     }
@@ -379,8 +379,8 @@ public final class Historia {
         if (!necesitaRadio(etapa)) {
             radioOida = Math.max(radioOida, etapa);
         }
-        p.avisar(necesitaRadio(etapa) && radioOida < etapa ? "Misión cumplida. Vuelve a la cápsula: radio"
-                : "Nueva misión: " + MISION[Math.min(etapa, MISION.length - 1)]);
+        p.avisar(necesitaRadio(etapa) && radioOida < etapa ? T.s(459)
+                : T.s(260) + MISION[Math.min(etapa, MISION.length - 1)]);
         Sonido.tocar(Sonido.SONAR);
         Log.d("historia: etapa " + etapa + " - " + MISION[Math.min(etapa, MISION.length - 1)]);
     }
@@ -417,31 +417,31 @@ public final class Historia {
         case SENSOR_A:
         case SENSOR_B:
             if (tomado[i]) {
-                return "Sensor sísmico funcionando";
+                return T.s(485);
             }
-            return etapa == (i == SENSOR_A ? 6 : 7) ? "[] Colocar el sensor sísmico" : null;
+            return etapa == (i == SENSOR_A ? 6 : 7) ? T.s(502) : null;
         case SANTUARIO:
-            return etapa == 14 && !tomado[i] ? "[] Colocar los fragmentos y el diapasón" : "Santuario de los antiguos";
+            return etapa == 14 && !tomado[i] ? T.s(503) : T.s(484);
         case MADRE:
-            return etapa == 15 ? "[] Usar la llave de resonancia" : "Madre del Latido";
+            return etapa == 15 ? T.s(508) : T.s(458);
         case FRAG:
         case FRAG + 1:
         case FRAG + 2:
             if (tomado[i]) {
-                return "Piedra de glifo (vacía)";
+                return T.s(476);
             }
-            return etapa == 9 + i - FRAG ? "[] Desprender el fragmento de glifo" : "Piedra de glifo";
+            return etapa == 9 + i - FRAG ? T.s(504) : T.s(472);
         case ORGANO:
-            return etapa == 12 && !tomado[i] ? "[] Soplar por el órgano de los colosos" : "Órgano de los colosos";
+            return etapa == 12 && !tomado[i] ? T.s(506) : T.s(549);
         case REACTOR:
-            return etapa == 16 && !tomado[i] ? "[] Bajar las barras de control" : "Reactor de la Halcyon";
+            return etapa == 16 && !tomado[i] ? T.s(500) : T.s(480);
         case PETREL:
-            return etapa == 17 ? "[] Subir a la cápsula de la Petrel" : "Boya de la Petrel";
+            return etapa == 17 ? T.s(507) : T.s(400);
         default:
             if (tomado[i]) {
-                return NOMBRE_LUGAR[i] + " (ya revisado)";
+                return NOMBRE_LUGAR[i] + T.s(386);
             }
-            return i == 0 ? "[] Abrir el Contenedor 7" : (i == 1 ? "[] Buscar en el módulo Tetis" : "[] Extraer el cristal");
+            return i == 0 ? T.s(499) : (i == 1 ? T.s(501) : T.s(505));
         }
     }
 
@@ -463,7 +463,7 @@ public final class Historia {
                 return false;
             }
             if (p.inv.cant[Inventario.SENSOR] <= 0) {
-                p.avisar("Necesitas un sensor sísmico (fabricador, pestaña MISIÓN)");
+                p.avisar(T.s(464));
                 return true;
             }
             p.inv.cant[Inventario.SENSOR]--;
@@ -480,7 +480,7 @@ public final class Historia {
             tomado[i] = true;
             p.inv.cant[Inventario.FRAGMENTO]++;
             Sonido.tocar(Sonido.LATIDO);
-            p.avisar("+1 Fragmento de glifo (" + p.inv.cant[Inventario.FRAGMENTO] + "/3)");
+            p.avisar(T.s(392) + p.inv.cant[Inventario.FRAGMENTO] + "/3)");
             avanzar(p, etapa + 1);
             return true;
         }
@@ -489,7 +489,7 @@ public final class Historia {
                 return false;
             }
             if (p.inv.cant[Inventario.FRAGMENTO] < 3) {
-                p.avisar("El órgano calla: le faltan los tres fragmentos de glifo");
+                p.avisar(T.s(423));
                 return true;
             }
             tomado[i] = true;
@@ -506,7 +506,7 @@ public final class Historia {
                 return false;
             }
             if (p.inv.cant[Inventario.FRAGMENTO] < 3 || p.inv.cant[Inventario.DIAPASON] <= 0) {
-                p.avisar("El altar tiene tres huecos y una horquilla: faltan piezas");
+                p.avisar(T.s(419));
                 return true;
             }
             p.inv.cant[Inventario.FRAGMENTO] -= 3;
@@ -524,7 +524,7 @@ public final class Historia {
                 return false;
             }
             if (p.inv.cant[Inventario.LLAVE] <= 0) {
-                p.avisar("Necesitas la llave de resonancia del Santuario");
+                p.avisar(T.s(463));
                 return true;
             }
             p.inv.cant[Inventario.LLAVE]--;
@@ -539,7 +539,7 @@ public final class Historia {
                 return false;
             }
             if (!p.inv.tiene[Inventario.H_TRAJE_RAD2]) {
-                p.avisar("La radiación del reactor te quemaría: necesitas el traje pesado");
+                p.avisar(T.s(450));
                 return true;
             }
             tomado[i] = true;
@@ -560,11 +560,11 @@ public final class Historia {
             return true;
         }
         if (tomado[i]) {
-            p.avisar(NOMBRE_LUGAR[i] + ": no queda nada útil");
+            p.avisar(NOMBRE_LUGAR[i] + T.s(394));
             return true;
         }
         if (i == 2 && !p.inv.tiene[Inventario.H_CUCHILLO]) {
-            p.avisar("Necesitas el cuchillo para desprender el cristal");
+            p.avisar(T.s(462));
             return true;
         }
         int item = i == 0 ? Inventario.MODULO_BALIZA : (i == 1 ? Inventario.NUCLEO : Inventario.CRISTAL_R);

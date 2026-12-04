@@ -361,3 +361,11 @@ void *plat_reservar_pool(size_t *len) {
     *len = 4u << 20;
     return malloc(*len);
 }
+
+/* the PC build follows LANG / ABISAL_IDIOMA: Spanish unless it says otherwise */
+int plat_idioma(void) {
+    const char *l = getenv("ABISAL_IDIOMA");
+    if (!l) l = getenv("LANG");
+    if (l && (l[0] == 'e' && l[1] == 'n')) return 1;
+    return 3;
+}

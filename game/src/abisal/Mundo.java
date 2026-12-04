@@ -838,27 +838,27 @@ public final class Mundo {
     public static String nombreBioma(int b) {
         switch (b) {
         case Terreno.BAJIOS:
-            return "Bajíos";
+            return T.s(770);
         case Terreno.BOSQUE:
-            return "Bosque de algas";
+            return T.s(771);
         case Terreno.MESETA:
-            return "Meseta roja";
+            return T.s(776);
         case Terreno.CANONES:
-            return "Cañones";
+            return T.s(772);
         case Terreno.ABISMO:
-            return "Fosa abisal";
+            return T.s(773);
         case Terreno.PRADERA:
-            return "Praderas de arena";
+            return T.s(778);
         case Terreno.TERMAL:
-            return "Grietas termales";
+            return T.s(774);
         case Terreno.LLANURA:
-            return "Llanura exterior";
+            return T.s(775);
         case Terreno.CRISTAL:
-            return "Arrecife de cristal";
+            return T.s(769);
         case Terreno.OSARIO:
-            return "Osario de los colosos";
+            return T.s(777);
         default:
-            return "Vacío";
+            return T.s(779);
         }
     }
 

@@ -19,8 +19,8 @@ import javax.microedition.m3g.Transform;
 public final class Capsula {
     static final int FABRICADOR = 0, RADIO = 1, BOTIQUIN = 2, TAQUILLA = 3, ESCOTILLA = 4;
     static final float[] RUMBO = { 0, 90, 180, 250, 315 };
-    static final String[] NOMBRE = { "[] Sintetizador", "[] Núcleo de la Halcyon", "[] Replicador de células",
-            "[] Bodega de muestras", "[] Subir por la escotilla (salir)" };
+    static final String[] NOMBRE = { T.s(272), T.s(269), T.s(271),
+            T.s(268), T.s(273) };
     static final float RECARGA_BOTIQUIN = 600;
 
     private final Mesh interior;
@@ -163,14 +163,14 @@ public final class Capsula {
                     p.inv.cant[Inventario.KIT]--;
                     h.radioReparada = true;
                     Sonido.tocar(Sonido.FABRICAR);
-                    p.avisar("Radio reparada");
+                    p.avisar(T.s(261));
                     Log.d("historia: radio reparada");
                     if (h.etapa <= 1) {
                         h.etapa = 2;
                     }
                     mensaje = h.etapa;
                     h.radioOida = h.etapa;
-                    p.avisar("Nueva misión: " + Historia.MISION[h.etapa]);
+                    p.avisar(T.s(260) + Historia.MISION[h.etapa]);
                 } else {
                     mensaje = 1; // "no signal: build a repair kit"
                 }
@@ -181,21 +181,21 @@ public final class Capsula {
                 }
                 if (h.radioOida < h.etapa) {
                     h.radioOida = h.etapa;
-                    p.avisar("Nueva misión: " + Historia.MISION[h.etapa]);
+                    p.avisar(T.s(260) + Historia.MISION[h.etapa]);
                 }
                 Sonido.tocar(Sonido.SONAR);
             }
             break;
         case BOTIQUIN:
             if (botiquinT > 0) {
-                p.avisar("Replicador sin células: uno al día (mañana, en " + (int) (botiquinT / 60 + 1) + " min)");
+                p.avisar(T.s(263) + (int) (botiquinT / 60 + 1) + " min)");
             } else if (p.inv.meter(Inventario.BOTIQUIN)) {
                 // one a day: it grows the next one until the next day begins
                 botiquinT = Partida.CICLO - (p.tiempo % Partida.CICLO);
-                p.avisar("+1 Botiquín (usalo desde la PDA)");
+                p.avisar(T.s(249));
                 Sonido.tocar(Sonido.RECOGER);
             } else {
-                p.avisar("Mochila llena");
+                p.avisar(T.s(256));
             }
             break;
         case TAQUILLA:
@@ -272,18 +272,18 @@ public final class Capsula {
             int it = lista[selTaq];
             nMenu = 0;
             if (p.inv.cant[it] > 0) {
-                opcion("Guardar 1", GUARDAR1);
+                opcion(T.s(253), GUARDAR1);
                 if (p.inv.cant[it] > 1) {
-                    opcion("Guardar todo (" + p.inv.cant[it] + ")", GUARDAR_TODO);
+                    opcion(T.s(254) + p.inv.cant[it] + ")", GUARDAR_TODO);
                 }
             }
             if (taquilla[it] > 0) {
-                opcion("Sacar 1", SACAR1);
+                opcion(T.s(264), SACAR1);
                 if (taquilla[it] > 1) {
-                    opcion("Sacar todo (" + taquilla[it] + ")", SACAR_TODO);
+                    opcion(T.s(265) + taquilla[it] + ")", SACAR_TODO);
                 }
             }
-            opcion("Cancelar", CANCELAR);
+            opcion(T.s(251), CANCELAR);
             menu = 0;
             Sonido.tocar(Sonido.CLICK);
         }
@@ -299,7 +299,7 @@ public final class Capsula {
                 n++;
             }
             if (n < max) {
-                p.avisar("Taquilla llena (" + CAP_TAQUILLA + ")");
+                p.avisar(T.s(267) + CAP_TAQUILLA + ")");
             }
         } else if (acc == SACAR1 || acc == SACAR_TODO) {
             int max = acc == SACAR1 ? 1 : taquilla[it];
@@ -308,7 +308,7 @@ public final class Capsula {
                 n++;
             }
             if (n < max) {
-                p.avisar("Mochila llena");
+                p.avisar(T.s(256));
             }
         }
         if (n > 0) {
@@ -361,26 +361,26 @@ public final class Capsula {
         if (mirando >= 0 && p.estado == Partida.INTERIOR) {
             String s = NOMBRE[mirando];
             if (mirando == RADIO && p.historia.radioNueva()) {
-                s = "[] Radio - MENSAJE NUEVO";
+                s = T.s(270);
             } else if (mirando == BOTIQUIN && botiquinT > 0) {
-                s = "Replicador (recargando)";
+                s = T.s(262);
             }
             p.etiqueta(g, s);
         }
         g.setColor(0x9fc4cc);
-        Iconos.texto(g, guardarEn > 0 ? "CÁPSULA  Guardando..."
-                : (guardadoOk ? "MÓDULO  O2 recargado, partida guardada" : "MÓDULO  No se pudo guardar"), 8, 6,
+        Iconos.texto(g, guardarEn > 0 ? T.s(252)
+                : (guardadoOk ? T.s(258) : T.s(257)), 8, 6,
                 Graphics.TOP | Graphics.LEFT);
-        Iconos.texto(g, "(O) salir   /\\ PDA   " + (Opciones.cruceta ? "cruceta mirar" : "<- -> estaciones"), Juego.W - 8,
+        Iconos.texto(g, T.s(247) + (Opciones.cruceta ? T.s(274) : T.s(250)), Juego.W - 8,
                 Juego.H - 14, Graphics.TOP | Graphics.RIGHT);
         g.setColor(0x7fe8f4);
-        Iconos.texto(g, "Misión: " + p.historia.mision(), 8, 18, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, T.s(255) + p.historia.mision(), 8, 18, Graphics.TOP | Graphics.LEFT);
     }
 
     private void dibujarTaquilla(Partida p, Graphics g) {
         p.panelCaja(g, 60, 30, 360, 212);
         g.setColor(0x7fe8f4);
-        Iconos.texto(g, "TAQUILLA            mochila  taquilla", 76, 40, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, T.s(266), 76, 40, Graphics.TOP | Graphics.LEFT);
         int vis = 11;
         int ini = Math.max(0, Math.min(nLista - vis, selTaq - vis / 2));
         int ySel = 58;
@@ -399,10 +399,10 @@ public final class Capsula {
         }
         if (nLista == 0) {
             g.setColor(0x6a8a94);
-            Iconos.texto(g, "Nada que guardar", 80, 58, Graphics.TOP | Graphics.LEFT);
+            Iconos.texto(g, T.s(259), 80, 58, Graphics.TOP | Graphics.LEFT);
         }
         g.setColor(0x9fc4cc);
-        Iconos.texto(g, "(X) opciones   (O) cerrar", 76, 222, Graphics.TOP | Graphics.LEFT);
+        Iconos.texto(g, T.s(248), 76, 222, Graphics.TOP | Graphics.LEFT);
         Iconos.texto(g, totalTaquilla() + "/" + CAP_TAQUILLA, 404, 222, Graphics.TOP | Graphics.RIGHT);
         if (menu >= 0) {
             int mx = 250, my = Math.min(ySel + 12, 214 - nMenu * 13), mw = 150;

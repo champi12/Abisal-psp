@@ -1,0 +1,382 @@
+408| (already searched)
+409|(O) stay on Talassa
+410|(X to continue)
+411|(X to keep exploring)
+412|(X) board the Petrel
+413|+1 Bone tuning fork
+414|+1 Glyph fragment (
+415|+1 Resonance key
+416|: nothing useful left
+417|Below, the Mother beats calmly. The young colossi
+418|Open the Sanctuary, at the edge of the void in the trench
+419|Albatros. Its black box is still transmitting from the
+420|Shut down the Halcyon's reactor (thermal vents, heavy suit)
+421|You lower the control rods one by one. The hum that
+422|Petrel's buoy
+423|Find Container 7 in the kelp forest
+424|Find the colossi's organ in the ossuary (Remora at 450 m)
+425|Place the second sensor on the outer shelf
+426|Place seismic sensors on the red plateau and on the
+427|Place a seismic sensor on the red plateau
+428|Components complete. Assemble the beacon at the
+429|Container 7
+430|Resonant crystal
+431|BACK HOME
+432|By day something you cannot see hunts there. Go at night.
+433|At night the bone gnawers come out.
+434|A key comes loose from the core, humming in your hands.
+435|Too deep on one breath: build the Remora.
+436|Two fragments. The one on the crystal reef is left.
+437|THE HALCYON'S REACTOR
+438|THE SANCTUARY
+439|THE COLOSSI'S ORGAN
+440|The Batel is ready. The Sanctuary lies at the edge of the
+441|The altar has three slots and a fork: pieces are missing
+442|The Tetis research module fell in the sand meadows
+443|The pulse stopped... but the Mother is fading. The Heartbeat was not
+444|The spare part was travelling in Container 7: its transponder
+445|The organ is silent: it lacks the three glyph fragments
+446|We leave at dawn. If you come, your data will go to the
+447|Emergency. Main beacon destroyed.
+448|Enter the bridge of the Albatros wreck (outer shelf)
+449|Listen to the pod's radio
+450|That tuning fork is the missing voice. The Sanctuary is
+451|Extract a resonant crystal from the crystal reef (Remora)
+452|THE END - thank you for playing ABISAL
+453|END OF ACT I - listen to the pod's radio
+454|END OF ACT III - listen to the pod's radio
+455|Build the Batel (ossuary ivory, uranium from the vents)
+456|Make the knife and the flashlight
+457|Build the beacon and launch it from the surface
+458|Build a repair kit and use it here.
+459|Glyph fragment of the thermal vents (high radiation)
+460|Glyph fragment of the canyons (radiation: light suit)
+461|Glyph fragment of the crystal reef
+462|GUARDIAN OF TALASSA
+463|We have read the key. The ancients did not build a
+464|THE BEACON RISES TOWARDS THE SKY OF TALASSA
+465|THE MOTHER OF THE HEARTBEAT
+466|THE PETREL
+467|The Remora only gets there with the depth module.
+468|The black box marks three carved stones: in the
+469|The boarding capsule is open. If you go up, you go
+470|The capsule rises among bubbles. Through the porthole you see
+471|The key sings. The Mother's tentacles stop,
+472|The reactor's radiation would burn you: you need the heavy suit
+473|The radio is dead: the tsunami fried the module.
+474|The vents burn with radiation: build the light
+475|Take the resonance key to the Mother of the Heartbeat
+476|You did it. The whole crater is glowing. We have left a
+477|The colossi were her voices. The key can calm her.
+478|The glyphs light up when you touch the altar and the fork
+479|The three fragments hum together, but it is not enough:
+480|Mother of the Heartbeat
+481|Mission complete. Back to the pod: radio
+482|Tetis module
+483|Beacon module received. Power is missing.
+484|You need the knife to break off the crystal
+485|You need the Sanctuary's resonance key
+486|You need a seismic sensor (fabricator, MISSION tab)
+487|CORE - Rescue ship Petrel
+488|CORE - Halcyon system
+489|CORE - no signal
+490|Core accepted. To tune the beacon you need
+491|Okafor knew. Shut it down (heavy suit or the Batel).
+492|Albatros wreck
+493|But its glow is weak, and under the vents something
+494|Glyph stone
+495|Glyph stone (reef)
+496|Glyph stone (canyons)
+497|Glyph stone (vents)
+498|Glyph stone (empty)
+499|First sensor online. The second one, on the outer
+500|Seismic point A
+501|Seismic point B
+502|Halcyon's reactor
+503|Recover the core from the Tetis module (sand meadows)
+504|Repair the module's radio (repair kit)
+505|Sanctuary
+506|Sanctuary of the ancients
+507|Seismic sensor working
+508|If you stay, the crater will keep its secret, and you with it.
+509|On the altar, a bone tuning fork hums with your glyphs.
+510|You blow into the skull's mouth and the bone pipes sing.
+511|Talassa breathes. Keep exploring
+512|We have your beacon. We are the second ship: the Albatros
+513|Triangulated... and both sensors point to the
+514|Your notes travel with you. Someone, someday, will come back.
+515|One fragment. The next, in the thermal vents.
+516|A column of light pierces the clouds. The radio answers:
+517|Go to the Petrel's buoy (outer shelf, at the surface)
+518|You watch the colossi carry the Mother's song from one edge
+519|You watch the Petrel move away until it is just another star.
+520|Go back to the pod and listen to the radio
+521|[] Open Container 7
+522|[] Lower the control rods
+523|[] Search the Tetis module
+524|[] Place the seismic sensor
+525|[] Place the fragments and the tuning fork
+526|[] Break off the glyph fragment
+527|[] Extract the crystal
+528|[] Blow into the colossi's organ
+529|[] Board the Petrel's capsule
+530|[] Use the resonance key
+531|of the crater to the other. When they died, the song broke.
+532|under the trench, deeper than 800 m: neither the Remora nor your suit
+533|under the thermal vents: the Halcyon's reactor.
+534|buoy on the surface of the outer shelf.
+535|home, and your data on the Mother will reach the fleet,
+536|canyons, in the thermal vents and on the reef.
+537|as if something, far below, had also listened.
+538|turned a colossus skull into an instrument.
+539|of sand with its core intact. Something lives under the sand:
+540|of peoples who sang to calm them.
+541|the Heartbeat clean: slow, deep, healthy. The Mother answers
+542|the crater light up one last time, like a farewell.
+543|is transmitting from the kelp forest. Signal on the radar.
+544|rage: it was pain. Something is still singing out of tune
+545|shelf: that is where the Albatros fell.
+546|fabricator and launch it from the surface (PDA, X).
+547|it floats. If you stay... nobody will know this exists.
+548|gives them a voice. Images of huge creatures sleeping,
+549|they lack a voice. To the north, in the ossuary, the ancients
+550|suit (lead-glass visor from the reef).
+551|outer shelf (ceramics: sulphur from the plateau).
+552|filled the vents dies away... and for the first time you hear
+553|can take it. Build the Batel: ivory from the ossuary and
+554|while that pulse shakes the sea every 41 minutes.
+555|swim over the grass.
+556|stay close to the floor.
+557|but under your feet the Heartbeat changes its rhythm,
+558|wreck's bridge. Go in and read it.
+559|that will come to study her... or to take her apart.
+560|it keeps ringing, metallic and out of tune.
+561|her light slows down... and the pulse stops.
+562|temple: they made a cradle. The Heartbeat is the heart of
+563|a resonant crystal from the crystal reef (130 m).
+564|a creature sleeping under the trench: the Mother.
+565|a second ship, the Petrel, is on its way...
+566|uranium from the thermal vents.
+567|void, in the trench. Something huge patrols that edge:
+568|came before us and never came back. We will not go down
+569|sing again, and you learn their song.
+570|and the whole crater lights up.
+571|Colossi's organ
+572|You brought down the canyon screecher
+573|You brought down the abyssal prowler
+574|You brought down a needlefish
+575|You chased off the ink squid
+576|You cut the lightning jelly, but it shocked you
+577|Knife blow! The screecher flees
+578|Knife blow! The prowler pulls back
+579|A lightning jelly's discharge: stunned
+580|The sulphur bomb bursts far from you
+581|The sulphur bomb bursts in your face!
+582|The lightning jelly crackles as you cut it
+583|A sulphur bomb's blast hit you
+584|You were bitten by a canyon screecher
+585|You were bitten by an abyssal prowler
+586|A needlefish stung you: poison
+587|A needlefish crashes against the hull
+588|A screech disorients you!
+589|A sulphur bomb is swelling: get away!
+590|aguijonero
+591|bomba_azufre
+592|chillon
+593|medusa_rayo
+594|rondador
+595|(START)
+596|START
+597|(L) on/off (uses battery)
+598|+20 food, +12 water
+599|+20 food, +16 water
+600|+20 food, +4 water
+601|+22 food, +6 health
+602|+25 food, +25 water
+603|+28 food (no longer spicy)
+604|+28 food, +2 water
+605|+30 water
+606|+30 food
+607|+50 health (PDA, X)
+608|-70% radiation: lead visor, biopolymer suit
+609|-95% radiation: ivory plates and lead lining
+610|10 bolts (the harpoon uses one per shot)
+611|120 s of oxygen (wanderer's coral)
+612|250 m: lead-glass transducer from the reef
+613|450 m (the ossuary): ceramic and alloy reinforcement
+614|48 backpack slots
+615|75 s of oxygen
+616|900 m: ivory hull, uranium reactor, radiation shielded
+617|Water
+618|Filtered water
+619|Alloy
+620|Titanium alloy
+621|Fins
+622|Antidote
+623|Harpoon
+624|Sulphur
+625|Beacon
+626|Rescue beacon
+627|Signal beacon
+628|Signal beacon
+629|Batel (deep submarine)
+630|Battery
+631|Flare
+632|Biopolymer
+633|Anti-radiation plating (Remora)
+634|Medkit
+635|Buoy
+636|Emergency buoy
+637|Bulb
+638|Kelp bulb
+639|COMPONENTS
+640|Ckd seahorse
+641|Seahorse
+642|Cooked seahorse
+643|Raw seahorse
+644|Wire
+645|Copper wire
+646|Rst shrimp
+647|Shrimp
+648|Roasted shrimp
+649|Ckd candle
+650|Candle fish
+651|Cooked candle fish
+652|Ckd snail
+653|Snail
+654|Cooked snail
+655|Ceramic
+656|Circuit
+657|Copper
+658|Cooked
+659|Weapon capacitor
+660|Weapon capacitor (vehicle)
+661|Coral
+662|Wanderer coral
+663|Wanderer coral
+664|Lead glass
+665|Res.crystal
+666|Th.crystal
+667|Lead glass
+668|Quartz
+669|Knife
+670|Rope
+671|Fibre rope
+672|U cell
+673|Uranium cell
+674|Tuning fork
+675|Bone tuning fork
+676|Hand scanner
+677|Radar scanner
+678|Ckd lantern
+679|Cooked lantern fish
+680|Raw lantern fish
+681|Fibre
+682|Kelp fibre
+683|Fragment
+684|Glyph fragment
+685|Fruit
+686|Lily fruit
+687|Kelp farm
+688|Kelp farm (base)
+689|TOOLS
+690|Mushroom
+691|Habitat
+692|Hand thruster
+693|Kit
+694|Repair kit
+695|Ckd ribbonfin
+696|Cooked ribbonfin
+697|Raw ribbonfin
+698|Flashlight
+699|Improved flashlight
+700|Key
+701|Resonance key
+702|Plate
+703|Titanium plate
+704|MISSION
+705|Ivory
+706|Colossus ivory
+707|Mechanism
+708|Flashlight upgrade
+709|Bigger backpack
+710|Coral sample
+711|Module
+712|Beacon module
+713|Habitat module
+714|Depth module
+715|Depth module (Remora)
+716|Core
+717|Energy core
+718|Fish
+719|Cooked fish
+720|Raw fish
+721|Uranium cells
+722|Uranium cells (tools)
+723|Ivory tips
+724|Ivory tips (harpoon)
+725|Remora (mini-sub)
+726|SURVIVAL
+727|Recharge room
+728|Recharge room (base)
+729|Sensor
+730|Seismic sensor
+731|Welder
+732|Long-range sonar
+733|Soup
+734|Kelp soup
+735|Improved O2 tank
+736|Coral tank
+737|Titanium
+738|Light anti-radiation suit
+739|Heavy anti-radiation suit
+740|Remora turbo
+741|Uranium
+742|VEHIC./BASE
+743|Discharge rod
+744|Glass
+745|Bolts
+746|Harpoon bolts
+747|electric arc for the hull; lead-glass visor
+748|ranged weapon: fire with [] (reloads in 1.3 s)
+749|electric weapon: thermal crystal and an insulating ivory grip
+750|component
+751|component (forest fibre + meadow fruit)
+752|with the anti-radiation suit
+753|with the anti-radiation suit (to mine uranium)
+754|with the story (act I)
+755|with the story (act II)
+756|with the story (act III)
+757|with the story (the ossuary)
+758|cuts coral and kelp, attacks
+759|when you have the harpoon
+760|when you have the Remora
+761|cures poison, burns, bleeding and food poisoning
+762|after the light suit
+763|the harpoon does double damage (colossus ivory)
+764|the Remora's hull withstands radiation
+765|alloy gears driven by a circuit
+766|the Remora goes 30% faster
+767|the wave / the resonator charge 40% sooner
+768|tools use half the battery
+769|opal lens: wider, stronger beam, longer battery
+770|light you throw (in hand: R)
+771|launch it from the surface (PDA)
+772|marks a spot on the compass and the map (PDA)
+773|measures the Heartbeat: ceramic casing
+774|base module: thermal crystal as a heat source
+775|base module: lily seeds, grows bulbs and water
+776|you swim very fast (in hand: R)
+777|you swim 30% faster
+778|seawater cell: copper and titanium electrodes
+779|copper traces on a glass board
+780|radar in the visor (creatures and signals)
+781|records fauna and flora (in hand: L)
+782|repairs the radio; patches the Remora (+20%)
+783|silica fired with sulphur from the plateau: takes heat and pressure
+784|takes you up to the surface fast (PDA, X)
+785|titanium melted with copper: harder
+786|your base: place it from the PDA (X)
+787|uranium sealed in ceramic: power for a long time
+788|vehicle: fast, with air, down to 300 m
+789|Opal

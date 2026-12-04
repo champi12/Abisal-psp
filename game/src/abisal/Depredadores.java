@@ -25,8 +25,8 @@ public final class Depredadores {
     static final int RODEAR = 4;
     /** a mid-sized hunter lurking behind a rock, waiting to ambush */
     static final int ACECHAR = 5;
-    static final String[] NOMBRE = { "dientesierra", "anguila de brasa", "acechador de algas", "mordedor de pasto",
-            "guardián", "gusano de arena", "lanza vítrea", "roehuesos" };
+    static final String[] NOMBRE = { T.s(317), T.s(316), T.s(314), T.s(322),
+            T.s(319), T.s(320), T.s(321), T.s(323) };
     static final int GUSANO = 5, VITREA = 6, ROEHUESOS = 7;
 
     // jointed parts: serpent segments (sawtooth, ember eel) and the crab's legs and claws
@@ -125,9 +125,9 @@ public final class Depredadores {
      *     flares do not scare it (it lives by the lava's light)
      *   2 tejedor (kelp forest, sand meadows, crystal reef): fast and poisonous, hit-and-run
      */
-    static final String[] MEDIO = { "segador abisal", "fundidor", "tejedor" };
+    static final String[] MEDIO = { T.s(324), T.s(318), T.s(325) };
     static final int[] MEDIO_VIDA = { 14, 16, 11 };
-    private static final float[] MEDIO_CARGA = { 11.5f, 9f, 13f }, MEDIO_DANO = { 20, 24, 15 },
+    private static final float[] MEDIO_CARGA = { 14f, 11f, 15.5f }, MEDIO_DANO = { 20, 24, 15 },
             MEDIO_RADIO = { 22, 16, 14 }, MEDIO_ESC = { 2.0f, 2.3f, 2.7f }, MEDIO_COLA = { 2.2f, 1.2f, 0.8f },
             MEDIO_TECHO = { -100, -6, -6 };
     boolean sgVivo, sgAviso;
@@ -442,7 +442,7 @@ public final class Depredadores {
                     dParche[i] = -1;
                     dOculto[i] = false;
                     dEstado[i] = CARGAR;
-                    p.avisar("Algo salta de la hierba del lomo!");
+                    p.avisar(T.s(288));
                 } else {
                     continue;
                 }
@@ -460,7 +460,7 @@ public final class Depredadores {
                     dEstado[i] = CARGAR;
                     dy[i] = Terreno.altura(dx[i], dz[i]) + 0.3f;
                     dvy[i] = 6;
-                    p.avisar("Algo sale de la arena!");
+                    p.avisar(T.s(287));
                     Sonido.tocar(Sonido.RUGIDO);
                     Log.d("gusano de arena ataca");
                 }
@@ -488,14 +488,14 @@ public final class Depredadores {
                     // (before it could never get close enough and just circled the Remora)
                     p.danar(dTipo[i] == 1 ? 18 : (dTipo[i] == 2 ? 16 : (dTipo[i] == 3 ? 10 : (dTipo[i] == GUSANO ? 14
                             : (dTipo[i] == VITREA ? 20 : (dTipo[i] == ROEHUESOS ? 15 : 22))))),
-                            "Te mordió: " + NOMBRE[dTipo[i]]);
+                            T.s(311) + NOMBRE[dTipo[i]]);
                     if (dTipo[i] == 1 && !p.enRemora) {
                         p.quemar(4); // the ember eel's bite is hot
                     }
                     if (dTipo[i] == VITREA && !p.enRemora) {
                         // the glass spear runs you through: the wound keeps bleeding
                         p.sangrar(10);
-                        p.avisar("La lanza vítrea te atraviesa: sangras");
+                        p.avisar(T.s(308));
                     } else if (dTipo[i] == ROEHUESOS) {
                         // the gnawers hunt as a pack: the bite calls the next one in
                         int otro = 1 - i;
@@ -570,7 +570,7 @@ public final class Depredadores {
                 if (bajoAgua && d < (dOculto[i] ? 9 : (dTipo[i] == 1 ? 11 : (acecha ? 14 : 28)))) {
                     if (dOculto[i]) {
                         dOculto[i] = false;
-                        p.avisar("Algo salta de la hierba!");
+                        p.avisar(T.s(289));
                     }
                     dEstado[i] = CARGAR;
                     // each hunter announces itself its own way
@@ -657,7 +657,7 @@ public final class Depredadores {
                     aRumbo[i] = hacia;
                     vel = dh > 1.8f ? 2.2f : 0;
                     if (dh < (p.enRemora ? 3.6f : 2.4f)) {
-                        p.danar(12, "Un acorazado te golpeó con sus pinzas");
+                        p.danar(12, T.s(313));
                         aT[i] = 1.6f;
                         if (++aGolpes[i] >= 2) {
                             aGolpes[i] = 0;
@@ -719,13 +719,13 @@ public final class Depredadores {
                 cFuria -= dt;
                 if (cFuriaAviso) {
                     cFuriaAviso = false;
-                    p.avisar("El Coloso de Ceniza se enfurece!");
+                    p.avisar(T.s(297));
                 }
                 // tail sweep: whoever is beside or behind it within reach gets lashed
                 float cv = FMath.sqrt(cvx * cvx + cvz * cvz);
                 float frente = cv > 0.1f && d > 0.1f ? -(cvx * ox + cvz * oz) / (cv * d) : 1;
                 if (bajoAgua && !cAdios && cCola <= 0 && d < 20 && frente > -0.25f) {
-                    p.danar(28, "El Coloso de Ceniza te dio un coletazo");
+                    p.danar(28, T.s(299));
                     if (d > 0.1f) {
                         p.vx += ox / d * 9;
                         p.vz += oz / d * 9;
@@ -756,7 +756,7 @@ public final class Depredadores {
                         cT = 3;
                         Log.d("coloso de ceniza amaga");
                     } else if (dCabeza(px, py, pz) < 9) {
-                        p.danar(55, "El Coloso de Ceniza te embistió");
+                        p.danar(55, T.s(300));
                         cEstado = RETIRARSE;
                         cT = 10;
                     }
@@ -784,7 +784,7 @@ public final class Depredadores {
                     if (bajoAgua && d < 95 && !cAviso) {
                         cAviso = true;
                         Sonido.tocar(Sonido.RUGIDO);
-                        p.avisar("Algo enorme se mueve en la oscuridad...");
+                        p.avisar(T.s(284));
                     }
                     if (bajoAgua && d < 65 && !cAdios && cT <= 0) {
                         cEstado = CARGAR;
@@ -847,7 +847,7 @@ public final class Depredadores {
                     posParasito(q);
                     float qx = px - parPos[0], qy = py - parPos[1], qz = pz - parPos[2];
                     if (qx * qx + qy * qy + qz * qz < 3.2f * 3.2f) {
-                        p.danar(6, "Te pellizcaron los parásitos del errante");
+                        p.danar(6, T.s(312));
                         parT = 1.4f;
                         Sonido.tocar(Sonido.MORDIDA, 60);
                     }
@@ -884,10 +884,10 @@ public final class Depredadores {
             if (sVivo[i] && delante(sx[i] - px, sy[i] - py, sz[i] - pz, fx, fy, fz, 2.4f)) {
                 if (--sVida[i] <= 0) {
                     sVivo[i] = false;
-                    return "Abatiste al escupidor de cueva";
+                    return T.s(282);
                 }
                 sT[i] = 0.3f; // it answers at once
-                return "Cuchillazo! El escupidor se revuelve";
+                return T.s(295);
             }
         }
         for (int i = 0; i < ND; i++) {
@@ -897,16 +897,16 @@ public final class Depredadores {
                     dVivo[i] = false;
                     dParche[i] = -1;
                     Log.d(nom + " abatido");
-                    return "Abatiste: " + nom;
+                    return T.s(283) + nom;
                 }
                 if (dTipo[i] == 1 && !aDistancia) {
                     // the eel bites back before it slips away
-                    p.danar(6, "La anguila de brasa se revuelve y te muerde");
+                    p.danar(6, T.s(307));
                 }
                 dEstado[i] = HUIR;
                 dT[i] = 8;
                 Log.d("cuchillazo a " + nom + ": huye, vida " + dVida[i]);
-                return "Cuchillazo! Huye herido: " + nom;
+                return T.s(296) + nom;
             }
         }
         for (int i = 0; i < NA; i++) {
@@ -914,16 +914,16 @@ public final class Depredadores {
                 if (--aVida[i] <= 0) {
                     aVivo[i] = false;
                     Log.d("acorazado abatido");
-                    return "Abatiste al acorazado";
+                    return T.s(281);
                 }
                 // armoured: it answers the blow with its pincers before backing off
                 if (azar() < 0.6f && !aDistancia) {
-                    p.danar(8, "Un acorazado te golpeó con sus pinzas");
+                    p.danar(8, T.s(313));
                 }
                 aEstado[i] = HUIR;
                 aT[i] = 4;
                 Log.d("cuchillazo a un acorazado: contraataca, vida " + aVida[i]);
-                return "Cuchillazo! El acorazado se defiende";
+                return T.s(294);
             }
         }
         if (gVivo && delante(gx - px, gy - py, gz - pz, fx, fy, fz, 6)) {
@@ -933,11 +933,11 @@ public final class Depredadores {
                 gEstado = RETIRARSE;
                 gT = 10;
                 Log.d("guardian del vacio herido: se retira");
-                return "El Guardián del Vacío se retira herido a la oscuridad";
+                return T.s(302);
             }
             gEstado = RETIRARSE;
             gT = 6;
-            return "Cuchillazo al Guardián (" + gVida + ")";
+            return T.s(293) + gVida + ")";
         }
         if (sgVivo && delante(sgx - px, sgy - py, sgz - pz, fx, fy, fz, 2.2f * MEDIO_ESC[sgTipo])) {
             return herirSegador(p, 1, !aDistancia);
@@ -949,16 +949,16 @@ public final class Depredadores {
                 cEstado = RETIRARSE;
                 cT = 10;
                 Log.d("coloso de ceniza herido: se retira");
-                return "El Coloso de Ceniza se hunde herido en la oscuridad";
+                return T.s(298);
             }
             cEstado = RETIRARSE;
             cT = 6;
-            return "Cuchillazo al Coloso (" + cVida + ")";
+            return T.s(292) + cVida + ")";
         }
         int q = parasitoDelante(px, py, pz, fx, fy, fz);
         if (q >= 0) {
             parVivo[q] = false;
-            return "Aplastaste un grupo de parasitos";
+            return T.s(291);
         }
         return null;
     }
@@ -1687,7 +1687,7 @@ public final class Depredadores {
             float ox = px - bx[b], oy = py - by[b], oz = pz - bz[b];
             if (ox * ox + oy * oy + oz * oz < 0.9f * 0.9f) {
                 bVivo[b] = false;
-                p.danar(7, "Te alcanzó el ácido de un escupidor");
+                p.danar(7, T.s(309));
                 p.corroer(10);
             } else if (bt[b] <= 0 || by[b] < Terreno.altura(bx[b], bz[b]) || p.mundo.enRoca(bx[b], by[b], bz[b])) {
                 bVivo[b] = false; // splashes on the floor or a wall
@@ -2039,7 +2039,7 @@ public final class Depredadores {
         if (d > 150 || (grupo != sgTipo && d > 45) || py > MEDIO_TECHO[sgTipo] + 5 || !bajoAgua && d > 30) {
             sgVivo = false;
             if (d < 120) {
-                p.avisar("El " + MEDIO[sgTipo] + " deja de seguirte");
+                p.avisar("El " + MEDIO[sgTipo] + T.s(275));
             }
             Log.d(MEDIO[sgTipo] + " abandona la caza");
             return;
@@ -2051,7 +2051,7 @@ public final class Depredadores {
             tx = ox;
             ty = oy;
             tz = oz;
-            if (!bajoAgua || d > 70) {
+            if (!bajoAgua || d > 95) {
                 sgEstado = MERODEAR;
                 sgT = 6;
             } else if (sgAmago && d < 10 && d > 5 && azar() < dt * 2.5f) {
@@ -2068,11 +2068,11 @@ public final class Depredadores {
                 sgEstado = RETIRARSE;
                 sgT = 2;
             } else if (d < (p.enRemora ? 3.8f : 2.4f) + MEDIO_ESC[sgTipo] * 0.6f) {
-                p.danar(MEDIO_DANO[sgTipo], "Te mordió el " + MEDIO[sgTipo]);
+                p.danar(MEDIO_DANO[sgTipo], T.s(310) + MEDIO[sgTipo]);
                 Sonido.tocar(Sonido.MORDIDA);
                 if (sgTipo == 2 && !p.enRemora) {
                     p.envenenar(5);
-                    p.avisar("El tejedor te inyecta veneno");
+                    p.avisar(T.s(305));
                 } else if (sgTipo == 1) {
                     p.cegar(0.6f); // a cloud of hot ash
                     p.quemar(6);
@@ -2097,7 +2097,7 @@ public final class Depredadores {
                 sgEstado = CARGAR;
                 sgAmago = false; // an ambush is never a feint
                 Sonido.tocar(Sonido.RUGIDO);
-                p.avisar("El " + MEDIO[sgTipo] + " sale de detrás de la roca!");
+                p.avisar("El " + MEDIO[sgTipo] + T.s(278));
                 Log.d(MEDIO[sgTipo] + " embosca desde una roca (" + (int) d + " m)");
             }
         } else if (sgEstado == RETIRARSE || sgEstado == HUIR) {
@@ -2109,7 +2109,7 @@ public final class Depredadores {
                 if (sgVida <= 3) {
                     // badly hurt: it does not come back this time
                     sgVivo = false;
-                    p.avisar("El " + MEDIO[sgTipo] + " huye herido");
+                    p.avisar("El " + MEDIO[sgTipo] + T.s(277));
                     Log.d(MEDIO[sgTipo] + " huye herido");
                     return;
                 }
@@ -2118,20 +2118,20 @@ public final class Depredadores {
             }
         } else {
             // circling the diver, then the charge
-            vel = sgTipo == 1 ? 4 : (sgTipo == 2 ? 7 : 5.5f);
+            vel = sgTipo == 1 ? 5.5f : (sgTipo == 2 ? 9 : 7.5f);
             sgRumbo += (sgTipo == 2 ? 35 : 22) * dt;
             float r = MEDIO_RADIO[sgTipo];
             float ax2 = px + FMath.cos(sgRumbo * FMath.RAD) * r, az2 = pz + FMath.sin(sgRumbo * FMath.RAD) * r;
             tx = ax2 - sgx;
             ty = (py - 2 - sgy) * 0.5f;
             tz = az2 - sgz;
-            if (bajoAgua && d < 60 && !sgAviso) {
+            if (bajoAgua && d < 90 && !sgAviso) {
                 sgAviso = true;
                 Sonido.tocar(sgTipo == 1 ? Sonido.RUGIDO : Sonido.CHILLIDO);
-                p.avisar(sgTipo == 1 ? "Algo pesado se arrastra hacia ti... (huye de su zona)"
-                        : "Algo te rodea en la oscuridad... (una bengala lo espanta)");
+                p.avisar(sgTipo == 1 ? T.s(286)
+                        : T.s(290));
             }
-            if (sgT <= 0 && d < 45) {
+            if (sgT <= 0 && d < 70) {
                 if (azar() < 0.4f && p.mundo.rocaCercana(sgx, sgz, 0, 30, sgRoca)) {
                     // it slips away behind a rock and waits there to ambush
                     sgEstado = ACECHAR;
@@ -2174,26 +2174,26 @@ public final class Depredadores {
             float lado = azar() < 0.5f ? 1 : -1;
             sgvx += lx * lado * 9;
             sgvz += lz * lado * 9;
-            return "El " + MEDIO[sgTipo] + " esquiva el virote";
+            return "El " + MEDIO[sgTipo] + T.s(276);
         }
         sgVida -= dano;
         String nom = MEDIO[sgTipo];
         if (sgVida <= 0) {
             sgVivo = false;
             Log.d(nom + " abatido");
-            return "Abatiste al " + nom + "!";
+            return T.s(280) + nom + "!";
         }
         if (sgVida <= 3) {
             sgEstado = HUIR;
             sgT = 5;
-            return "El " + nom + " huye herido";
+            return "El " + nom + T.s(277);
         }
         if (contacto && azar() < 0.5f) {
-            p.danar(10, "El " + nom + " se revuelve y te muerde");
+            p.danar(10, "El " + nom + T.s(279));
         }
         sgEstado = RETIRARSE;
         sgT = 3;
-        return "Golpe al " + nom + " (" + sgVida + ")";
+        return T.s(306) + nom + " (" + sgVida + ")";
     }
 
     /**
@@ -2236,7 +2236,7 @@ public final class Depredadores {
             float gv = FMath.sqrt(gvx * gvx + gvz * gvz);
             float frente = gv > 0.1f && d > 0.1f ? -(gvx * ox + gvz * oz) / (gv * d) : 1;
             if (bajoAgua && !gAdios && gCola <= 0 && d < 28 && frente > -0.25f) {
-                p.danar(32, "El Guardián del Vacío te azotó con la cola");
+                p.danar(32, T.s(303));
                 if (d > 0.1f) {
                     p.vx += ox / d * 10;
                     p.vz += oz / d * 10;
@@ -2249,7 +2249,7 @@ public final class Depredadores {
         }
         if (gFuriaAviso) {
             gFuriaAviso = false;
-            p.avisar("El Guardián del Vacío se enfurece!");
+            p.avisar(T.s(301));
         }
         if (gEstado == CARGAR) {
             vel = gFuria > 22 ? 17 : 14;
@@ -2266,7 +2266,7 @@ public final class Depredadores {
                 gT = 3;
                 Log.d("guardian del vacio amaga");
             } else if (d < 14) {
-                p.danar(45, "El Guardián del Vacío te embistió");
+                p.danar(45, T.s(304));
                 gEstado = RETIRARSE;
                 gT = 9;
             }
@@ -2294,7 +2294,7 @@ public final class Depredadores {
             if (bajoAgua && d < 110 && !gAviso) {
                 gAviso = true;
                 Sonido.tocar(Sonido.RUGIDO);
-                p.avisar("Algo inmenso se enrosca en el borde del vacío...");
+                p.avisar(T.s(285));
             }
             if (bajoAgua && d < 75 && gT <= 0) {
                 gEstado = CARGAR;

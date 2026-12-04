@@ -1,0 +1,5210 @@
+[
+{
+"es": "Acechador de algas",
+"f": "Bestiario.java"
+},
+{
+"es": "Acorazado",
+"f": "Bestiario.java"
+},
+{
+"es": "Aguijonero",
+"f": "Bestiario.java"
+},
+{
+"es": "Aguja de cristal plomado",
+"f": "Bestiario.java"
+},
+{
+"es": "Aguja de cuarzo",
+"f": "Bestiario.java"
+},
+{
+"es": "Al reventarlo libera aire respirable.",
+"f": "Bestiario.java"
+},
+{
+"es": "Alga cinta",
+"f": "Bestiario.java"
+},
+{
+"es": "Alga gigante del bosque. Algunas llevan vainas",
+"f": "Bestiario.java"
+},
+{
+"es": "Allí crece un coral único, y viven parasitos",
+"f": "Bestiario.java"
+},
+{
+"es": "Anguila de brasa",
+"f": "Bestiario.java"
+},
+{
+"es": "Anguila de las grietas termales con el cuerpo",
+"f": "Bestiario.java"
+},
+{
+"es": "Anguila pálida del osario con placas de hueso.",
+"f": "Bestiario.java"
+},
+{
+"es": "Anémona",
+"f": "Bestiario.java"
+},
+{
+"es": "Anémona de tentaculos suaves de los bajíos.",
+"f": "Bestiario.java"
+},
+{
+"es": "Arbusto de pinchos que pica al rozarlo.",
+"f": "Bestiario.java"
+},
+{
+"es": "BESTIARIO  ",
+"f": "Bestiario.java"
+},
+{
+"es": "Bomba de azufre",
+"f": "Bestiario.java"
+},
+{
+"es": "Burbujín",
+"f": "Bestiario.java"
+},
+{
+"es": "Caballito de mar",
+"f": "Bestiario.java"
+},
+{
+"es": "Calamar que acecha entre las algas. Se lanza",
+"f": "Bestiario.java"
+},
+{
+"es": "Camarones igneos",
+"f": "Bestiario.java"
+},
+{
+"es": "Campana translucida que deriva sin rumbo.",
+"f": "Bestiario.java"
+},
+{
+"es": "Candela de hueso",
+"f": "Bestiario.java"
+},
+{
+"es": "Cangrejo enorme con caparazon de placas.",
+"f": "Bestiario.java"
+},
+{
+"es": "Caracol de duna",
+"f": "Bestiario.java"
+},
+{
+"es": "Caracol lento que se entierra en la arena.",
+"f": "Bestiario.java"
+},
+{
+"es": "Cardumen plateado",
+"f": "Bestiario.java"
+},
+{
+"es": "Carroñero del osario: su mitad trasera es casi",
+"f": "Bestiario.java"
+},
+{
+"es": "Cazador de la fosa que roba el aire de su",
+"f": "Bestiario.java"
+},
+{
+"es": "Chillón de cañón",
+"f": "Bestiario.java"
+},
+{
+"es": "Chimenea del fondo que expulsa agua hirviendo.",
+"f": "Bestiario.java"
+},
+{
+"es": "Cientos de peces plateados que giran juntos.",
+"f": "Bestiario.java"
+},
+{
+"es": "Cinta viva de unos 36 m que ondula en la fosa.",
+"f": "Bestiario.java"
+},
+{
+"es": "Colmillo de coloso clavado en el fondo. Con el",
+"f": "Bestiario.java"
+},
+{
+"es": "Colmillo de marfil",
+"f": "Bestiario.java"
+},
+{
+"es": "Coloso de Ceniza",
+"f": "Bestiario.java"
+},
+{
+"es": "Comestible.",
+"f": "Bestiario.java"
+},
+{
+"es": "Coral abanico",
+"f": "Bestiario.java"
+},
+{
+"es": "Coral de ceniza",
+"f": "Bestiario.java"
+},
+{
+"es": "Coral de tubos",
+"f": "Bestiario.java"
+},
+{
+"es": "Coral en forma de abanico. Con el cuchillo",
+"f": "Bestiario.java"
+},
+{
+"es": "Coral gris que crece junto a las fumarolas,",
+"f": "Bestiario.java"
+},
+{
+"es": "Costra de azufre",
+"f": "Bestiario.java"
+},
+{
+"es": "Costras amarillas sobre la roca roja de la",
+"f": "Bestiario.java"
+},
+{
+"es": "Crece en grupos sobre las terrazas.",
+"f": "Bestiario.java"
+},
+{
+"es": "Criatura de los cañones cuyo chillido",
+"f": "Bestiario.java"
+},
+{
+"es": "Cristal que se forma en las grietas termales.",
+"f": "Bestiario.java"
+},
+{
+"es": "Cristal térmico",
+"f": "Bestiario.java"
+},
+{
+"es": "Crudos pican; asados son buena comida.",
+"f": "Bestiario.java"
+},
+{
+"es": "Cráneo de coloso",
+"f": "Bestiario.java"
+},
+{
+"es": "De noche duerme entre las agujas.",
+"f": "Bestiario.java"
+},
+{
+"es": "Depredador de la meseta con una cresta de",
+"f": "Bestiario.java"
+},
+{
+"es": "Dientesierra",
+"f": "Bestiario.java"
+},
+{
+"es": "El cráneo de un coloso antiguo. Mide más que",
+"f": "Bestiario.java"
+},
+{
+"es": "Enjambres rojos que viven sobre las fumarolas.",
+"f": "Bestiario.java"
+},
+{
+"es": "Equipa el escáner de mano y",
+"f": "Bestiario.java"
+},
+{
+"es": "Erizo globo",
+"f": "Bestiario.java"
+},
+{
+"es": "Errante de arrecife",
+"f": "Bestiario.java"
+},
+{
+"es": "Escupidor de cueva",
+"f": "Bestiario.java"
+},
+{
+"es": "Espino urticante",
+"f": "Bestiario.java"
+},
+{
+"es": "Esponja",
+"f": "Bestiario.java"
+},
+{
+"es": "Esponja porosa que filtra el agua. Abunda en",
+"f": "Bestiario.java"
+},
+{
+"es": "Farol de llanura",
+"f": "Bestiario.java"
+},
+{
+"es": "Farolillo",
+"f": "Bestiario.java"
+},
+{
+"es": "Fauna",
+"f": "Bestiario.java"
+},
+{
+"es": "Fauna mayor",
+"f": "Bestiario.java"
+},
+{
+"es": "Flor abisal",
+"f": "Bestiario.java"
+},
+{
+"es": "Flor de cristal",
+"f": "Bestiario.java"
+},
+{
+"es": "Flor de las praderas: su fruto se arranca con",
+"f": "Bestiario.java"
+},
+{
+"es": "Flor de las profundidades que brilla en la",
+"f": "Bestiario.java"
+},
+{
+"es": "Flor de tuétano",
+"f": "Bestiario.java"
+},
+{
+"es": "Flor de vidrio que brilla en el arrecife.",
+"f": "Bestiario.java"
+},
+{
+"es": "Flora",
+"f": "Bestiario.java"
+},
+{
+"es": "Flotador de gas",
+"f": "Bestiario.java"
+},
+{
+"es": "Fumarola",
+"f": "Bestiario.java"
+},
+{
+"es": "Geoda abierta",
+"f": "Bestiario.java"
+},
+{
+"es": "Geoda iridiscente que solo aparece dentro de",
+"f": "Bestiario.java"
+},
+{
+"es": "Gigante de la fosa con alas de ceniza y señuelos",
+"f": "Bestiario.java"
+},
+{
+"es": "Gigante pacifico con un jardin en el lomo.",
+"f": "Bestiario.java"
+},
+{
+"es": "Globo de gas que deriva por los cañones.",
+"f": "Bestiario.java"
+},
+{
+"es": "Guardián del Vacío",
+"f": "Bestiario.java"
+},
+{
+"es": "Gusano de arena",
+"f": "Bestiario.java"
+},
+{
+"es": "Gusano de las praderas que espera enterrado en",
+"f": "Bestiario.java"
+},
+{
+"es": "Herbivoro grande con cuernos que pasta en el",
+"f": "Bestiario.java"
+},
+{
+"es": "Hierba alta",
+"f": "Bestiario.java"
+},
+{
+"es": "Hierba espesa de las praderas y el bosque.",
+"f": "Bestiario.java"
+},
+{
+"es": "Hongo de cueva",
+"f": "Bestiario.java"
+},
+{
+"es": "Hongo que crece dentro de las cuevas. Cura,",
+"f": "Bestiario.java"
+},
+{
+"es": "Inofensiva para el buceador.",
+"f": "Bestiario.java"
+},
+{
+"es": "Inofensivo y muy asustadizo.",
+"f": "Bestiario.java"
+},
+{
+"es": "Lanza vítrea",
+"f": "Bestiario.java"
+},
+{
+"es": "Lazofín",
+"f": "Bestiario.java"
+},
+{
+"es": "Lento, pero sus pinzas golpean fuerte.",
+"f": "Bestiario.java"
+},
+{
+"es": "Leviatan acorazado del borde del vacío.",
+"f": "Bestiario.java"
+},
+{
+"es": "Lirio de duna",
+"f": "Bestiario.java"
+},
+{
+"es": "Los mordedores se esconden dentro.",
+"f": "Bestiario.java"
+},
+{
+"es": "Los rondadores evitan su brillo: nadar a su",
+"f": "Bestiario.java"
+},
+{
+"es": "Manta de cristal",
+"f": "Bestiario.java"
+},
+{
+"es": "Manta transparente que planea sobre las dunas.",
+"f": "Bestiario.java"
+},
+{
+"es": "Medusa",
+"f": "Bestiario.java"
+},
+{
+"es": "Medusa gigante y pacifica que solo aparece de",
+"f": "Bestiario.java"
+},
+{
+"es": "Medusa luna",
+"f": "Bestiario.java"
+},
+{
+"es": "Medusa que acumula carga y la suelta en una",
+"f": "Bestiario.java"
+},
+{
+"es": "Medusa rayo",
+"f": "Bestiario.java"
+},
+{
+"es": "Mejor rodearlo.",
+"f": "Bestiario.java"
+},
+{
+"es": "Minerales y fumarolas",
+"f": "Bestiario.java"
+},
+{
+"es": "Mordedor de pasto",
+"f": "Bestiario.java"
+},
+{
+"es": "Muy salado: quita un poco de agua.",
+"f": "Bestiario.java"
+},
+{
+"es": "Necesario para la profundidad de la Rémora.",
+"f": "Bestiario.java"
+},
+{
+"es": "No le teme al buceador.",
+"f": "Bestiario.java"
+},
+{
+"es": "No nades por encima de la columna.",
+"f": "Bestiario.java"
+},
+{
+"es": "Pasto marino",
+"f": "Bestiario.java"
+},
+{
+"es": "Pastor de arena",
+"f": "Bestiario.java"
+},
+{
+"es": "Patrulla y carga contra todo lo que se mueve.",
+"f": "Bestiario.java"
+},
+{
+"es": "Pececillo triangular de vidrio violeta. Nada en",
+"f": "Bestiario.java"
+},
+{
+"es": "Peces aguja que cazan en grupo de noche en los",
+"f": "Bestiario.java"
+},
+{
+"es": "Pequeño pez de las profundidades con una lampara",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez acorazado de placas rojas, como las terrazas",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez candil",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez ceniza",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez ciego de la llanura exterior. Lleva un",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez de la fosa con un ojo enorme que brilla.",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez de los cañones con aletas como alas.",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez espejo",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez hacha de escamas como vidrio, con una línea",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez largo y fino como una astilla de cuarzo,",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez lápida",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez murciélago",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez negro de las grietas con rendijas de brasa",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez ojo",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez plano que se tumba sobre el sedimento gris",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez prisma",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez pálido con tres espinas que arden como",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez rechoncho de tres colas que vive en bancos.",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez redondo de la meseta y los cañones. Si te",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez teja",
+"f": "Bestiario.java"
+},
+{
+"es": "Pez vertical de cola rizada que se mece entre la",
+"f": "Bestiario.java"
+},
+{
+"es": "Planea con alas anchas sobre los bajíos.",
+"f": "Bestiario.java"
+},
+{
+"es": "Planea entre los pilares. No se come.",
+"f": "Bestiario.java"
+},
+{
+"es": "Planeador",
+"f": "Bestiario.java"
+},
+{
+"es": "Planta con sacos de gas respirable. Pulsa [] a",
+"f": "Bestiario.java"
+},
+{
+"es": "Planta lanza",
+"f": "Bestiario.java"
+},
+{
+"es": "Planta rigida en forma de lanza de la meseta.",
+"f": "Bestiario.java"
+},
+{
+"es": "Praderas de hierba baja que se mece con la",
+"f": "Bestiario.java"
+},
+{
+"es": "Prismas de vidrio cargado de plomo. Con el",
+"f": "Bestiario.java"
+},
+{
+"es": "Racimos de tubos de coral. Con el cuchillo",
+"f": "Bestiario.java"
+},
+{
+"es": "Raspa",
+"f": "Bestiario.java"
+},
+{
+"es": "Raya chispa",
+"f": "Bestiario.java"
+},
+{
+"es": "Raya de alas anchas que solo sale de noche en el",
+"f": "Bestiario.java"
+},
+{
+"es": "Raya plana de alas anchas que planea sobre la",
+"f": "Bestiario.java"
+},
+{
+"es": "Raya pálida",
+"f": "Bestiario.java"
+},
+{
+"es": "Roca hueca partida con cristales dentro y un",
+"f": "Bestiario.java"
+},
+{
+"es": "Roehuesos",
+"f": "Bestiario.java"
+},
+{
+"es": "Rondador abisal",
+"f": "Bestiario.java"
+},
+{
+"es": "Saco vivo de gas sulfuroso de la meseta. Sigue",
+"f": "Bestiario.java"
+},
+{
+"es": "Sale de noche, en grupo, a roer los",
+"f": "Bestiario.java"
+},
+{
+"es": "Sale solo de noche en los bajíos. Su luz",
+"f": "Bestiario.java"
+},
+{
+"es": "Salta sobre quien pasa cerca.",
+"f": "Bestiario.java"
+},
+{
+"es": "Sapo marino que se esconde en la hierba alta.",
+"f": "Bestiario.java"
+},
+{
+"es": "Se le puede abatir, pero aguanta mucho.",
+"f": "Bestiario.java"
+},
+{
+"es": "Se mece muy poco con la corriente.",
+"f": "Bestiario.java"
+},
+{
+"es": "Se separan y se vuelven a unir al pasar.",
+"f": "Bestiario.java"
+},
+{
+"es": "Se ve su esqueleto de cristal por dentro.",
+"f": "Bestiario.java"
+},
+{
+"es": "Serpiente de vidrio del arrecife de cristal. De",
+"f": "Bestiario.java"
+},
+{
+"es": "Si se hincha, aléjate nadando. Mejor",
+"f": "Bestiario.java"
+},
+{
+"es": "Sin registrar.",
+"f": "Bestiario.java"
+},
+{
+"es": "Su saco de gas brilla un poco. Comestible:",
+"f": "Bestiario.java"
+},
+{
+"es": "Sus tentaculos queman a quien la ataca.",
+"f": "Bestiario.java"
+},
+{
+"es": "Tallos huecos de hueso con una gota de luz",
+"f": "Bestiario.java"
+},
+{
+"es": "Tarda minuto y medio en rellenarse.",
+"f": "Bestiario.java"
+},
+{
+"es": "Tortuga coralina",
+"f": "Bestiario.java"
+},
+{
+"es": "Tortuga lenta con un arrecife en el caparazon.",
+"f": "Bestiario.java"
+},
+{
+"es": "Tubo gigante",
+"f": "Bestiario.java"
+},
+{
+"es": "Tubos enormes que crecen en la meseta y los",
+"f": "Bestiario.java"
+},
+{
+"es": "Un disco con dos cintas largas que ondulan.",
+"f": "Bestiario.java"
+},
+{
+"es": "Ve en la oscuridad total. Comestible.",
+"f": "Bestiario.java"
+},
+{
+"es": "Vejiga de aire",
+"f": "Bestiario.java"
+},
+{
+"es": "Velo abisal",
+"f": "Bestiario.java"
+},
+{
+"es": "Vive entre las algas del bosque. Jugoso:",
+"f": "Bestiario.java"
+},
+{
+"es": "Vive pegado al techo de las cuevas. Escupe",
+"f": "Bestiario.java"
+},
+{
+"es": "Vértebra de coloso",
+"f": "Bestiario.java"
+},
+{
+"es": "Vértebra de un coloso muerto hace siglos, medio",
+"f": "Bestiario.java"
+},
+{
+"es": "a lo que se mueve, se hincha y revienta.",
+"f": "Bestiario.java"
+},
+{
+"es": "abatirla de lejos con el arpón.",
+"f": "Bestiario.java"
+},
+{
+"es": "acercas se hincha en una bola de espinas:",
+"f": "Bestiario.java"
+},
+{
+"es": "al rojo. Muerde y se esconde en el calor.",
+"f": "Bestiario.java"
+},
+{
+"es": "anaranjada en la punta. Solo en el osario.",
+"f": "Bestiario.java"
+},
+{
+"es": "arena pálida del exterior. Su cola larga",
+"f": "Bestiario.java"
+},
+{
+"es": "arriba/abajo elegir   <- -> saltar   (O) volver",
+"f": "Bestiario.java"
+},
+{
+"es": "atrae a otros peces. Reconforta al comerlo.",
+"f": "Bestiario.java"
+},
+{
+"es": "atrapalo con la mano y cocinalo.",
+"f": "Bestiario.java"
+},
+{
+"es": "atrápalo con la mano.",
+"f": "Bestiario.java"
+},
+{
+"es": "bajíos. Su picadura envenena. Defienden",
+"f": "Bestiario.java"
+},
+{
+"es": "bosque y las praderas. Sus franjas azules",
+"f": "Bestiario.java"
+},
+{
+"es": "casi todas las zonas.",
+"f": "Bestiario.java"
+},
+{
+"es": "cañones.",
+"f": "Bestiario.java"
+},
+{
+"es": "con los brazos abiertos.",
+"f": "Bestiario.java"
+},
+{
+"es": "con un hocico de aguja. Pica si lo agarras.",
+"f": "Bestiario.java"
+},
+{
+"es": "corriente.",
+"f": "Bestiario.java"
+},
+{
+"es": "cuchillo da cristal plomado: frena la",
+"f": "Bestiario.java"
+},
+{
+"es": "cuchillo da marfil: duro, ligero y aislante.",
+"f": "Bestiario.java"
+},
+{
+"es": "cuevas y túneles. Rara.",
+"f": "Bestiario.java"
+},
+{
+"es": "da agua además de comida.",
+"f": "Bestiario.java"
+},
+{
+"es": "da muestras de coral.",
+"f": "Bestiario.java"
+},
+{
+"es": "de la meseta. Comestible y sabroso.",
+"f": "Bestiario.java"
+},
+{
+"es": "del osario como una losa. Comestible.",
+"f": "Bestiario.java"
+},
+{
+"es": "descarga que aturde.",
+"f": "Bestiario.java"
+},
+{
+"es": "desorienta. Ataca cuando estas confuso.",
+"f": "Bestiario.java"
+},
+{
+"es": "dientes. Huye cuando esta herido y vuelve.",
+"f": "Bestiario.java"
+},
+{
+"es": "durante un rato.",
+"f": "Bestiario.java"
+},
+{
+"es": "día la luz atraviesa su cuerpo y es casi",
+"f": "Bestiario.java"
+},
+{
+"es": "en la frente. Crudo te da visión nocturna",
+"f": "Bestiario.java"
+},
+{
+"es": "en los costados. Comestible, si lo dejas enfriar.",
+"f": "Bestiario.java"
+},
+{
+"es": "enterrada en el sedimento del osario.",
+"f": "Bestiario.java"
+},
+{
+"es": "fondo. Pacifico, pero embiste si lo hieres.",
+"f": "Bestiario.java"
+},
+{
+"es": "grupos entre las flores de cristal. Comestible.",
+"f": "Bestiario.java"
+},
+{
+"es": "guardan carga: tocarla da una descarga que aturde.",
+"f": "Bestiario.java"
+},
+{
+"es": "hierba de los bajíos. Pequeño y sabroso:",
+"f": "Bestiario.java"
+},
+{
+"es": "invisible: solo se ve su espina luminosa.",
+"f": "Bestiario.java"
+},
+{
+"es": "la Rémora. Algo vive en sus órbitas.",
+"f": "Bestiario.java"
+},
+{
+"es": "la arena abierta. Sale de golpe con cuatro",
+"f": "Bestiario.java"
+},
+{
+"es": "la mano y quita la sed.",
+"f": "Bestiario.java"
+},
+{
+"es": "lado es un refugio en lo profundo.",
+"f": "Bestiario.java"
+},
+{
+"es": "luminosos. Muy resistente: hacen falta",
+"f": "Bestiario.java"
+},
+{
+"es": "mandibulas cuando nadas por encima.",
+"f": "Bestiario.java"
+},
+{
+"es": "mantenlo (L) apuntando a algo.",
+"f": "Bestiario.java"
+},
+{
+"es": "marca por dónde pasa sin tocar el fondo.",
+"f": "Bestiario.java"
+},
+{
+"es": "meseta. Dan azufre para la cerámica.",
+"f": "Bestiario.java"
+},
+{
+"es": "muchos golpes para abatirlo.",
+"f": "Bestiario.java"
+},
+{
+"es": "naranjas: dan fibra y bulbos.",
+"f": "Bestiario.java"
+},
+{
+"es": "no lo toques inflado.",
+"f": "Bestiario.java"
+},
+{
+"es": "no se come, pero su luz delata corrientes.",
+"f": "Bestiario.java"
+},
+{
+"es": "noche. Su luz ilumina el agua a su pasó.",
+"f": "Bestiario.java"
+},
+{
+"es": "núcleo que brilla. Se puede nadar cerca.",
+"f": "Bestiario.java"
+},
+{
+"es": "oscuridad de los cañones y la fosa.",
+"f": "Bestiario.java"
+},
+{
+"es": "pero marea durante un rato.",
+"f": "Bestiario.java"
+},
+{
+"es": "presa con un mordisco.",
+"f": "Bestiario.java"
+},
+{
+"es": "que brilla. Vive en el arrecife de cristal.",
+"f": "Bestiario.java"
+},
+{
+"es": "radiación (visores y trajes).",
+"f": "Bestiario.java"
+},
+{
+"es": "resistente al agua hirviendo.",
+"f": "Bestiario.java"
+},
+{
+"es": "restos de los colosos... y lo que se mueva.",
+"f": "Bestiario.java"
+},
+{
+"es": "señuelo frío que brilla en la oscuridad;",
+"f": "Bestiario.java"
+},
+{
+"es": "solo espinas. No se come.",
+"f": "Bestiario.java"
+},
+{
+"es": "su lado para respirar: +20 s de aire.",
+"f": "Bestiario.java"
+},
+{
+"es": "su zona y no te siguen lejos.",
+"f": "Bestiario.java"
+},
+{
+"es": "velas. Su luz guía entre los huesos.",
+"f": "Bestiario.java"
+},
+{
+"es": "y mordedores escondidos en la hierba.",
+"f": "Bestiario.java"
+},
+{
+"es": "Ópalo de cueva",
+"f": "Bestiario.java"
+},
+{
+"es": "ácido a quien entra en su refugio.",
+"f": "Bestiario.java"
+},
+{
+"es": " min)",
+"f": "Capsula.java"
+},
+{
+"es": "(O) salir   /\\\\ PDA   ",
+"f": "Capsula.java"
+},
+{
+"es": "(X) opciones   (O) cerrar",
+"f": "Capsula.java"
+},
+{
+"es": "+1 Botiquín (usalo desde la PDA)",
+"f": "Capsula.java"
+},
+{
+"es": "<- -> estaciones",
+"f": "Capsula.java"
+},
+{
+"es": "Cancelar",
+"f": "Capsula.java"
+},
+{
+"es": "CÁPSULA  Guardando...",
+"f": "Capsula.java"
+},
+{
+"es": "Guardar 1",
+"f": "Capsula.java"
+},
+{
+"es": "Guardar todo (",
+"f": "Capsula.java"
+},
+{
+"es": "Misión: ",
+"f": "Capsula.java"
+},
+{
+"es": "Mochila llena",
+"f": "Capsula.java"
+},
+{
+"es": "MÓDULO  No se pudo guardar",
+"f": "Capsula.java"
+},
+{
+"es": "MÓDULO  O2 recargado, partida guardada",
+"f": "Capsula.java"
+},
+{
+"es": "Nada que guardar",
+"f": "Capsula.java"
+},
+{
+"es": "Nueva misión: ",
+"f": "Capsula.java"
+},
+{
+"es": "Radio reparada",
+"f": "Capsula.java"
+},
+{
+"es": "Replicador (recargando)",
+"f": "Capsula.java"
+},
+{
+"es": "Replicador sin células: uno al día (mañana, en ",
+"f": "Capsula.java"
+},
+{
+"es": "Sacar 1",
+"f": "Capsula.java"
+},
+{
+"es": "Sacar todo (",
+"f": "Capsula.java"
+},
+{
+"es": "TAQUILLA            mochila  taquilla",
+"f": "Capsula.java"
+},
+{
+"es": "Taquilla llena (",
+"f": "Capsula.java"
+},
+{
+"es": "[] Bodega de muestras",
+"f": "Capsula.java"
+},
+{
+"es": "[] Núcleo de la Halcyon",
+"f": "Capsula.java"
+},
+{
+"es": "[] Radio - MENSAJE NUEVO",
+"f": "Capsula.java"
+},
+{
+"es": "[] Replicador de células",
+"f": "Capsula.java"
+},
+{
+"es": "[] Sintetizador",
+"f": "Capsula.java"
+},
+{
+"es": "[] Subir por la escotilla (salir)",
+"f": "Capsula.java"
+},
+{
+"es": "cruceta mirar",
+"f": "Capsula.java"
+},
+{
+"es": "no signal: build a repair kit",
+"f": "Capsula.java"
+},
+{
+"es": " deja de seguirte",
+"f": "Depredadores.java"
+},
+{
+"es": " esquiva el virote",
+"f": "Depredadores.java"
+},
+{
+"es": " huye herido",
+"f": "Depredadores.java"
+},
+{
+"es": " sale de detrás de la roca!",
+"f": "Depredadores.java"
+},
+{
+"es": " se revuelve y te muerde",
+"f": "Depredadores.java"
+},
+{
+"es": "Abatiste al ",
+"f": "Depredadores.java"
+},
+{
+"es": "Abatiste al acorazado",
+"f": "Depredadores.java"
+},
+{
+"es": "Abatiste al escupidor de cueva",
+"f": "Depredadores.java"
+},
+{
+"es": "Abatiste: ",
+"f": "Depredadores.java"
+},
+{
+"es": "Algo enorme se mueve en la oscuridad...",
+"f": "Depredadores.java"
+},
+{
+"es": "Algo inmenso se enrosca en el borde del vacío...",
+"f": "Depredadores.java"
+},
+{
+"es": "Algo pesado se arrastra hacia ti... (huye de su zona)",
+"f": "Depredadores.java"
+},
+{
+"es": "Algo sale de la arena!",
+"f": "Depredadores.java"
+},
+{
+"es": "Algo salta de la hierba del lomo!",
+"f": "Depredadores.java"
+},
+{
+"es": "Algo salta de la hierba!",
+"f": "Depredadores.java"
+},
+{
+"es": "Algo te rodea en la oscuridad... (una bengala lo espanta)",
+"f": "Depredadores.java"
+},
+{
+"es": "Aplastaste un grupo de parasitos",
+"f": "Depredadores.java"
+},
+{
+"es": "Cuchillazo al Coloso (",
+"f": "Depredadores.java"
+},
+{
+"es": "Cuchillazo al Guardián (",
+"f": "Depredadores.java"
+},
+{
+"es": "Cuchillazo! El acorazado se defiende",
+"f": "Depredadores.java"
+},
+{
+"es": "Cuchillazo! El escupidor se revuelve",
+"f": "Depredadores.java"
+},
+{
+"es": "Cuchillazo! Huye herido: ",
+"f": "Depredadores.java"
+},
+{
+"es": "El Coloso de Ceniza se enfurece!",
+"f": "Depredadores.java"
+},
+{
+"es": "El Coloso de Ceniza se hunde herido en la oscuridad",
+"f": "Depredadores.java"
+},
+{
+"es": "El Coloso de Ceniza te dio un coletazo",
+"f": "Depredadores.java"
+},
+{
+"es": "El Coloso de Ceniza te embistió",
+"f": "Depredadores.java"
+},
+{
+"es": "El Guardián del Vacío se enfurece!",
+"f": "Depredadores.java"
+},
+{
+"es": "El Guardián del Vacío se retira herido a la oscuridad",
+"f": "Depredadores.java"
+},
+{
+"es": "El Guardián del Vacío te azotó con la cola",
+"f": "Depredadores.java"
+},
+{
+"es": "El Guardián del Vacío te embistió",
+"f": "Depredadores.java"
+},
+{
+"es": "El tejedor te inyecta veneno",
+"f": "Depredadores.java"
+},
+{
+"es": "Golpe al ",
+"f": "Depredadores.java"
+},
+{
+"es": "La anguila de brasa se revuelve y te muerde",
+"f": "Depredadores.java"
+},
+{
+"es": "La lanza vítrea te atraviesa: sangras",
+"f": "Depredadores.java"
+},
+{
+"es": "Te alcanzó el ácido de un escupidor",
+"f": "Depredadores.java"
+},
+{
+"es": "Te mordió el ",
+"f": "Depredadores.java"
+},
+{
+"es": "Te mordió: ",
+"f": "Depredadores.java"
+},
+{
+"es": "Te pellizcaron los parásitos del errante",
+"f": "Depredadores.java"
+},
+{
+"es": "Un acorazado te golpeó con sus pinzas",
+"f": "Depredadores.java"
+},
+{
+"es": "acechador de algas",
+"f": "Depredadores.java"
+},
+{
+"es": "acido",
+"f": "Depredadores.java"
+},
+{
+"es": "acorazado",
+"f": "Depredadores.java"
+},
+{
+"es": "anguila de brasa",
+"f": "Depredadores.java"
+},
+{
+"es": "calamar",
+"f": "Depredadores.java"
+},
+{
+"es": "cardumen",
+"f": "Depredadores.java"
+},
+{
+"es": "coloso",
+"f": "Depredadores.java"
+},
+{
+"es": "dientesierra",
+"f": "Depredadores.java"
+},
+{
+"es": "errante",
+"f": "Depredadores.java"
+},
+{
+"es": "escupidor",
+"f": "Depredadores.java"
+},
+{
+"es": "fundidor",
+"f": "Depredadores.java"
+},
+{
+"es": "guardian",
+"f": "Depredadores.java"
+},
+{
+"es": "guardián",
+"f": "Depredadores.java"
+},
+{
+"es": "gusano",
+"f": "Depredadores.java"
+},
+{
+"es": "gusano de arena",
+"f": "Depredadores.java"
+},
+{
+"es": "lanza vítrea",
+"f": "Depredadores.java"
+},
+{
+"es": "medusa",
+"f": "Depredadores.java"
+},
+{
+"es": "monton_arena",
+"f": "Depredadores.java"
+},
+{
+"es": "mordedor de pasto",
+"f": "Depredadores.java"
+},
+{
+"es": "parasitos",
+"f": "Depredadores.java"
+},
+{
+"es": "roehuesos",
+"f": "Depredadores.java"
+},
+{
+"es": "sapo",
+"f": "Depredadores.java"
+},
+{
+"es": "segador",
+"f": "Depredadores.java"
+},
+{
+"es": "segador abisal",
+"f": "Depredadores.java"
+},
+{
+"es": "serpiente_anguila",
+"f": "Depredadores.java"
+},
+{
+"es": "serpiente_diente",
+"f": "Depredadores.java"
+},
+{
+"es": "serpiente_hueso",
+"f": "Depredadores.java"
+},
+{
+"es": "serpiente_vitrea",
+"f": "Depredadores.java"
+},
+{
+"es": "tejedor",
+"f": "Depredadores.java"
+},
+{
+"es": "velo",
+"f": "Depredadores.java"
+},
+{
+"es": "Allí abajo todo es enorme y todo sigue el latido de la Madre.",
+"f": "Ecos.java"
+},
+{
+"es": "Bajé a la fosa buscando supervivientes. No hay ninguno.",
+"f": "Ecos.java"
+},
+{
+"es": "Con ellas se puede bajar más lejos de lo que creiamos.",
+"f": "Ecos.java"
+},
+{
+"es": "Cuando silban tienes un momento. Nada lejos, en línea recta,",
+"f": "Ecos.java"
+},
+{
+"es": "Cuanto más cerca estás, más cosas te oyen. No bajes herido.",
+"f": "Ecos.java"
+},
+{
+"es": "De día duermen entre los huesos: entra de día, sal antes del anochecer.",
+"f": "Ecos.java"
+},
+{
+"es": "De día la luz atraviesa el cristal y ella es invisible en él.",
+"f": "Ecos.java"
+},
+{
+"es": "De día, las medusas rayo: no las toques con el cuchillo, descargan.",
+"f": "Ecos.java"
+},
+{
+"es": "De noche, el acechador de algas caza entre los tallos.",
+"f": "Ecos.java"
+},
+{
+"es": "Dejo bengalas en la caja. Úsenlas.",
+"f": "Ecos.java"
+},
+{
+"es": "Dejo cristal térmico y un kit.",
+"f": "Ecos.java"
+},
+{
+"es": "Dejo fibra y bulbos para quien los necesite.",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 10: Nora Gil, piloto",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 11: Tomas Ferro, botánico",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 12: Ana Rivas, médica",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 1: Inés Valdivia, buceadora",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 2: Tomas Ferro, botánico",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 3: Lucía Arrieta, cartógrafa",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 4: Bruno Salcedo, ingeniero",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 5: Marta Quiroga, geóloga",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 6: Dr. Elías Mora, director",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 7: Raúl Ortega, minero",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 8: Sara Ibáñez, bióloga",
+"f": "Ecos.java"
+},
+{
+"es": "Eco 9: Iker Lasa, técnico de radio",
+"f": "Ecos.java"
+},
+{
+"es": "El módulo de profundidad necesita cristal térmico",
+"f": "Ecos.java"
+},
+{
+"es": "El suelo de las praderas se mueve. No es la corriente:",
+"f": "Ecos.java"
+},
+{
+"es": "En el arrecife de cristal caza la lanza vítrea.",
+"f": "Ecos.java"
+},
+{
+"es": "En el osario no estamos solos. Los roehuesos salen",
+"f": "Ecos.java"
+},
+{
+"es": "En la meseta hay bolas amarillas que flotan quietas.",
+"f": "Ecos.java"
+},
+{
+"es": "Fue culpa mía. Perforamos demasiado cerca de la Madre",
+"f": "Ecos.java"
+},
+{
+"es": "La Rémora aguanta más de lo que parece. Si el casco",
+"f": "Ecos.java"
+},
+{
+"es": "La llanura parece vacía, pero el acorazado vive allí.",
+"f": "Ecos.java"
+},
+{
+"es": "Las grietas estan vivas. Cada fumarola late al mismo",
+"f": "Ecos.java"
+},
+{
+"es": "Las medi: se rellenan en minuto y medio.",
+"f": "Ecos.java"
+},
+{
+"es": "Las vejigas del bosque guardan aire de verdad.",
+"f": "Ecos.java"
+},
+{
+"es": "Les dejo baterías y un circuito para reparar lo que rompa.",
+"f": "Ecos.java"
+},
+{
+"es": "Les dejo mis baterías de repuesto.",
+"f": "Ecos.java"
+},
+{
+"es": "Los aguijoneros cazan en grupo y no los siguen lejos:",
+"f": "Ecos.java"
+},
+{
+"es": "Naden por encima de la hierba o pegados a las rocas.",
+"f": "Ecos.java"
+},
+{
+"es": "No es geología. Es un corazón.",
+"f": "Ecos.java"
+},
+{
+"es": "No te quedes a su alcance: rodéalo por arriba y sigue nadando.",
+"f": "Ecos.java"
+},
+{
+"es": "Odia la luz de las bengalas: lanza una y huirá. Les dejo dos.",
+"f": "Ecos.java"
+},
+{
+"es": "Otra vez yo. El bosque cambia de dueño con la luz.",
+"f": "Ecos.java"
+},
+{
+"es": "Si alguien oye esto: no naden de noche sin luz.",
+"f": "Ecos.java"
+},
+{
+"es": "Si escuchas esto, termina lo que empezamos bien:",
+"f": "Ecos.java"
+},
+{
+"es": "Si te rodean, un virote o una bengala los aleja. Dejo de los dos.",
+"f": "Ecos.java"
+},
+{
+"es": "Son bombas de azufre: si te acercas se hinchan y te siguen.",
+"f": "Ecos.java"
+},
+{
+"es": "Su caparazón aguanta casi todo y sus pinzas parten un traje.",
+"f": "Ecos.java"
+},
+{
+"es": "Su corte no para de sangrar: lleven botiquines y vengan de noche,",
+"f": "Ecos.java"
+},
+{
+"es": "Te dejo lo que me quedaba: botiquines, kits y una boya.",
+"f": "Ecos.java"
+},
+{
+"es": "algo vive enterrado en la arena abierta.",
+"f": "Ecos.java"
+},
+{
+"es": "aléjense de su zona y los dejaran en paz.",
+"f": "Ecos.java"
+},
+{
+"es": "cruje, suban: el soldador lo repara, pero no en marcha.",
+"f": "Ecos.java"
+},
+{
+"es": "cuando duerme. Les dejo vendas y vidrio para el escáner.",
+"f": "Ecos.java"
+},
+{
+"es": "de las grietas. Aquí tienen circuitos.",
+"f": "Ecos.java"
+},
+{
+"es": "de noche y cuando uno te ve, llama a los demás.",
+"f": "Ecos.java"
+},
+{
+"es": "llévale los fragmentos al santuario. Y vete.",
+"f": "Ecos.java"
+},
+{
+"es": "ritmo que lo que medimos bajo la fosa.",
+"f": "Ecos.java"
+},
+{
+"es": "y no vuelvas hasta que revienten. Dejo botiquines y un kit.",
+"f": "Ecos.java"
+},
+{
+"es": "y respondió. La estación no se hundió: la arrastró.",
+"f": "Ecos.java"
+},
+{
+"es": " (ya revisado)",
+"f": "Historia.java"
+},
+{
+"es": "(O) quedarte en Talassa",
+"f": "Historia.java"
+},
+{
+"es": "(X para continuar)",
+"f": "Historia.java"
+},
+{
+"es": "(X para seguir explorando)",
+"f": "Historia.java"
+},
+{
+"es": "(X) subir a la Petrel",
+"f": "Historia.java"
+},
+{
+"es": "+1 Diapasón de hueso",
+"f": "Historia.java"
+},
+{
+"es": "+1 Fragmento de glifo (",
+"f": "Historia.java"
+},
+{
+"es": "+1 Llave de resonancia",
+"f": "Historia.java"
+},
+{
+"es": ": no queda nada útil",
+"f": "Historia.java"
+},
+{
+"es": "Abajo, la Madre late tranquila. Los colosos jóvenes",
+"f": "Historia.java"
+},
+{
+"es": "Abre el Santuario, al borde del vacío en la fosa",
+"f": "Historia.java"
+},
+{
+"es": "Albatros. Su caja negra sigue emitiendo desde el",
+"f": "Historia.java"
+},
+{
+"es": "Apaga el reactor de la Halcyon (grietas termales, traje pesado)",
+"f": "Historia.java"
+},
+{
+"es": "Bajas las barras de control una a una. El zumbido que",
+"f": "Historia.java"
+},
+{
+"es": "Boya de la Petrel",
+"f": "Historia.java"
+},
+{
+"es": "Busca el Contenedor 7 en el bosque de algas",
+"f": "Historia.java"
+},
+{
+"es": "Busca el órgano de los colosos en el osario (Rémora a 450 m)",
+"f": "Historia.java"
+},
+{
+"es": "Coloca el segundo sensor en la llanura exterior",
+"f": "Historia.java"
+},
+{
+"es": "Coloca sensores sísmicos en la meseta roja y en la",
+"f": "Historia.java"
+},
+{
+"es": "Coloca un sensor sísmico en la meseta roja",
+"f": "Historia.java"
+},
+{
+"es": "Componentes completos. Ensambla la baliza en el",
+"f": "Historia.java"
+},
+{
+"es": "Contenedor 7",
+"f": "Historia.java"
+},
+{
+"es": "Cristal resonante",
+"f": "Historia.java"
+},
+{
+"es": "DE VUELTA A CASA",
+"f": "Historia.java"
+},
+{
+"es": "De día caza allí algo que no se ve. Ve de noche.",
+"f": "Historia.java"
+},
+{
+"es": "De noche salen los roehuesos.",
+"f": "Historia.java"
+},
+{
+"es": "Del núcleo se desprende una llave que vibra en tus manos.",
+"f": "Historia.java"
+},
+{
+"es": "Demasiado hondo a pulmón: fabrica la Rémora.",
+"f": "Historia.java"
+},
+{
+"es": "Dos fragmentos. Queda el del arrecife de cristal.",
+"f": "Historia.java"
+},
+{
+"es": "EL REACTOR DE LA HALCYON",
+"f": "Historia.java"
+},
+{
+"es": "EL SANTUARIO",
+"f": "Historia.java"
+},
+{
+"es": "EL ÓRGANO DE LOS COLOSOS",
+"f": "Historia.java"
+},
+{
+"es": "El Batel está listo. El Santuario está al borde del",
+"f": "Historia.java"
+},
+{
+"es": "El altar tiene tres huecos y una horquilla: faltan piezas",
+"f": "Historia.java"
+},
+{
+"es": "El módulo de investigación Tetis cayó en las praderas",
+"f": "Historia.java"
+},
+{
+"es": "El pulso cesó... pero la Madre se apaga. El Latido no",
+"f": "Historia.java"
+},
+{
+"es": "El repuesto viajaba en el Contenedor 7: su transpondedor",
+"f": "Historia.java"
+},
+{
+"es": "El órgano calla: le faltan los tres fragmentos de glifo",
+"f": "Historia.java"
+},
+{
+"es": "Embarcamos al amanecer. Si vienes, tus datos irán a la",
+"f": "Historia.java"
+},
+{
+"es": "Emergencia. Baliza principal destruida.",
+"f": "Historia.java"
+},
+{
+"es": "Entra en el puente del pecio Albatros (llanura exterior)",
+"f": "Historia.java"
+},
+{
+"es": "Escucha la radio de la cápsula",
+"f": "Historia.java"
+},
+{
+"es": "Ese diapasón es la voz que faltaba. El Santuario está",
+"f": "Historia.java"
+},
+{
+"es": "Extrae un cristal resonante del arrecife de cristal (Rémora)",
+"f": "Historia.java"
+},
+{
+"es": "FIN - gracias por jugar ABISAL",
+"f": "Historia.java"
+},
+{
+"es": "FIN DEL ACTO I - escucha la radio de la cápsula",
+"f": "Historia.java"
+},
+{
+"es": "FIN DEL ACTO III - escucha la radio de la cápsula",
+"f": "Historia.java"
+},
+{
+"es": "Fabrica el Batel (marfil del osario, uranio de las grietas)",
+"f": "Historia.java"
+},
+{
+"es": "Fabrica el cuchillo y la linterna",
+"f": "Historia.java"
+},
+{
+"es": "Fabrica la baliza y lánzala desde la superficie",
+"f": "Historia.java"
+},
+{
+"es": "Fabrica un kit de reparación y úsalo aquí.",
+"f": "Historia.java"
+},
+{
+"es": "Fragmento de glifo de las grietas termales (radiación alta)",
+"f": "Historia.java"
+},
+{
+"es": "Fragmento de glifo de los cañones (radiación: traje ligero)",
+"f": "Historia.java"
+},
+{
+"es": "Fragmento de glifo del arrecife de cristal",
+"f": "Historia.java"
+},
+{
+"es": "GUARDIÁN DE TALASSA",
+"f": "Historia.java"
+},
+{
+"es": "Hemos leído la llave. Los antiguos no hicieron un",
+"f": "Historia.java"
+},
+{
+"es": "LA BALIZA SUBE HACIA EL CIELO DE TALASSA",
+"f": "Historia.java"
+},
+{
+"es": "LA MADRE DEL LATIDO",
+"f": "Historia.java"
+},
+{
+"es": "LA PETREL",
+"f": "Historia.java"
+},
+{
+"es": "La Rémora solo llega con el módulo de profundidad.",
+"f": "Historia.java"
+},
+{
+"es": "La caja negra marca tres piedras talladas: en los",
+"f": "Historia.java"
+},
+{
+"es": "La cápsula de embarque está abierta. Si subes, vuelves a",
+"f": "Historia.java"
+},
+{
+"es": "La cápsula sube entre burbujas. Por la ventanilla ves",
+"f": "Historia.java"
+},
+{
+"es": "La llave canta. Los tentáculos de la Madre se detienen,",
+"f": "Historia.java"
+},
+{
+"es": "La radiación del reactor te quemaría: necesitas el traje pesado",
+"f": "Historia.java"
+},
+{
+"es": "La radio está muda: el maremoto fundió el módulo.",
+"f": "Historia.java"
+},
+{
+"es": "Las grietas queman de radiación: fabrica el traje",
+"f": "Historia.java"
+},
+{
+"es": "Lleva la llave de resonancia a la Madre del Latido",
+"f": "Historia.java"
+},
+{
+"es": "Lo has hecho. Todo el cráter brilla. Hemos dejado una",
+"f": "Historia.java"
+},
+{
+"es": "Los colosos eran sus voces. La llave puede calmarla.",
+"f": "Historia.java"
+},
+{
+"es": "Los glifos se encienden al tocar el altar y el diapasón",
+"f": "Historia.java"
+},
+{
+"es": "Los tres fragmentos vibran juntos, pero no basta:",
+"f": "Historia.java"
+},
+{
+"es": "Madre del Latido",
+"f": "Historia.java"
+},
+{
+"es": "Misión cumplida. Vuelve a la cápsula: radio",
+"f": "Historia.java"
+},
+{
+"es": "Módulo Tetis",
+"f": "Historia.java"
+},
+{
+"es": "Módulo de baliza recibido. Falta energía.",
+"f": "Historia.java"
+},
+{
+"es": "Necesitas el cuchillo para desprender el cristal",
+"f": "Historia.java"
+},
+{
+"es": "Necesitas la llave de resonancia del Santuario",
+"f": "Historia.java"
+},
+{
+"es": "Necesitas un sensor sísmico (fabricador, pestaña MISIÓN)",
+"f": "Historia.java"
+},
+{
+"es": "NÚCLEO - Nave de rescate Petrel",
+"f": "Historia.java"
+},
+{
+"es": "NÚCLEO - Sistema de la Halcyon",
+"f": "Historia.java"
+},
+{
+"es": "NÚCLEO - sin señal",
+"f": "Historia.java"
+},
+{
+"es": "Núcleo aceptado. Para sintonizar la baliza hace falta",
+"f": "Historia.java"
+},
+{
+"es": "Okafor lo sabía. Apágalo (traje pesado o el Batel).",
+"f": "Historia.java"
+},
+{
+"es": "Pecio Albatros",
+"f": "Historia.java"
+},
+{
+"es": "Pero su brillo es débil, y bajo las grietas algo",
+"f": "Historia.java"
+},
+{
+"es": "Piedra de glifo",
+"f": "Historia.java"
+},
+{
+"es": "Piedra de glifo (arrecife)",
+"f": "Historia.java"
+},
+{
+"es": "Piedra de glifo (cañones)",
+"f": "Historia.java"
+},
+{
+"es": "Piedra de glifo (grietas)",
+"f": "Historia.java"
+},
+{
+"es": "Piedra de glifo (vacía)",
+"f": "Historia.java"
+},
+{
+"es": "Primer sensor en línea. El segundo, en la llanura",
+"f": "Historia.java"
+},
+{
+"es": "Punto sísmico A",
+"f": "Historia.java"
+},
+{
+"es": "Punto sísmico B",
+"f": "Historia.java"
+},
+{
+"es": "Reactor de la Halcyon",
+"f": "Historia.java"
+},
+{
+"es": "Recupera el núcleo del módulo Tetis (praderas de arena)",
+"f": "Historia.java"
+},
+{
+"es": "Repara la radio del módulo (kit de reparación)",
+"f": "Historia.java"
+},
+{
+"es": "Santuario",
+"f": "Historia.java"
+},
+{
+"es": "Santuario de los antiguos",
+"f": "Historia.java"
+},
+{
+"es": "Sensor sísmico funcionando",
+"f": "Historia.java"
+},
+{
+"es": "Si te quedas, el cráter guardará su secreto, y tú con él.",
+"f": "Historia.java"
+},
+{
+"es": "Sobre el altar, un diapasón de hueso vibra con tus glifos.",
+"f": "Historia.java"
+},
+{
+"es": "Soplas por la boca del cráneo y los tubos de hueso cantan.",
+"f": "Historia.java"
+},
+{
+"es": "Talassa respira. Sigue explorando",
+"f": "Historia.java"
+},
+{
+"es": "Tenemos tu baliza. Somos la segunda nave: la Albatros",
+"f": "Historia.java"
+},
+{
+"es": "Triangulado... y los dos sensores apuntan a la",
+"f": "Historia.java"
+},
+{
+"es": "Tus notas viajan contigo. Alguien, algún día, volverá.",
+"f": "Historia.java"
+},
+{
+"es": "Un fragmento. El siguiente, en las grietas termales.",
+"f": "Historia.java"
+},
+{
+"es": "Una columna de luz atraviesa las nubes. La radio responde:",
+"f": "Historia.java"
+},
+{
+"es": "Ve a la boya de la Petrel (llanura exterior, en la superficie)",
+"f": "Historia.java"
+},
+{
+"es": "Ves a los colosos llevar el canto de la Madre de un borde",
+"f": "Historia.java"
+},
+{
+"es": "Ves la Petrel alejarse hasta ser una estrella más.",
+"f": "Historia.java"
+},
+{
+"es": "Vuelve a la cápsula y escucha la radio",
+"f": "Historia.java"
+},
+{
+"es": "[] Abrir el Contenedor 7",
+"f": "Historia.java"
+},
+{
+"es": "[] Bajar las barras de control",
+"f": "Historia.java"
+},
+{
+"es": "[] Buscar en el módulo Tetis",
+"f": "Historia.java"
+},
+{
+"es": "[] Colocar el sensor sísmico",
+"f": "Historia.java"
+},
+{
+"es": "[] Colocar los fragmentos y el diapasón",
+"f": "Historia.java"
+},
+{
+"es": "[] Desprender el fragmento de glifo",
+"f": "Historia.java"
+},
+{
+"es": "[] Extraer el cristal",
+"f": "Historia.java"
+},
+{
+"es": "[] Soplar por el órgano de los colosos",
+"f": "Historia.java"
+},
+{
+"es": "[] Subir a la cápsula de la Petrel",
+"f": "Historia.java"
+},
+{
+"es": "[] Usar la llave de resonancia",
+"f": "Historia.java"
+},
+{
+"es": "al otro del cráter. Cuando murieron, el canto se rompió.",
+"f": "Historia.java"
+},
+{
+"es": "bajo la fosa, a más de 800 m: ni la Rémora ni tu traje",
+"f": "Historia.java"
+},
+{
+"es": "bajo las grietas termales: el reactor de la Halcyon.",
+"f": "Historia.java"
+},
+{
+"es": "boya en la superficie de la llanura exterior.",
+"f": "Historia.java"
+},
+{
+"es": "casa, y tus datos sobre la Madre llegarán a la flota,",
+"f": "Historia.java"
+},
+{
+"es": "cañones, en las grietas termales y en el arrecife.",
+"f": "Historia.java"
+},
+{
+"es": "como si algo, muy abajo, también hubiera escuchado.",
+"f": "Historia.java"
+},
+{
+"es": "convirtieron el cráneo de un coloso en un instrumento.",
+"f": "Historia.java"
+},
+{
+"es": "de arena con su núcleo intacto. Algo vive bajo la arena:",
+"f": "Historia.java"
+},
+{
+"es": "de pueblos que cantaban para calmarlas.",
+"f": "Historia.java"
+},
+{
+"es": "el Latido limpio: lento, hondo, sano. La Madre contesta",
+"f": "Historia.java"
+},
+{
+"es": "el cráter encenderse una última vez, como un adiós.",
+"f": "Historia.java"
+},
+{
+"es": "emite desde el bosque de algas. Señal en el radar.",
+"f": "Historia.java"
+},
+{
+"es": "era rabia: era dolor. Algo sigue cantando desafinado",
+"f": "Historia.java"
+},
+{
+"es": "exterior: allí cayó la Albatros.",
+"f": "Historia.java"
+},
+{
+"es": "fabricador y lánzala desde la superficie (PDA, X).",
+"f": "Historia.java"
+},
+{
+"es": "flota. Si te quedas... nadie sabrá que esto existe.",
+"f": "Historia.java"
+},
+{
+"es": "les da voz. Imágenes de criaturas enormes que duermen,",
+"f": "Historia.java"
+},
+{
+"es": "les falta una voz. Al norte, en el osario, los antiguos",
+"f": "Historia.java"
+},
+{
+"es": "ligero (visor de cristal plomado del arrecife).",
+"f": "Historia.java"
+},
+{
+"es": "llanura exterior (cerámica: azufre de la meseta).",
+"f": "Historia.java"
+},
+{
+"es": "llenaba las grietas se apaga... y por primera vez oyes",
+"f": "Historia.java"
+},
+{
+"es": "lo aguantan. Fabrica el Batel: marfil del osario y",
+"f": "Historia.java"
+},
+{
+"es": "mientras ese pulso sacuda el mar cada 41 minutos.",
+"f": "Historia.java"
+},
+{
+"es": "nada sobre la hierba.",
+"f": "Historia.java"
+},
+{
+"es": "no te separes del fondo.",
+"f": "Historia.java"
+},
+{
+"es": "pero bajo tus pies el Latido cambia de ritmo,",
+"f": "Historia.java"
+},
+{
+"es": "puente del pecio. Entra y léela.",
+"f": "Historia.java"
+},
+{
+"es": "que vendrá a estudiarla... o a desmontarla.",
+"f": "Historia.java"
+},
+{
+"es": "sigue sonando, metálico y desafinado.",
+"f": "Historia.java"
+},
+{
+"es": "su luz se vuelve lenta... y el pulso cesa.",
+"f": "Historia.java"
+},
+{
+"es": "templo: hicieron una cuna. El Latido es el corazón de",
+"f": "Historia.java"
+},
+{
+"es": "un cristal resonante del arrecife de cristal (130 m).",
+"f": "Historia.java"
+},
+{
+"es": "una criatura que duerme bajo la fosa: la Madre.",
+"f": "Historia.java"
+},
+{
+"es": "una segunda nave, la Petrel, viene en camino...",
+"f": "Historia.java"
+},
+{
+"es": "uranio de las grietas termales.",
+"f": "Historia.java"
+},
+{
+"es": "vacío, en la fosa. Algo enorme patrulla ese borde:",
+"f": "Historia.java"
+},
+{
+"es": "vino antes que nosotros y no volvió. No bajaremos",
+"f": "Historia.java"
+},
+{
+"es": "vuelven a cantar, y tú aprendes su canción.",
+"f": "Historia.java"
+},
+{
+"es": "y todo el cráter se enciende de luz.",
+"f": "Historia.java"
+},
+{
+"es": "Órgano de los colosos",
+"f": "Historia.java"
+},
+{
+"es": "Abatiste al chillón de cañón",
+"f": "Hostiles.java"
+},
+{
+"es": "Abatiste al rondador abisal",
+"f": "Hostiles.java"
+},
+{
+"es": "Abatiste un aguijonero",
+"f": "Hostiles.java"
+},
+{
+"es": "Ahuyentaste al tintero",
+"f": "Hostiles.java"
+},
+{
+"es": "Cortaste la medusa rayo, pero te dio calambre",
+"f": "Hostiles.java"
+},
+{
+"es": "Cuchillazo! El chillón huye",
+"f": "Hostiles.java"
+},
+{
+"es": "Cuchillazo! El rondador se repliega",
+"f": "Hostiles.java"
+},
+{
+"es": "Descarga de una medusa rayo: aturdido",
+"f": "Hostiles.java"
+},
+{
+"es": "La bomba de azufre revienta lejos de ti",
+"f": "Hostiles.java"
+},
+{
+"es": "La bomba de azufre te estalla en la cara!",
+"f": "Hostiles.java"
+},
+{
+"es": "La medusa rayo chisporrotea al cortarla",
+"f": "Hostiles.java"
+},
+{
+"es": "Te alcanzó la explosión de una bomba de azufre",
+"f": "Hostiles.java"
+},
+{
+"es": "Te mordió un chillón de cañón",
+"f": "Hostiles.java"
+},
+{
+"es": "Te mordió un rondador abisal",
+"f": "Hostiles.java"
+},
+{
+"es": "Te pico un aguijonero: veneno",
+"f": "Hostiles.java"
+},
+{
+"es": "Un aguijonero choca contra el casco",
+"f": "Hostiles.java"
+},
+{
+"es": "Un chillido te desorienta!",
+"f": "Hostiles.java"
+},
+{
+"es": "Una bomba de azufre se hincha: aléjate!",
+"f": "Hostiles.java"
+},
+{
+"es": "aguijonero",
+"f": "Hostiles.java"
+},
+{
+"es": "bomba_azufre",
+"f": "Hostiles.java"
+},
+{
+"es": "chillon",
+"f": "Hostiles.java"
+},
+{
+"es": "medusa_rayo",
+"f": "Hostiles.java"
+},
+{
+"es": "rondador",
+"f": "Hostiles.java"
+},
+{
+"es": "(START)",
+"f": "Iconos.java"
+},
+{
+"es": "START",
+"f": "Iconos.java"
+},
+{
+"es": "(L) encender/apagar (gasta batería)",
+"f": "Inventario.java"
+},
+{
+"es": "+20 comida, +12 agua",
+"f": "Inventario.java"
+},
+{
+"es": "+20 comida, +16 agua",
+"f": "Inventario.java"
+},
+{
+"es": "+20 comida, +4 agua",
+"f": "Inventario.java"
+},
+{
+"es": "+22 comida, +6 salud",
+"f": "Inventario.java"
+},
+{
+"es": "+25 comida, +25 agua",
+"f": "Inventario.java"
+},
+{
+"es": "+28 comida (ya no pican)",
+"f": "Inventario.java"
+},
+{
+"es": "+28 comida, +2 agua",
+"f": "Inventario.java"
+},
+{
+"es": "+30 agua",
+"f": "Inventario.java"
+},
+{
+"es": "+30 comida",
+"f": "Inventario.java"
+},
+{
+"es": "+50 salud (PDA, X)",
+"f": "Inventario.java"
+},
+{
+"es": "-70% radiación: visor de plomo, traje de biopolímero",
+"f": "Inventario.java"
+},
+{
+"es": "-95% radiación: placas de marfil y forro de plomo",
+"f": "Inventario.java"
+},
+{
+"es": "10 virotes (el arpón gasta uno por disparo)",
+"f": "Inventario.java"
+},
+{
+"es": "120 s de oxígeno (coral del errante)",
+"f": "Inventario.java"
+},
+{
+"es": "250 m: transductor de cristal plomado del arrecife",
+"f": "Inventario.java"
+},
+{
+"es": "450 m (el osario): refuerzo de cerámica y aleación",
+"f": "Inventario.java"
+},
+{
+"es": "48 espacios en la mochila",
+"f": "Inventario.java"
+},
+{
+"es": "75 s de oxígeno",
+"f": "Inventario.java"
+},
+{
+"es": "900 m: casco de marfil, reactor de uranio, blindado contra la radiación",
+"f": "Inventario.java"
+},
+{
+"es": "Agua",
+"f": "Inventario.java"
+},
+{
+"es": "Agua filtrada",
+"f": "Inventario.java"
+},
+{
+"es": "Aleación",
+"f": "Inventario.java"
+},
+{
+"es": "Aleación de titanio",
+"f": "Inventario.java"
+},
+{
+"es": "Aletas",
+"f": "Inventario.java"
+},
+{
+"es": "Antídoto",
+"f": "Inventario.java"
+},
+{
+"es": "Arpón",
+"f": "Inventario.java"
+},
+{
+"es": "Azufre",
+"f": "Inventario.java"
+},
+{
+"es": "Baliza",
+"f": "Inventario.java"
+},
+{
+"es": "Baliza de rescate",
+"f": "Inventario.java"
+},
+{
+"es": "Baliza de señal",
+"f": "Inventario.java"
+},
+{
+"es": "Baliza señal",
+"f": "Inventario.java"
+},
+{
+"es": "Batel (submarino de gran profundidad)",
+"f": "Inventario.java"
+},
+{
+"es": "Batería",
+"f": "Inventario.java"
+},
+{
+"es": "Bengala",
+"f": "Inventario.java"
+},
+{
+"es": "Biopolímero",
+"f": "Inventario.java"
+},
+{
+"es": "Blindaje anti-radiación (Rémora)",
+"f": "Inventario.java"
+},
+{
+"es": "Botiquín",
+"f": "Inventario.java"
+},
+{
+"es": "Boya",
+"f": "Inventario.java"
+},
+{
+"es": "Boya de emergencia",
+"f": "Inventario.java"
+},
+{
+"es": "Bulbo",
+"f": "Inventario.java"
+},
+{
+"es": "Bulbo de alga",
+"f": "Inventario.java"
+},
+{
+"es": "COMPONENTES",
+"f": "Inventario.java"
+},
+{
+"es": "Cab.cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Caballito",
+"f": "Inventario.java"
+},
+{
+"es": "Caballito cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Caballito crudo",
+"f": "Inventario.java"
+},
+{
+"es": "Cable",
+"f": "Inventario.java"
+},
+{
+"es": "Cable de cobre",
+"f": "Inventario.java"
+},
+{
+"es": "Cam.asados",
+"f": "Inventario.java"
+},
+{
+"es": "Camarones",
+"f": "Inventario.java"
+},
+{
+"es": "Camarones asados",
+"f": "Inventario.java"
+},
+{
+"es": "Can.cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Candil",
+"f": "Inventario.java"
+},
+{
+"es": "Candil cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Car.cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Caracol",
+"f": "Inventario.java"
+},
+{
+"es": "Caracol cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Cerámica",
+"f": "Inventario.java"
+},
+{
+"es": "Circuito",
+"f": "Inventario.java"
+},
+{
+"es": "Cobre",
+"f": "Inventario.java"
+},
+{
+"es": "Cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Condensador del arma",
+"f": "Inventario.java"
+},
+{
+"es": "Condensador del arma (vehículo)",
+"f": "Inventario.java"
+},
+{
+"es": "Coral",
+"f": "Inventario.java"
+},
+{
+"es": "Coral del errante",
+"f": "Inventario.java"
+},
+{
+"es": "Coral errante",
+"f": "Inventario.java"
+},
+{
+"es": "Cr.plomado",
+"f": "Inventario.java"
+},
+{
+"es": "Cr.resonante",
+"f": "Inventario.java"
+},
+{
+"es": "Cr.térmico",
+"f": "Inventario.java"
+},
+{
+"es": "Cristal plomado",
+"f": "Inventario.java"
+},
+{
+"es": "Cuarzo",
+"f": "Inventario.java"
+},
+{
+"es": "Cuchillo",
+"f": "Inventario.java"
+},
+{
+"es": "Cuerda",
+"f": "Inventario.java"
+},
+{
+"es": "Cuerda de fibra",
+"f": "Inventario.java"
+},
+{
+"es": "Célula U",
+"f": "Inventario.java"
+},
+{
+"es": "Célula de uranio",
+"f": "Inventario.java"
+},
+{
+"es": "Diapasón",
+"f": "Inventario.java"
+},
+{
+"es": "Diapasón de hueso",
+"f": "Inventario.java"
+},
+{
+"es": "Escáner de mano",
+"f": "Inventario.java"
+},
+{
+"es": "Escáner de radar",
+"f": "Inventario.java"
+},
+{
+"es": "Far.cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Farolillo cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Farolillo crudo",
+"f": "Inventario.java"
+},
+{
+"es": "Fibra",
+"f": "Inventario.java"
+},
+{
+"es": "Fibra de alga",
+"f": "Inventario.java"
+},
+{
+"es": "Fragmento",
+"f": "Inventario.java"
+},
+{
+"es": "Fragmento de glifo",
+"f": "Inventario.java"
+},
+{
+"es": "Fruto",
+"f": "Inventario.java"
+},
+{
+"es": "Fruto de lirio",
+"f": "Inventario.java"
+},
+{
+"es": "Granja de algas",
+"f": "Inventario.java"
+},
+{
+"es": "Granja de algas (base)",
+"f": "Inventario.java"
+},
+{
+"es": "HERRAMIENTAS",
+"f": "Inventario.java"
+},
+{
+"es": "Hongo",
+"f": "Inventario.java"
+},
+{
+"es": "Hábitat",
+"f": "Inventario.java"
+},
+{
+"es": "Impulsor de mano",
+"f": "Inventario.java"
+},
+{
+"es": "Kit",
+"f": "Inventario.java"
+},
+{
+"es": "Kit de reparación",
+"f": "Inventario.java"
+},
+{
+"es": "Laz.cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Lazofín cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Lazofín crudo",
+"f": "Inventario.java"
+},
+{
+"es": "Linterna",
+"f": "Inventario.java"
+},
+{
+"es": "Linterna mejorada",
+"f": "Inventario.java"
+},
+{
+"es": "Llave",
+"f": "Inventario.java"
+},
+{
+"es": "Llave de resonancia",
+"f": "Inventario.java"
+},
+{
+"es": "Lámina",
+"f": "Inventario.java"
+},
+{
+"es": "Lámina de titanio",
+"f": "Inventario.java"
+},
+{
+"es": "MISIÓN",
+"f": "Inventario.java"
+},
+{
+"es": "Marfil",
+"f": "Inventario.java"
+},
+{
+"es": "Marfil de coloso",
+"f": "Inventario.java"
+},
+{
+"es": "Mecanismo",
+"f": "Inventario.java"
+},
+{
+"es": "Mejora de linterna",
+"f": "Inventario.java"
+},
+{
+"es": "Mochila ampliada",
+"f": "Inventario.java"
+},
+{
+"es": "Muestra de coral",
+"f": "Inventario.java"
+},
+{
+"es": "Módulo",
+"f": "Inventario.java"
+},
+{
+"es": "Módulo de baliza",
+"f": "Inventario.java"
+},
+{
+"es": "Módulo de hábitat",
+"f": "Inventario.java"
+},
+{
+"es": "Módulo de profundidad",
+"f": "Inventario.java"
+},
+{
+"es": "Módulo de profundidad (Rémora)",
+"f": "Inventario.java"
+},
+{
+"es": "Núcleo",
+"f": "Inventario.java"
+},
+{
+"es": "Núcleo de energía",
+"f": "Inventario.java"
+},
+{
+"es": "Pez",
+"f": "Inventario.java"
+},
+{
+"es": "Pez cocido",
+"f": "Inventario.java"
+},
+{
+"es": "Pez crudo",
+"f": "Inventario.java"
+},
+{
+"es": "Pilas de uranio",
+"f": "Inventario.java"
+},
+{
+"es": "Pilas de uranio (herramientas)",
+"f": "Inventario.java"
+},
+{
+"es": "Puntas de marfil",
+"f": "Inventario.java"
+},
+{
+"es": "Puntas de marfil (arpón)",
+"f": "Inventario.java"
+},
+{
+"es": "Rémora (minisubmarino)",
+"f": "Inventario.java"
+},
+{
+"es": "SUPERVIVENCIA",
+"f": "Inventario.java"
+},
+{
+"es": "Sala de recarga",
+"f": "Inventario.java"
+},
+{
+"es": "Sala de recarga (base)",
+"f": "Inventario.java"
+},
+{
+"es": "Sensor",
+"f": "Inventario.java"
+},
+{
+"es": "Sensor sísmico",
+"f": "Inventario.java"
+},
+{
+"es": "Soldador",
+"f": "Inventario.java"
+},
+{
+"es": "Sonar de largo alcance",
+"f": "Inventario.java"
+},
+{
+"es": "Sopa",
+"f": "Inventario.java"
+},
+{
+"es": "Sopa de algas",
+"f": "Inventario.java"
+},
+{
+"es": "Tanque de O2 mejorado",
+"f": "Inventario.java"
+},
+{
+"es": "Tanque de coral",
+"f": "Inventario.java"
+},
+{
+"es": "Titanio",
+"f": "Inventario.java"
+},
+{
+"es": "Traje anti-radiación ligero",
+"f": "Inventario.java"
+},
+{
+"es": "Traje anti-radiación pesado",
+"f": "Inventario.java"
+},
+{
+"es": "Turbo de la Rémora",
+"f": "Inventario.java"
+},
+{
+"es": "Uranio",
+"f": "Inventario.java"
+},
+{
+"es": "VEHÍC./BASE",
+"f": "Inventario.java"
+},
+{
+"es": "Vara de descarga",
+"f": "Inventario.java"
+},
+{
+"es": "Vidrio",
+"f": "Inventario.java"
+},
+{
+"es": "Virotes",
+"f": "Inventario.java"
+},
+{
+"es": "Virotes de arpón",
+"f": "Inventario.java"
+},
+{
+"es": "arco eléctrico para el casco; visor de cristal plomado",
+"f": "Inventario.java"
+},
+{
+"es": "arma a distancia: dispara con [] (recarga 1,3 s)",
+"f": "Inventario.java"
+},
+{
+"es": "arma eléctrica: cristal térmico y mango aislante de marfil",
+"f": "Inventario.java"
+},
+{
+"es": "componente",
+"f": "Inventario.java"
+},
+{
+"es": "componente (fibra del bosque + fruto de las praderas)",
+"f": "Inventario.java"
+},
+{
+"es": "con el traje anti-radiación",
+"f": "Inventario.java"
+},
+{
+"es": "con el traje anti-radiación (para sacar uranio)",
+"f": "Inventario.java"
+},
+{
+"es": "con la historia (acto I)",
+"f": "Inventario.java"
+},
+{
+"es": "con la historia (acto II)",
+"f": "Inventario.java"
+},
+{
+"es": "con la historia (acto III)",
+"f": "Inventario.java"
+},
+{
+"es": "con la historia (el osario)",
+"f": "Inventario.java"
+},
+{
+"es": "corta coral y algas, ataca",
+"f": "Inventario.java"
+},
+{
+"es": "cuando tengas el arpón",
+"f": "Inventario.java"
+},
+{
+"es": "cuando tengas la Rémora",
+"f": "Inventario.java"
+},
+{
+"es": "cura veneno, quemaduras, sangrado e intoxicación",
+"f": "Inventario.java"
+},
+{
+"es": "después del traje ligero",
+"f": "Inventario.java"
+},
+{
+"es": "el arpón hace el doble de daño (marfil de coloso)",
+"f": "Inventario.java"
+},
+{
+"es": "el casco de la Rémora aguanta la radiación",
+"f": "Inventario.java"
+},
+{
+"es": "engranajes de aleación movidos por un circuito",
+"f": "Inventario.java"
+},
+{
+"es": "la Rémora va un 30% más rápido",
+"f": "Inventario.java"
+},
+{
+"es": "la onda / el resonador cargan un 40% antes",
+"f": "Inventario.java"
+},
+{
+"es": "las herramientas gastan la mitad de batería",
+"f": "Inventario.java"
+},
+{
+"es": "lente de ópalo: haz más ancho y fuerte, batería más larga",
+"f": "Inventario.java"
+},
+{
+"es": "luz que lanzas (en la mano: R)",
+"f": "Inventario.java"
+},
+{
+"es": "lánzala desde la superficie (PDA)",
+"f": "Inventario.java"
+},
+{
+"es": "marca un sitio en la brujula y el mapa (PDA)",
+"f": "Inventario.java"
+},
+{
+"es": "mide el Latido: carcasa de cerámica",
+"f": "Inventario.java"
+},
+{
+"es": "módulo de la base: cristal térmico como fuente de calor",
+"f": "Inventario.java"
+},
+{
+"es": "módulo de la base: semillas de lirio, cultiva bulbos y agua",
+"f": "Inventario.java"
+},
+{
+"es": "nadas muy rápido (en la mano: R)",
+"f": "Inventario.java"
+},
+{
+"es": "nadas un 30% más rápido",
+"f": "Inventario.java"
+},
+{
+"es": "pila de agua de mar: electrodos de cobre y titanio",
+"f": "Inventario.java"
+},
+{
+"es": "pistas de cobre sobre una placa de vidrio",
+"f": "Inventario.java"
+},
+{
+"es": "radar en el visor (criaturas y señales)",
+"f": "Inventario.java"
+},
+{
+"es": "registra fauna y flora (en la mano: L)",
+"f": "Inventario.java"
+},
+{
+"es": "repara la radio; parchea la Rémora (+20%)",
+"f": "Inventario.java"
+},
+{
+"es": "sílice cocida con azufre de la meseta: aguanta calor y presión",
+"f": "Inventario.java"
+},
+{
+"es": "te sube rápido a la superficie (PDA, X)",
+"f": "Inventario.java"
+},
+{
+"es": "titanio fundido con cobre: más duro",
+"f": "Inventario.java"
+},
+{
+"es": "tu base: colócala desde la PDA (X)",
+"f": "Inventario.java"
+},
+{
+"es": "uranio sellado en cerámica: energía para mucho tiempo",
+"f": "Inventario.java"
+},
+{
+"es": "vehículo: rápido, con aire, hasta 300 m",
+"f": "Inventario.java"
+},
+{
+"es": "Ópalo",
+"f": "Inventario.java"
+},
+{
+"es": "Cargando el océano...",
+"f": "Juego.java"
+},
+{
+"es": "Continuar",
+"f": "Juego.java"
+},
+{
+"es": "Nueva partida",
+"f": "Juego.java"
+},
+{
+"es": "Supervivencia en el océano de Talassa",
+"f": "Juego.java"
+},
+{
+"es": "cargando",
+"f": "Juego.java"
+},
+{
+"es": "cápsula",
+"f": "Juego.java"
+},
+{
+"es": "galería",
+"f": "Juego.java"
+},
+{
+"es": "jugando",
+"f": "Juego.java"
+},
+{
+"es": "título",
+"f": "Juego.java"
+},
+{
+"es": "Base",
+"f": "Mapa.java"
+},
+{
+"es": "Lugares encontrados",
+"f": "Mapa.java"
+},
+{
+"es": "MAPA DEL CRÁTER   explorado ",
+"f": "Mapa.java"
+},
+{
+"es": "Norte arriba     (O) volver",
+"f": "Mapa.java"
+},
+{
+"es": "Rémora",
+"f": "Mapa.java"
+},
+{
+"es": "Señal de la misión",
+"f": "Mapa.java"
+},
+{
+"es": "Tus balizas de señal",
+"f": "Mapa.java"
+},
+{
+"es": "Zona: ",
+"f": "Mapa.java"
+},
+{
+"es": " objetos, ",
+"f": "Mundo.java"
+},
+{
+"es": " recursos",
+"f": "Mundo.java"
+},
+{
+"es": ") listo (3 fases, 1 por frame) en ",
+"f": "Mundo.java"
+},
+{
+"es": "Arrecife de cristal",
+"f": "Mundo.java"
+},
+{
+"es": "Bajíos",
+"f": "Mundo.java"
+},
+{
+"es": "Bosque de algas",
+"f": "Mundo.java"
+},
+{
+"es": "Cañones",
+"f": "Mundo.java"
+},
+{
+"es": "Fosa abisal",
+"f": "Mundo.java"
+},
+{
+"es": "Grietas termales",
+"f": "Mundo.java"
+},
+{
+"es": "Llanura exterior",
+"f": "Mundo.java"
+},
+{
+"es": "Meseta roja",
+"f": "Mundo.java"
+},
+{
+"es": "Osario de los colosos",
+"f": "Mundo.java"
+},
+{
+"es": "Praderas de arena",
+"f": "Mundo.java"
+},
+{
+"es": "Vacío",
+"f": "Mundo.java"
+},
+{
+"es": "resto:",
+"f": "Mundo.java"
+},
+{
+"es": "abisal_opciones",
+"f": "Opciones.java"
+},
+{
+"es": "  (bloqueado)",
+"f": "Partida.java"
+},
+{
+"es": "  (hecho)",
+"f": "Partida.java"
+},
+{
+"es": "  - granja creciendo",
+"f": "Partida.java"
+},
+{
+"es": "  - granja: ",
+"f": "Partida.java"
+},
+{
+"es": "  - listo",
+"f": "Partida.java"
+},
+{
+"es": "  - recarga",
+"f": "Partida.java"
+},
+{
+"es": " (L para usar)",
+"f": "Partida.java"
+},
+{
+"es": " (bestiario en la PDA, L)",
+"f": "Partida.java"
+},
+{
+"es": " (bulbos y agua)",
+"f": "Partida.java"
+},
+{
+"es": " (casco -",
+"f": "Partida.java"
+},
+{
+"es": " (en la mano: L para usar)",
+"f": "Partida.java"
+},
+{
+"es": " alcanzados",
+"f": "Partida.java"
+},
+{
+"es": " balizas puestas: recoge alguna",
+"f": "Partida.java"
+},
+{
+"es": " colocada",
+"f": "Partida.java"
+},
+{
+"es": " cosecha",
+"f": "Partida.java"
+},
+{
+"es": " criaturas aturdidas",
+"f": "Partida.java"
+},
+{
+"es": " fps  ",
+"f": "Partida.java"
+},
+{
+"es": " lista",
+"f": "Partida.java"
+},
+{
+"es": " m; el traje pesado aguanta más)",
+"f": "Partida.java"
+},
+{
+"es": " ms (logica ",
+"f": "Partida.java"
+},
+{
+"es": " ms, asignado ",
+"f": "Partida.java"
+},
+{
+"es": " ms, pausa max ",
+"f": "Partida.java"
+},
+{
+"es": " peces ",
+"f": "Partida.java"
+},
+{
+"es": " quedan)",
+"f": "Partida.java"
+},
+{
+"es": " veces, ",
+"f": "Partida.java"
+},
+{
+"es": " vis ",
+"f": "Partida.java"
+},
+{
+"es": " ya los tienes. Busca en otra zona.",
+"f": "Partida.java"
+},
+{
+"es": " | subir:",
+"f": "Partida.java"
+},
+{
+"es": "% (el soldador lo repara del todo)",
+"f": "Partida.java"
+},
+{
+"es": "(L) (mantener) escanear",
+"f": "Partida.java"
+},
+{
+"es": "(L) (mantener) impulsor",
+"f": "Partida.java"
+},
+{
+"es": "(L) (mantener) soldar la Rémora",
+"f": "Partida.java"
+},
+{
+"es": "(L) apagar linterna",
+"f": "Partida.java"
+},
+{
+"es": "(L) encender linterna",
+"f": "Partida.java"
+},
+{
+"es": "(L) inflar boya (x",
+"f": "Partida.java"
+},
+{
+"es": "(L) lanzar bengala (x",
+"f": "Partida.java"
+},
+{
+"es": "(L) linterna  [] usar  /\\\\ PDA",
+"f": "Partida.java"
+},
+{
+"es": "(L)/(R) pestañas  (X) fabricar  (O) salir",
+"f": "Partida.java"
+},
+{
+"es": "(R) arma  [] salir  (L) faros",
+"f": "Partida.java"
+},
+{
+"es": "(R) onda",
+"f": "Partida.java"
+},
+{
+"es": "(R) resonador",
+"f": "Partida.java"
+},
+{
+"es": "(X) / (O) cerrar   <- -> otros registros",
+"f": "Partida.java"
+},
+{
+"es": "), frames lentos ",
+"f": "Partida.java"
+},
+{
+"es": "+1 Coral del errante",
+"f": "Partida.java"
+},
+{
+"es": ", +1 Bulbo de alga",
+"f": "Partida.java"
+},
+{
+"es": ", esperar GPU+vsync ",
+"f": "Partida.java"
+},
+{
+"es": ", malla ",
+"f": "Partida.java"
+},
+{
+"es": ", objetos ",
+"f": "Partida.java"
+},
+{
+"es": ", peces ",
+"f": "Partida.java"
+},
+{
+"es": ", pos ",
+"f": "Partida.java"
+},
+{
+"es": ", subir ",
+"f": "Partida.java"
+},
+{
+"es": ", tris ",
+"f": "Partida.java"
+},
+{
+"es": ", trozos ",
+"f": "Partida.java"
+},
+{
+"es": ", trozos construidos ",
+"f": "Partida.java"
+},
+{
+"es": ". Entra ([]) para recogerla",
+"f": "Partida.java"
+},
+{
+"es": ": su contenido esta en tu mochila",
+"f": "Partida.java"
+},
+{
+"es": "<- -> elegir zona, X viajar",
+"f": "Partida.java"
+},
+{
+"es": "A bordo de la Rémora. (R) onda de presión  [] salir",
+"f": "Partida.java"
+},
+{
+"es": "A bordo del Batel. (R) resonador  [] salir",
+"f": "Partida.java"
+},
+{
+"es": "AGU",
+"f": "Partida.java"
+},
+{
+"es": "ARPÓN",
+"f": "Partida.java"
+},
+{
+"es": "ATURDIDO",
+"f": "Partida.java"
+},
+{
+"es": "Abatiste un ",
+"f": "Partida.java"
+},
+{
+"es": "Abre la PDA con /\\\\: inventario, comida, agua y la misión",
+"f": "Partida.java"
+},
+{
+"es": "Acércate a la Rémora para soldar el casco",
+"f": "Partida.java"
+},
+{
+"es": "Algo caza allí de día, transparente como el agua.",
+"f": "Partida.java"
+},
+{
+"es": "Algo late bajo la fosa. Lo llamo el Latido.",
+"f": "Partida.java"
+},
+{
+"es": "Amanece en Talassa.",
+"f": "Partida.java"
+},
+{
+"es": "Anochece. La linterna sera útil.",
+"f": "Partida.java"
+},
+{
+"es": "Antídoto: veneno, quemaduras, sangrado e intoxicación curados",
+"f": "Partida.java"
+},
+{
+"es": "Arpón! El ",
+"f": "Partida.java"
+},
+{
+"es": "Atrapaste: ",
+"f": "Partida.java"
+},
+{
+"es": "Aún no has encontrado registros (busca restos de la estación)",
+"f": "Partida.java"
+},
+{
+"es": "BATEL",
+"f": "Partida.java"
+},
+{
+"es": "BATERÍA ",
+"f": "Partida.java"
+},
+{
+"es": "Baliza de señal ",
+"f": "Partida.java"
+},
+{
+"es": "Base construida. [] en la escotilla para entrar",
+"f": "Partida.java"
+},
+{
+"es": "Base trasladada aquí",
+"f": "Partida.java"
+},
+{
+"es": "Base: entra ([]) en la sala de recarga para curarte y reparar la Rémora",
+"f": "Partida.java"
+},
+{
+"es": "Base: la granja está creciendo (una cosecha cada 2 min y medio)",
+"f": "Partida.java"
+},
+{
+"es": "Base: la granja tiene ",
+"f": "Partida.java"
+},
+{
+"es": "Batería de la linterna agotada",
+"f": "Partida.java"
+},
+{
+"es": "Beber",
+"f": "Partida.java"
+},
+{
+"es": "Bebiste agua filtrada (+30 agua)",
+"f": "Partida.java"
+},
+{
+"es": "Bengala lanzada (",
+"f": "Partida.java"
+},
+{
+"es": "Bengalas",
+"f": "Partida.java"
+},
+{
+"es": "Bestiario",
+"f": "Partida.java"
+},
+{
+"es": "Boya inflada: subiendo!",
+"f": "Partida.java"
+},
+{
+"es": "CASCO ",
+"f": "Partida.java"
+},
+{
+"es": "COM",
+"f": "Partida.java"
+},
+{
+"es": "CRUCETA",
+"f": "Partida.java"
+},
+{
+"es": "CUARZO ",
+"f": "Partida.java"
+},
+{
+"es": "Caballito cocido (+20 comida, +12 agua)",
+"f": "Partida.java"
+},
+{
+"es": "Caballito crudo: respiras más lento (aire dura más, 60 s)",
+"f": "Partida.java"
+},
+{
+"es": "Caja de suministros:",
+"f": "Partida.java"
+},
+{
+"es": "Camarones asados (+28 comida)",
+"f": "Partida.java"
+},
+{
+"es": "Camarones igneos crudos: queman por dentro! (+16 comida)",
+"f": "Partida.java"
+},
+{
+"es": "Candil cocido (+22 comida, +6 salud)",
+"f": "Partida.java"
+},
+{
+"es": "Caracol cocido (+28 comida, +2 agua)",
+"f": "Partida.java"
+},
+{
+"es": "Caracol de duna: muy salado (+18 comida, -6 agua)",
+"f": "Partida.java"
+},
+{
+"es": "Casco de la Rémora crujiendo: sube a menos profundidad",
+"f": "Partida.java"
+},
+{
+"es": "Casco de la Rémora crítico!",
+"f": "Partida.java"
+},
+{
+"es": "Casco parcheado: ",
+"f": "Partida.java"
+},
+{
+"es": "Casco reparado: Rémora al 100%",
+"f": "Partida.java"
+},
+{
+"es": "Coloca el hábitat bajo el agua, a pie",
+"f": "Partida.java"
+},
+{
+"es": "Colocar aquí",
+"f": "Partida.java"
+},
+{
+"es": "Comer",
+"f": "Partida.java"
+},
+{
+"es": "Comiste un pez cocido (+30 comida)",
+"f": "Partida.java"
+},
+{
+"es": "Comiste un pez crudo (+14 comida, +4 agua)",
+"f": "Partida.java"
+},
+{
+"es": "Consola reanudada",
+"f": "Partida.java"
+},
+{
+"es": "Construir la Rémora",
+"f": "Partida.java"
+},
+{
+"es": "Cortar ",
+"f": "Partida.java"
+},
+{
+"es": "Creo que son partes de un mismo instrumento. Si se",
+"f": "Partida.java"
+},
+{
+"es": "Cruceta: girar y mirar. X nadar",
+"f": "Partida.java"
+},
+{
+"es": "Curar",
+"f": "Partida.java"
+},
+{
+"es": "CÁPSULA ",
+"f": "Partida.java"
+},
+{
+"es": "DEVLOG  ",
+"f": "Partida.java"
+},
+{
+"es": "De noche duerme. De noche se trabaja.",
+"f": "Partida.java"
+},
+{
+"es": "Demasiado cerca del módulo",
+"f": "Partida.java"
+},
+{
+"es": "Demasiado pescado crudo: intoxicado (mareos, controles invertidos)",
+"f": "Partida.java"
+},
+{
+"es": "Demasiado profundo para el hábitat (máximo 260 m)",
+"f": "Partida.java"
+},
+{
+"es": "Descarga!",
+"f": "Partida.java"
+},
+{
+"es": "Descarga! ",
+"f": "Partida.java"
+},
+{
+"es": "Descender a la fosa abisal (460 m)",
+"f": "Partida.java"
+},
+{
+"es": "Desde el aire la llanura parece muerta. No lo está:",
+"f": "Partida.java"
+},
+{
+"es": "Deshidratación: necesitabas agua",
+"f": "Partida.java"
+},
+{
+"es": "Despiertas junto al módulo. Perdiste parte del inventario.",
+"f": "Partida.java"
+},
+{
+"es": "Día 1. La estación Halcyon ha desaparecido. Sobrevive.",
+"f": "Partida.java"
+},
+{
+"es": "ENVENENADO",
+"f": "Partida.java"
+},
+{
+"es": "EQUIPO",
+"f": "Partida.java"
+},
+{
+"es": "Eco de datos ",
+"f": "Partida.java"
+},
+{
+"es": "Ecos de datos de la tripulación ",
+"f": "Partida.java"
+},
+{
+"es": "El O2 se gasta bajo el agua: sube a la superficie a respirar",
+"f": "Partida.java"
+},
+{
+"es": "El arpón abatió: ",
+"f": "Partida.java"
+},
+{
+"es": "El arrecife de cristal es sílice cargada de plomo:",
+"f": "Partida.java"
+},
+{
+"es": "El borde del vacío: aquí no hay fondo",
+"f": "Partida.java"
+},
+{
+"es": "El casco de la Rémora esta intacto",
+"f": "Partida.java"
+},
+{
+"es": "El casco de la Rémora se agrieta",
+"f": "Partida.java"
+},
+{
+"es": "El marfil de los colmillos aísla mejor que el plomo.",
+"f": "Partida.java"
+},
+{
+"es": "El módulo de repuesto iba en el contenedor 7, que cayó",
+"f": "Partida.java"
+},
+{
+"es": "El pastor de arena carga contra ti...",
+"f": "Partida.java"
+},
+{
+"es": "El reactor no explotó: se apagó solo cuando",
+"f": "Partida.java"
+},
+{
+"es": "El veneno acabo contigo",
+"f": "Partida.java"
+},
+{
+"es": "El ácido corroe tu traje: pierdes aire",
+"f": "Partida.java"
+},
+{
+"es": "En la mano: ",
+"f": "Partida.java"
+},
+{
+"es": "Encontré piezas de la Albatros a kilómetros del pecio.",
+"f": "Partida.java"
+},
+{
+"es": "Equipa el cuchillo (PDA, L)",
+"f": "Partida.java"
+},
+{
+"es": "Equipa el cuchillo (PDA, L) para cortar esto",
+"f": "Partida.java"
+},
+{
+"es": "Equipa el cuchillo (PDA, L) para cortar su coral",
+"f": "Partida.java"
+},
+{
+"es": "Equipa una herramienta con batería en la mano izquierda",
+"f": "Partida.java"
+},
+{
+"es": "Equipar en la mano der.",
+"f": "Partida.java"
+},
+{
+"es": "Equipar en la mano izq.",
+"f": "Partida.java"
+},
+{
+"es": "Es para la baliza: no se puede tirar",
+"f": "Partida.java"
+},
+{
+"es": "Esa herramienta ya está cargada",
+"f": "Partida.java"
+},
+{
+"es": "Escaneado: ",
+"f": "Partida.java"
+},
+{
+"es": "Escaneando...",
+"f": "Partida.java"
+},
+{
+"es": "FAROS ...",
+"f": "Partida.java"
+},
+{
+"es": "FAROS OFF",
+"f": "Partida.java"
+},
+{
+"es": "FAROS ON",
+"f": "Partida.java"
+},
+{
+"es": "Fabricado: ",
+"f": "Partida.java"
+},
+{
+"es": "Fabricado: Arpón (+10 virotes)",
+"f": "Partida.java"
+},
+{
+"es": "Fabricar un cuchillo",
+"f": "Partida.java"
+},
+{
+"es": "Fabricar una linterna",
+"f": "Partida.java"
+},
+{
+"es": "Faltan materiales: ",
+"f": "Partida.java"
+},
+{
+"es": "Farolillo cocido (+20 comida, +4 agua)",
+"f": "Partida.java"
+},
+{
+"es": "Farolillo crudo: tus ojos brillan... visión nocturna",
+"f": "Partida.java"
+},
+{
+"es": "Fruto de lirio (+6 comida, +12 agua)",
+"f": "Partida.java"
+},
+{
+"es": "Fuera hay radiación: sin traje antirradiación no puedes salir",
+"f": "Partida.java"
+},
+{
+"es": "Granja lista, pero la mochila esta llena",
+"f": "Partida.java"
+},
+{
+"es": "Granja: +",
+"f": "Partida.java"
+},
+{
+"es": "Guardar (mano izq.)",
+"f": "Partida.java"
+},
+{
+"es": "HAS PERDIDO EL CONOCIMIENTO",
+"f": "Partida.java"
+},
+{
+"es": "Hambre y sed",
+"f": "Partida.java"
+},
+{
+"es": "Has salido de la zona irradiada",
+"f": "Partida.java"
+},
+{
+"es": "He grabado el Latido durante semanas. No es ruido:",
+"f": "Partida.java"
+},
+{
+"es": "Herramienta pasiva: siempre funciona",
+"f": "Partida.java"
+},
+{
+"es": "Hongo de cueva: cura... pero todo da vueltas",
+"f": "Partida.java"
+},
+{
+"es": "INTOXICADO",
+"f": "Partida.java"
+},
+{
+"es": "Inanición: necesitabas comer",
+"f": "Partida.java"
+},
+{
+"es": "Junto al módulo hay cuarzo, titanio y cobre: recógelos con [] (cuchillo y linterna)",
+"f": "Partida.java"
+},
+{
+"es": "La Halcyon pidió ayuda y vinimos. Al cruzar",
+"f": "Partida.java"
+},
+{
+"es": "La Rémora se ha averiado! Repárala con un kit de reparación",
+"f": "Partida.java"
+},
+{
+"es": "La bengala se enciende bajo el agua",
+"f": "Partida.java"
+},
+{
+"es": "La boya solo sirve bajo el agua",
+"f": "Partida.java"
+},
+{
+"es": "La criatura queda aturdida",
+"f": "Partida.java"
+},
+{
+"es": "La medusa se revuelve contra ti...",
+"f": "Partida.java"
+},
+{
+"es": "La presión aplasta tu traje: sube (límite ",
+"f": "Partida.java"
+},
+{
+"es": "La radiación hace fallar la Rémora (blindaje: grietas termales)",
+"f": "Partida.java"
+},
+{
+"es": "La señal principal se fundió con la última sacudida.",
+"f": "Partida.java"
+},
+{
+"es": "La tortuga se gira y embiste...",
+"f": "Partida.java"
+},
+{
+"es": "La tortuga te golpeó con el caparazón",
+"f": "Partida.java"
+},
+{
+"es": "La vara no tiene batería (cambia la pila en la PDA)",
+"f": "Partida.java"
+},
+{
+"es": "La vejiga se esta rellenando (",
+"f": "Partida.java"
+},
+{
+"es": "Lanza la baliza desde la superficie",
+"f": "Partida.java"
+},
+{
+"es": "Lanzar (en la superficie)",
+"f": "Partida.java"
+},
+{
+"es": "Las piedras de glifo y el Latido comparten firma.",
+"f": "Partida.java"
+},
+{
+"es": "Las quemaduras acabaron contigo",
+"f": "Partida.java"
+},
+{
+"es": "Lazofín cocido (+20 comida, +16 agua)",
+"f": "Partida.java"
+},
+{
+"es": "Lazofín crudo: te sientes ágil (nadas más rápido, 45 s)",
+"f": "Partida.java"
+},
+{
+"es": "Lo que sea, es más grande que la nave.",
+"f": "Partida.java"
+},
+{
+"es": "Los chillones de los cañones cazan a ciegas: su",
+"f": "Partida.java"
+},
+{
+"es": "Los colosos vienen aquí a morir. Sus huesos están",
+"f": "Partida.java"
+},
+{
+"es": "Los cristales de la fosa vibran a la misma frecuencia",
+"f": "Partida.java"
+},
+{
+"es": "Los gigantes de arrecife no huyen de nosotros. Tienen",
+"f": "Partida.java"
+},
+{
+"es": "Los roehuesos salen de noche, en grupo. Si oyes crujir",
+"f": "Partida.java"
+},
+{
+"es": "Los sismos ya no son aleatorios. Los sensores del fondo",
+"f": "Partida.java"
+},
+{
+"es": "Los sonares la perdieron en dos segundos.",
+"f": "Partida.java"
+},
+{
+"es": "MAREADO",
+"f": "Partida.java"
+},
+{
+"es": "MISIÓN: ",
+"f": "Partida.java"
+},
+{
+"es": "Mano der: ",
+"f": "Partida.java"
+},
+{
+"es": "Mano derecha: ",
+"f": "Partida.java"
+},
+{
+"es": "Mano izq (L): ",
+"f": "Partida.java"
+},
+{
+"es": "Mano izquierda vacia: equipa algo desde la PDA",
+"f": "Partida.java"
+},
+{
+"es": "Mano libre",
+"f": "Partida.java"
+},
+{
+"es": "Mapa",
+"f": "Partida.java"
+},
+{
+"es": "Mejora instalada: ",
+"f": "Partida.java"
+},
+{
+"es": "Mensaje nuevo en la radio de la cápsula",
+"f": "Partida.java"
+},
+{
+"es": "Mira con el stick (o la cruceta) y nada con (X) hacia donde miras",
+"f": "Partida.java"
+},
+{
+"es": "Mirar con: ",
+"f": "Partida.java"
+},
+{
+"es": "Mochila ",
+"f": "Partida.java"
+},
+{
+"es": "Mochila llena: tira algo desde la PDA",
+"f": "Partida.java"
+},
+{
+"es": "Nadie... que nosotros conozcamos.",
+"f": "Partida.java"
+},
+{
+"es": "Necesitas el cuchillo para cortar su coral",
+"f": "Partida.java"
+},
+{
+"es": "Necesitas un cuchillo",
+"f": "Partida.java"
+},
+{
+"es": "Necesitas un cuchillo para cortar esto",
+"f": "Partida.java"
+},
+{
+"es": "No es un monstruo. Esta dormida... y nos escucha.",
+"f": "Partida.java"
+},
+{
+"es": "No hay ninguna señal activa",
+"f": "Partida.java"
+},
+{
+"es": "No queda nadie a quien rescatar. Dejamos circuitos y una",
+"f": "Partida.java"
+},
+{
+"es": "No se encontró un punto en ",
+"f": "Partida.java"
+},
+{
+"es": "No se estrelló contra el fondo: algo la arrastró por él.",
+"f": "Partida.java"
+},
+{
+"es": "Nuestros motores resonaban con ella. Por eso nos hundimos",
+"f": "Partida.java"
+},
+{
+"es": "OBJETIVOS   ",
+"f": "Partida.java"
+},
+{
+"es": "Onda de presión",
+"f": "Partida.java"
+},
+{
+"es": "Onda de presión recargando...",
+"f": "Partida.java"
+},
+{
+"es": "Onda de presión: ",
+"f": "Partida.java"
+},
+{
+"es": "Opciones",
+"f": "Partida.java"
+},
+{
+"es": "Ordeno evacuar a las cápsulas. La Halcyon no aguantara",
+"f": "Partida.java"
+},
+{
+"es": "Ordené apagar el reactor y nadie obedeció: sin él no",
+"f": "Partida.java"
+},
+{
+"es": "Oxígeno bajo. Sube a la superficie.",
+"f": "Partida.java"
+},
+{
+"es": "PAUSA",
+"f": "Partida.java"
+},
+{
+"es": "PROF ",
+"f": "Partida.java"
+},
+{
+"es": "PULMONES LENTOS",
+"f": "Partida.java"
+},
+{
+"es": "Parchear la Rémora",
+"f": "Partida.java"
+},
+{
+"es": "Partida cargada. Día ",
+"f": "Partida.java"
+},
+{
+"es": "Partida guardada automáticamente",
+"f": "Partida.java"
+},
+{
+"es": "Pez candil: reconfortante (+12 comida, +8 salud)",
+"f": "Partida.java"
+},
+{
+"es": "Pila cambiada: herramienta al 100%",
+"f": "Partida.java"
+},
+{
+"es": "Prohibido bajar al borde del vacío. Dos sondas",
+"f": "Partida.java"
+},
+{
+"es": "Prueba - adelantar 3 h (",
+"f": "Partida.java"
+},
+{
+"es": "Prueba - dar materiales y herramientas",
+"f": "Partida.java"
+},
+{
+"es": "Prueba - oxígeno infinito: ",
+"f": "Partida.java"
+},
+{
+"es": "Prueba - saltar misión (",
+"f": "Partida.java"
+},
+{
+"es": "Prueba - viajar a: < ",
+"f": "Partida.java"
+},
+{
+"es": "Prueba: materiales, herramientas y la Rémora",
+"f": "Partida.java"
+},
+{
+"es": "Prueba: misión ",
+"f": "Partida.java"
+},
+{
+"es": "Pulsa X para despertar en el módulo",
+"f": "Partida.java"
+},
+{
+"es": "Páginas",
+"f": "Partida.java"
+},
+{
+"es": "QUEMADURAS",
+"f": "Partida.java"
+},
+{
+"es": "RADIACIÓN ",
+"f": "Partida.java"
+},
+{
+"es": "RECURSOS",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 1 - Dra. Inés Vargas, biologa",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 10 - Comandante Okafor",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 11 - Dra. Inés Vargas",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 12 - sin firma",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 13 - Dra. Inés Vargas",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 14 - Comandante Okafor",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 15 - Mara Lund",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 16 - Teo Ruiz",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 17 - Dra. Inés Vargas",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 18 - Comandante Okafor",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 19 - Dra. Inés Vargas",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 2 - Teo Ruiz, ingeniero",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 20 - sin firma",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 21 - Albatros, nave de rescate",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 22 - Sala de máquinas del Albatros",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 3 - Comandante Okafor",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 4 - Dra. Inés Vargas",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 5 - Teo Ruiz",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 6 - sin firma",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 7 - Mara Lund, piloto",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 8 - Teo Ruiz",
+"f": "Partida.java"
+},
+{
+"es": "REGISTRO 9 - Dra. Inés Vargas",
+"f": "Partida.java"
+},
+{
+"es": "Radiación alta: te está dañando",
+"f": "Partida.java"
+},
+{
+"es": "Radiación! El traje ligero se hace con cristal plomado del arrecife",
+"f": "Partida.java"
+},
+{
+"es": "Radiación: el traje filtra la mayor parte",
+"f": "Partida.java"
+},
+{
+"es": "Recargando el arpón...",
+"f": "Partida.java"
+},
+{
+"es": "Recoger ",
+"f": "Partida.java"
+},
+{
+"es": "Recogiste la baliza de señal",
+"f": "Partida.java"
+},
+{
+"es": "Registros",
+"f": "Partida.java"
+},
+{
+"es": "Resonador",
+"f": "Partida.java"
+},
+{
+"es": "Resonador cargando...",
+"f": "Partida.java"
+},
+{
+"es": "Resonador: ",
+"f": "Partida.java"
+},
+{
+"es": "Respiras de la vejiga: +20 s de aire",
+"f": "Partida.java"
+},
+{
+"es": "Reventaste un flotador: +15 s de aire",
+"f": "Partida.java"
+},
+{
+"es": "RÉMORA",
+"f": "Partida.java"
+},
+{
+"es": "Rémora averiada (falta kit o soldador)",
+"f": "Partida.java"
+},
+{
+"es": "Rémora averiada: necesitas un kit de reparación",
+"f": "Partida.java"
+},
+{
+"es": "SAL",
+"f": "Partida.java"
+},
+{
+"es": "SANGRANDO",
+"f": "Partida.java"
+},
+{
+"es": "SEÑAL ",
+"f": "Partida.java"
+},
+{
+"es": "STICK",
+"f": "Partida.java"
+},
+{
+"es": "SUMINISTROS",
+"f": "Partida.java"
+},
+{
+"es": "Sala de recarga: Rémora reparada y salud al máximo",
+"f": "Partida.java"
+},
+{
+"es": "Sala de recarga: salud al máximo",
+"f": "Partida.java"
+},
+{
+"es": "Sales de la Rémora",
+"f": "Partida.java"
+},
+{
+"es": "Salir al título",
+"f": "Partida.java"
+},
+{
+"es": "Se desbloquea ",
+"f": "Partida.java"
+},
+{
+"es": "Si alguien entra por la grieta, que no toque el núcleo:",
+"f": "Partida.java"
+},
+{
+"es": "Si alguien escucha esto: no tengan miedo de la Madre.",
+"f": "Partida.java"
+},
+{
+"es": "Si el Latido es una voz, la Halcyon la oyó primero.",
+"f": "Partida.java"
+},
+{
+"es": "Si sigues vivo: repara la señal. Hará falta un núcleo",
+"f": "Partida.java"
+},
+{
+"es": "Sin batería: cambia la pila de esta herramienta en la PDA",
+"f": "Partida.java"
+},
+{
+"es": "Sin equipo",
+"f": "Partida.java"
+},
+{
+"es": "Sin recursos en la mochila",
+"f": "Partida.java"
+},
+{
+"es": "Sin suministros",
+"f": "Partida.java"
+},
+{
+"es": "Sin virotes: fabrica virotes de arpón (10 por tanda)",
+"f": "Partida.java"
+},
+{
+"es": "Solo chatarra. Ya tienes todos los registros.",
+"f": "Partida.java"
+},
+{
+"es": "Solo chatarra: los registros de ",
+"f": "Partida.java"
+},
+{
+"es": "Sopa de algas: caliente y reconfortante (+25 comida, +25 agua)",
+"f": "Partida.java"
+},
+{
+"es": "Stick: mirar. X nadar hacia donde miras",
+"f": "Partida.java"
+},
+{
+"es": "TITANIO ",
+"f": "Partida.java"
+},
+{
+"es": "TRAJE CORROÍDO",
+"f": "Partida.java"
+},
+{
+"es": "Te desangraste",
+"f": "Partida.java"
+},
+{
+"es": "Te dio una descarga una raya chispa",
+"f": "Partida.java"
+},
+{
+"es": "Te embistió un pastor de arena",
+"f": "Partida.java"
+},
+{
+"es": "Te ha robado aire! (-",
+"f": "Partida.java"
+},
+{
+"es": "Te pican los parasitos del errante",
+"f": "Partida.java"
+},
+{
+"es": "Te pico un espino urticante",
+"f": "Partida.java"
+},
+{
+"es": "Te pinchó un erizo globo",
+"f": "Partida.java"
+},
+{
+"es": "Te quedaste sin oxígeno",
+"f": "Partida.java"
+},
+{
+"es": "Te quema el agua hirviendo de una fumarola",
+"f": "Partida.java"
+},
+{
+"es": "Te quemas! (cura: antídoto)",
+"f": "Partida.java"
+},
+{
+"es": "Te quemó una medusa",
+"f": "Partida.java"
+},
+{
+"es": "Tenía luces colgando bajo la boca, como cebos.",
+"f": "Partida.java"
+},
+{
+"es": "Tirar uno",
+"f": "Partida.java"
+},
+{
+"es": "Tiraste 1 ",
+"f": "Partida.java"
+},
+{
+"es": "Tomar",
+"f": "Partida.java"
+},
+{
+"es": "Tus heridas",
+"f": "Partida.java"
+},
+{
+"es": "Un tintero te llena la máscara de tinta!",
+"f": "Partida.java"
+},
+{
+"es": "Una sombra con alas de ceniza cruzo los focos a 600 m.",
+"f": "Partida.java"
+},
+{
+"es": "Usa el kit a bordo de la Rémora o junto a ella",
+"f": "Partida.java"
+},
+{
+"es": "Usaste un botiquín (+50 salud)",
+"f": "Partida.java"
+},
+{
+"es": "VARA",
+"f": "Partida.java"
+},
+{
+"es": "VISIÓN NOCTURNA",
+"f": "Partida.java"
+},
+{
+"es": "Vara recargando...",
+"f": "Partida.java"
+},
+{
+"es": "Vejiga de aire (rellenándose)",
+"f": "Partida.java"
+},
+{
+"es": "Viaje de prueba: ",
+"f": "Partida.java"
+},
+{
+"es": "Viaje de prueba: junto a la señal",
+"f": "Partida.java"
+},
+{
+"es": "Volaba sobre los cañones cuando vi luces violetas",
+"f": "Partida.java"
+},
+{
+"es": "Volver",
+"f": "Partida.java"
+},
+{
+"es": "Y date prisa. El Latido nos escucha.",
+"f": "Partida.java"
+},
+{
+"es": "Ya la tienes en la mano derecha",
+"f": "Partida.java"
+},
+{
+"es": "Ya no queda coral sano en su lomo",
+"f": "Partida.java"
+},
+{
+"es": "Ya tienes ",
+"f": "Partida.java"
+},
+{
+"es": "[] Abrir caja de suministros",
+"f": "Partida.java"
+},
+{
+"es": "[] Atacar con el cuchillo",
+"f": "Partida.java"
+},
+{
+"es": "[] Atrapar: ",
+"f": "Partida.java"
+},
+{
+"es": "[] Cortar coral del errante",
+"f": "Partida.java"
+},
+{
+"es": "[] Descarga",
+"f": "Partida.java"
+},
+{
+"es": "[] Entrar en el módulo",
+"f": "Partida.java"
+},
+{
+"es": "[] Entrar en tu base",
+"f": "Partida.java"
+},
+{
+"es": "[] Escuchar el eco de datos",
+"f": "Partida.java"
+},
+{
+"es": "[] Parchear la Rémora (kit, +20%)",
+"f": "Partida.java"
+},
+{
+"es": "[] Recoger baliza de señal",
+"f": "Partida.java"
+},
+{
+"es": "[] Recuperar la caja negra del Albatros",
+"f": "Partida.java"
+},
+{
+"es": "[] Respirar de la vejiga de aire",
+"f": "Partida.java"
+},
+{
+"es": "[] Revisar restos de la estación",
+"f": "Partida.java"
+},
+{
+"es": "[] Salir de la Rémora",
+"f": "Partida.java"
+},
+{
+"es": "[] Subir a la Rémora",
+"f": "Partida.java"
+},
+{
+"es": "[der]",
+"f": "Partida.java"
+},
+{
+"es": "[izq]",
+"f": "Partida.java"
+},
+{
+"es": "[izq] ",
+"f": "Partida.java"
+},
+{
+"es": "\\n    picos: peor frame ",
+"f": "Partida.java"
+},
+{
+"es": "\\n    tiempos por frame (ms): logica ",
+"f": "Partida.java"
+},
+{
+"es": "\\n    trozos, pasó más largo por fase (ms): alturas ",
+"f": "Partida.java"
+},
+{
+"es": "aguja de cuarzo",
+"f": "Partida.java"
+},
+{
+"es": "aquí, en el cráter: la estación despertó algo que dormía.",
+"f": "Partida.java"
+},
+{
+"es": "bajo el agua",
+"f": "Partida.java"
+},
+{
+"es": "boya_inflada",
+"f": "Partida.java"
+},
+{
+"es": "burbujín",
+"f": "Partida.java"
+},
+{
+"es": "caballito de mar",
+"f": "Partida.java"
+},
+{
+"es": "cabeza fuera del agua",
+"f": "Partida.java"
+},
+{
+"es": "candela de hueso",
+"f": "Partida.java"
+},
+{
+"es": "capsula",
+"f": "Partida.java"
+},
+{
+"es": "caracol de duna",
+"f": "Partida.java"
+},
+{
+"es": "chillido aturde a la presa. Si oyes uno, aparta la",
+"f": "Partida.java"
+},
+{
+"es": "con los glifos, quizá dejaría de dolerle el fondo.",
+"f": "Partida.java"
+},
+{
+"es": "con placas que brillaban como hielo azul.",
+"f": "Partida.java"
+},
+{
+"es": "cuidado con las bombas de azufre",
+"f": "Partida.java"
+},
+{
+"es": "de día caza la lanza vítrea",
+"f": "Partida.java"
+},
+{
+"es": "de energía de la estación y cristal de la fosa.",
+"f": "Partida.java"
+},
+{
+"es": "de noche cazan los acechadores",
+"f": "Partida.java"
+},
+{
+"es": "de noche salen los roehuesos",
+"f": "Partida.java"
+},
+{
+"es": "el borde del cráter la hélice dejó de responder: el agua",
+"f": "Partida.java"
+},
+{
+"es": "el cráter lo escuchó. Los tubos siguen calientes.",
+"f": "Partida.java"
+},
+{
+"es": "el sedimento, sube. Si muerde uno, vienen los demás.",
+"f": "Partida.java"
+},
+{
+"es": "en el bosque de algas. Sin él no hay señal.",
+"f": "Partida.java"
+},
+{
+"es": "en una piedra tallada. Nadie talla piedras en Talassa.",
+"f": "Partida.java"
+},
+{
+"es": "enjambre de camarones",
+"f": "Partida.java"
+},
+{
+"es": "erizo globo",
+"f": "Partida.java"
+},
+{
+"es": "estaba demasiado quieta, como si algo la sostuviera.",
+"f": "Partida.java"
+},
+{
+"es": "estado: fps ",
+"f": "Partida.java"
+},
+{
+"es": "farol de llanura",
+"f": "Partida.java"
+},
+{
+"es": "farolillo",
+"f": "Partida.java"
+},
+{
+"es": "flotador",
+"f": "Partida.java"
+},
+{
+"es": "frena la radiación. Con él se puede hacer un visor.",
+"f": "Partida.java"
+},
+{
+"es": "frío, acorazados y el borde del vacío",
+"f": "Partida.java"
+},
+{
+"es": "habitat",
+"f": "Partida.java"
+},
+{
+"es": "hay estación. Si el Latido es dolor, la herida somos",
+"f": "Partida.java"
+},
+{
+"es": "heap ",
+"f": "Partida.java"
+},
+{
+"es": "herramienta",
+"f": "Partida.java"
+},
+{
+"es": "huecos y cantan con la corriente. Alguien, hace mucho,",
+"f": "Partida.java"
+},
+{
+"es": "lazofín",
+"f": "Partida.java"
+},
+{
+"es": "los acorazados caminan en fila hacia el borde del",
+"f": "Partida.java"
+},
+{
+"es": "manta de cristal",
+"f": "Partida.java"
+},
+{
+"es": "modulo_granja",
+"f": "Partida.java"
+},
+{
+"es": "modulo_recarga",
+"f": "Partida.java"
+},
+{
+"es": "muestran movimiento donde no deberia haber nada.",
+"f": "Partida.java"
+},
+{
+"es": "nada",
+"f": "Partida.java"
+},
+{
+"es": "no nades sobre la arena abierta",
+"f": "Partida.java"
+},
+{
+"es": "nosotros. Dios me perdone, lo dejé encendido.",
+"f": "Partida.java"
+},
+{
+"es": "objetos ",
+"f": "Partida.java"
+},
+{
+"es": "otro pulso. Que nadie baje a la fosa: los sonares",
+"f": "Partida.java"
+},
+{
+"es": "parasitos en el lomo y un coral que no crece en otro",
+"f": "Partida.java"
+},
+{
+"es": "pastor de arena",
+"f": "Partida.java"
+},
+{
+"es": "pecio",
+"f": "Partida.java"
+},
+{
+"es": "perdidas. La última transmitio la imagen de algo",
+"f": "Partida.java"
+},
+{
+"es": "pez candil",
+"f": "Partida.java"
+},
+{
+"es": "pez ceniza",
+"f": "Partida.java"
+},
+{
+"es": "pez espejo",
+"f": "Partida.java"
+},
+{
+"es": "pez lápida",
+"f": "Partida.java"
+},
+{
+"es": "pez murciélago",
+"f": "Partida.java"
+},
+{
+"es": "pez ojo",
+"f": "Partida.java"
+},
+{
+"es": "pez prisma",
+"f": "Partida.java"
+},
+{
+"es": "pez teja",
+"f": "Partida.java"
+},
+{
+"es": "planeador",
+"f": "Partida.java"
+},
+{
+"es": "pos ",
+"f": "Partida.java"
+},
+{
+"es": "poste_baliza",
+"f": "Partida.java"
+},
+{
+"es": "que el pulso. No es geología. Es un organismo...",
+"f": "Partida.java"
+},
+{
+"es": "radiación alta",
+"f": "Partida.java"
+},
+{
+"es": "radiación alta: sin traje no aguantas",
+"f": "Partida.java"
+},
+{
+"es": "radiación leve, chillones de noche",
+"f": "Partida.java"
+},
+{
+"es": "radiación y oscuridad total",
+"f": "Partida.java"
+},
+{
+"es": "raspa",
+"f": "Partida.java"
+},
+{
+"es": "raya chispa",
+"f": "Partida.java"
+},
+{
+"es": "raya pálida",
+"f": "Partida.java"
+},
+{
+"es": "registran un pulso cada 41 minutos, siempre igual.",
+"f": "Partida.java"
+},
+{
+"es": "reunen... quiza puedan hablar con lo que duerme abajo.",
+"f": "Partida.java"
+},
+{
+"es": "señal de la misión",
+"f": "Partida.java"
+},
+{
+"es": "sistema libre ",
+"f": "Partida.java"
+},
+{
+"es": "sitio. Muestras recogidas: excelentes para tanques.",
+"f": "Partida.java"
+},
+{
+"es": "talló uno de esos cráneos como un instrumento.",
+"f": "Partida.java"
+},
+{
+"es": "tiene pausas, acentos, casi una frase. Si le respondiera",
+"f": "Partida.java"
+},
+{
+"es": "todavía guarda la última transmisión que oímos.",
+"f": "Partida.java"
+},
+{
+"es": "tortuga coralina",
+"f": "Partida.java"
+},
+{
+"es": "tris terreno ",
+"f": "Partida.java"
+},
+{
+"es": "trozos ",
+"f": "Partida.java"
+},
+{
+"es": "vacío, como si algo los llamara desde abajo.",
+"f": "Partida.java"
+},
+{
+"es": "vista ",
+"f": "Partida.java"
+},
+{
+"es": "vista y prepara el cuchillo.",
+"f": "Partida.java"
+},
+{
+"es": "y es más grande que la estación entera.",
+"f": "Partida.java"
+},
+{
+"es": "ÁGIL",
+"f": "Partida.java"
+},
+{
+"es": "última lectura: el Latido no es un terremoto. Contesta.",
+"f": "Partida.java"
+},
+{
+"es": "burbujin",
+"f": "Peces.java"
+},
+{
+"es": "caballito",
+"f": "Peces.java"
+},
+{
+"es": "camarones",
+"f": "Peces.java"
+},
+{
+"es": "caracol",
+"f": "Peces.java"
+},
+{
+"es": "erizo",
+"f": "Peces.java"
+},
+{
+"es": "farol_llanura",
+"f": "Peces.java"
+},
+{
+"es": "lazofin",
+"f": "Peces.java"
+},
+{
+"es": "manta",
+"f": "Peces.java"
+},
+{
+"es": "pastor",
+"f": "Peces.java"
+},
+{
+"es": "peces_zonas",
+"f": "Peces.java"
+},
+{
+"es": "pez_candil",
+"f": "Peces.java"
+},
+{
+"es": "pez_espejo",
+"f": "Peces.java"
+},
+{
+"es": "raya_chispa",
+"f": "Peces.java"
+},
+{
+"es": "raya_llanura",
+"f": "Peces.java"
+},
+{
+"es": "tortuga",
+"f": "Peces.java"
+},
+{
+"es": "INTERFERENCIA",
+"f": "Radar.java"
+}
+]
