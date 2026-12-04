@@ -95,7 +95,7 @@ public final class Depredadores {
     final float[] dvx = new float[ND], dvy = new float[ND], dvz = new float[ND];
     final float[] dRumbo = new float[ND];
     /** seconds left of a dead one's body: it rolls belly up, drifts up and fades away */
-    final float[] dMuerto = new float[ND], aMuerto = new float[NA];
+    final float[] dMuerto = new float[ND], aMuerto = new float[NA], sMuerto = new float[NS];
     float sgMuerto;
     static final float CADAVER = 6;
     final int[] dEstado = new int[ND];
@@ -715,10 +715,13 @@ public final class Depredadores {
                 dy[i] = tmp[1];
                 dz[i] = tmp[2];
             }
-            float suelo = Terreno.altura(dx[i], dz[i]) + 0.8f;
-            if (dy[i] < suelo) {
-                dy[i] = suelo;
-            }
+            tmp[0] = dx[i];
+            tmp[1] = dy[i];
+            tmp[2] = dz[i];
+            Terreno.apoyar(tmp, 0.8f, dt);
+            dx[i] = tmp[0];
+            dy[i] = tmp[1];
+            dz[i] = tmp[2];
             if (dy[i] > -2) {
                 dy[i] = -2;
             }
@@ -1010,6 +1013,7 @@ public final class Depredadores {
             if (sVivo[i] && delante(sx[i] - px, sy[i] - py, sz[i] - pz, fx, fy, fz, 2.4f)) {
                 if ((sVida[i] -= dano) <= 0) {
                     sVivo[i] = false;
+                    sMuerto[i] = CADAVER;
                     return T.s(282);
                 }
                 sT[i] = 0.3f; // it answers at once
@@ -1138,6 +1142,7 @@ public final class Depredadores {
                 sVida[i] -= dano;
                 if (sVida[i] <= 0) {
                     sVivo[i] = false;
+                    sMuerto[i] = CADAVER;
                 }
             }
         }
@@ -1276,7 +1281,11 @@ public final class Depredadores {
             if (!dVivo[i]) {
                 orientar(i, 0, dx[i], dy[i], dz[i], 0, 0, 0);
                 cadaver(dMuerto[i]);
+                // a still body: the swimming wave frozen in place (time stopped for it)
+                float reloj = tiempo;
+                tiempo = 0;
                 dibujarSerpiente(g3d, dTipo[i], false, i);
+                tiempo = reloj;
                 continue;
             }
             if (dTipo[i] == GUSANO && dOculto[i]) {
@@ -1786,6 +1795,11 @@ public final class Depredadores {
      */
     private void actualizarEscupidores(float dt, Partida p, float px, float py, float pz, boolean bajoAgua) {
         for (int i = 0; i < NS; i++) {
+            if (sMuerto[i] > 0) {
+                sMuerto[i] -= dt;
+                sy[i] = Math.min(-1, sy[i] + 0.6f * dt);
+                continue;
+            }
             if (!sVivo[i]) {
                 if (azar() < 0.02f && p.mundo.refugioCercano(px, pz, 45, refugio)) {
                     // only some caves are guarded, always the same ones
@@ -1852,10 +1866,13 @@ public final class Depredadores {
                 sz[i] = tmp[2];
             }
             // PARCHE: no dejar que el escupidor baje del suelo
-            float suelo = Terreno.altura(sx[i], sz[i]) + 0.5f;
-            if (sy[i] < suelo) {
-                sy[i] = suelo;
-            }
+            tmp[0] = sx[i];
+            tmp[1] = sy[i];
+            tmp[2] = sz[i];
+            Terreno.apoyar(tmp, 0.5f, dt);
+            sx[i] = tmp[0];
+            sy[i] = tmp[1];
+            sz[i] = tmp[2];
             // PARCHE: no alejarse demasiado de su cueva
             float dxh = sx[i] - shx[i], dzh = sz[i] - shz[i];
             if (dxh * dxh + dzh * dzh > 30 * 30) {
@@ -1913,6 +1930,16 @@ public final class Depredadores {
 
     private void dibujarEscupidores(Graphics3D g3d, float px, float pz, float fx, float fz, float lejos) {
         for (int i = 0; i < NS; i++) {
+            if (!sVivo[i] && sMuerto[i] > 0 && visible(sx[i] - px, sz[i] - pz, fx, fz, lejos, 2)) {
+                t.setIdentity();
+                t.postTranslate(sx[i], sy[i], sz[i]);
+                t.postRotate(sRumbo[i], 0, 1, 0);
+                cadaver(sMuerto[i]);
+                g3d.render(mEscupidor[2], t);
+                g3d.render(mEscupidor[0], t);
+                g3d.render(mEscupidor[1], t);
+                continue;
+            }
             if (!sVivo[i] || !visible(sx[i] - px, sz[i] - pz, fx, fz, lejos, 2)) {
                 continue;
             }
@@ -2366,10 +2393,13 @@ public final class Depredadores {
             sgy = tmp[1];
             sgz = tmp[2];
         }
-        float suelo = Terreno.altura(sgx, sgz) + (sgTipo == 1 ? 1.0f : 1.5f) * MEDIO_ESC[sgTipo];
-        if (sgy < suelo) {
-            sgy = suelo;
-        }
+        tmp[0] = sgx;
+        tmp[1] = sgy;
+        tmp[2] = sgz;
+        Terreno.apoyar(tmp, (sgTipo == 1 ? 1.0f : 1.5f) * MEDIO_ESC[sgTipo], dt);
+        sgx = tmp[0];
+        sgy = tmp[1];
+        sgz = tmp[2];
         if (sgy > MEDIO_TECHO[sgTipo]) {
             sgy = MEDIO_TECHO[sgTipo];
         }
@@ -2524,10 +2554,13 @@ public final class Depredadores {
         gx += gvx * dt;
         gy += gvy * dt;
         gz += gvz * dt;
-        float suelo = Terreno.altura(gx, gz) + 10;
-        if (gy < suelo) {
-            gy = suelo;
-        }
+        tmp[0] = gx;
+        tmp[1] = gy;
+        tmp[2] = gz;
+        Terreno.apoyar(tmp, 10, dt);
+        gx = tmp[0];
+        gy = tmp[1];
+        gz = tmp[2];
         if (gy > -40) {
             gy = -40;
         }

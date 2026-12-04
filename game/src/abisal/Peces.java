@@ -33,6 +33,10 @@ public final class Peces {
     final float[] yObj = new float[N], vyPez = new float[N];
     /** cave fish: they stay within a few metres of their cave (hogar) */
     final boolean[] conHogar = new boolean[N];
+    /** seconds a dead fish still floats belly up (still) before it fades; 0 = no body */
+    final float[] muerto = new float[N];
+    /** a steep rise of the floor right ahead: the fish turns away instead of riding up it */
+    private final boolean[] muro = new boolean[N];
     final float[] hx = new float[N], hz = new float[N];
     Mundo mundo;
     private final float[] cueva = new float[3];
@@ -662,6 +666,11 @@ public final class Peces {
         for (int i = 0; i < N; i++) {
             // the expensive terrain queries run every 8 frames per fish, staggered
             boolean consultar = ((tic + i) & 7) == 0;
+            if (muerto[i] > 0) {
+                muerto[i] -= dt;
+                y[i] = Math.min(-1, y[i] + 0.4f * dt);
+                continue;
+            }
             if (!vivo[i]) {
                 // with a hunter about, most new fish keep away (but never below 40 %)
                 boolean evita = amenaza && vivos > N * 2 / 5 && azar() < 0.7f;
@@ -787,6 +796,20 @@ public final class Peces {
             velAct[i] += (v - velAct[i]) * Math.min(1, dt * (huye ? 4 : 1.5f));
             float vv = velAct[i];
             float r = dir[i] * j2me.FMath.RAD;
+            if (consultar && e != 8) {
+                // a cliff or a rock step ahead: turn and climb over it at fish pace, never
+                // get lifted up its face
+                float la = Terreno.altura(x[i] + j2me.FMath.cos(r) * 2, z[i] + j2me.FMath.sin(r) * 2) + 1.0f;
+                muro[i] = la - y[i] > 1.2f;
+                if (muro[i] && !huye) {
+                    objetivo[i] = dir[i] + (i % 2 == 0 ? 140 : -140);
+                    giroT[i] = 2;
+                    yObj[i] = la + 1;
+                }
+            }
+            if (muro[i]) {
+                vv *= 0.2f;
+            }
             float nx = x[i] + j2me.FMath.cos(r) * vv * dt;
             float nz = z[i] + j2me.FMath.sin(r) * vv * dt;
             if (consultar && !conHogar[i] && !habitat(i, nx, nz)) {
@@ -810,7 +833,8 @@ public final class Peces {
             vyPez[i] += (vyObj - vyPez[i]) * Math.min(1, dt * 2);
             y[i] += vyPez[i] * dt;
             if (y[i] < minY - 0.4f) {
-                y[i] += (minY - 0.4f - y[i]) * Math.min(1, dt * 6); // never sink into the floor
+                // never sink into the floor, but rise out of it at swimming pace, not in a jump
+                y[i] += Math.min((minY - 0.4f - y[i]) * Math.min(1, dt * 6), 2.5f * dt);
             }
             if (e == 8) {
                 y[i] = minY; // the snail stays on the sand
@@ -850,12 +874,29 @@ public final class Peces {
     void dibujar(Graphics3D g3d, float px, float pz, float fx, float fz, float lejos) {
         dibujados = 0;
         for (int i = 0; i < N; i++) {
-            if (!vivo[i]) {
+            if (!vivo[i] && muerto[i] <= 0) {
                 continue;
             }
             float ox = x[i] - px;
             float oz = z[i] - pz;
             if (ox * ox + oz * oz > lejos * lejos || (ox * fx + oz * fz) < -2) {
+                continue;
+            }
+            if (!vivo[i]) {
+                // a dead fish: belly up, still, then it shrinks away
+                t.setIdentity();
+                t.postTranslate(x[i], y[i], z[i]);
+                t.postRotate(90 - dir[i], 0, 1, 0);
+                float k = Math.min(1, (Depredadores.CADAVER - muerto[i]) / 1.2f);
+                t.postRotate(180 * k * k * (3 - 2 * k), 0, 0, 1);
+                float esc = Math.max(0.01f, Math.min(1, muerto[i] / 1.5f));
+                t.postScale(esc, esc, esc);
+                g3d.render(partes[especie[i]] != null ? partes[especie[i]][0] : mallas[especie[i]], t);
+                if (partes[especie[i]] != null) {
+                    for (int q = 1; q < partes[especie[i]].length; q++) {
+                        g3d.render(partes[especie[i]][q], t);
+                    }
+                }
                 continue;
             }
             t.setIdentity();
@@ -958,6 +999,7 @@ public final class Peces {
             vida[mejor]--;
             if (vida[mejor] <= 0) {
                 vivo[mejor] = false;
+                muerto[mejor] = Depredadores.CADAVER; // the caller clears it if it is caught
             } else {
                 miedo[mejor] = 6;
             }
@@ -983,6 +1025,7 @@ public final class Peces {
                 vida[i] -= 2;
                 if (vida[i] <= 0) {
                     vivo[i] = false;
+                    muerto[i] = Depredadores.CADAVER;
                 } else {
                     miedo[i] = 8;
                 }

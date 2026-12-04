@@ -58,6 +58,8 @@ public final class Partida {
     /** seconds the current hint has been on screen: none stays longer than 20 s */
     private float tutT;
     private int tutVisto = -1;
+    private String[] tutLin;
+    private int tutLinI = -1;
 
     private void actualizarTutorial() {
         if (historia.etapa >= 2 || tutorial >= TUTORIAL.length) {
@@ -1671,16 +1673,59 @@ public final class Partida {
         vx += (ax - vx) * k;
         vy += (ay - vy) * k;
         vz += (az - vz) * k;
+        float viejoX = px, viejoZ = pz;
         px += vx * dt;
         py += vy * dt;
         pz += vz * dt;
         // collisions: sea floor, the surface and the capsule hull
-        float suelo = Terreno.alturaMalla(px, pz) + (enRemora ? 1.5f : 0.9f);
+        float alzado = enRemora ? 1.5f : 0.9f;
+        float suelo = Terreno.alturaMalla(px, pz) + alzado;
+        if (!fuera && py < suelo) {
+            // a cliff face or a rock step (floor rising steeper than ~50 degrees): it stops
+            // the swim like a wall, sliding along it when possible, instead of lifting the
+            // diver or the sub up its face in one go
+            float viejoSuelo = Terreno.alturaMalla(viejoX, viejoZ) + alzado;
+            float mx = px - viejoX, mz = pz - viejoZ;
+            float lim = 0.05f + j2me.FMath.sqrt(mx * mx + mz * mz) * 1.2f;
+            if (suelo - viejoSuelo > lim) {
+                float sx = Terreno.alturaMalla(px, viejoZ) + alzado;
+                float sz = Terreno.alturaMalla(viejoX, pz) + alzado;
+                if (sx - viejoSuelo <= Math.abs(mx) * 1.2f + 0.05f) {
+                    pz = viejoZ;
+                    vz = 0;
+                    suelo = sx;
+                } else if (sz - viejoSuelo <= Math.abs(mz) * 1.2f + 0.05f) {
+                    px = viejoX;
+                    vx = 0;
+                    suelo = sz;
+                } else {
+                    px = viejoX;
+                    pz = viejoZ;
+                    vx = vz = 0;
+                    suelo = viejoSuelo;
+                }
+            }
+        }
         if (enRemora) {
             // the sub is ~5 m long: keep its nose and tail out of the slopes too
             float hx = -j2me.FMath.sin(yaw * j2me.FMath.RAD) * 2.4f;
             float hz = -j2me.FMath.cos(yaw * j2me.FMath.RAD) * 2.4f;
-            suelo = Math.max(suelo, Math.max(Terreno.altura(px + hx, pz + hz), Terreno.altura(px - hx, pz - hz)) + 0.9f);
+            float extremos = Math.max(Terreno.altura(px + hx, pz + hz), Terreno.altura(px - hx, pz - hz)) + 0.9f;
+            if (extremos - py > 0.3f && (px != viejoX || pz != viejoZ)) {
+                // the nose has met a wall: stop there instead of being hoisted up it
+                float antes = Math.max(Terreno.altura(viejoX + hx, viejoZ + hz), Terreno.altura(viejoX - hx, viejoZ - hz)) + 0.9f;
+                if (extremos > antes + 0.02f) {
+                    px = viejoX;
+                    pz = viejoZ;
+                    vx = vz = 0;
+                    extremos = antes;
+                    suelo = Terreno.alturaMalla(px, pz) + alzado;
+                }
+            }
+            if (extremos > py) {
+                // turning against a slope: lift at the sub's climbing pace, not in one jump
+                suelo = Math.max(suelo, Math.min(extremos, py + 3 * dt));
+            }
         }
         if (py < suelo) {
             py = suelo;
@@ -2967,10 +3012,12 @@ public final class Partida {
             avisar(e == 4 ? T.s(944) : (e == 6
                     ? T.s(899) : T.s(948)));
         } else if (e == 12) {
+            peces.muerto[f] = 0; // burst: nothing left to float
             o2 = Math.min(o2Max(), o2 + 15);
             avisar(T.s(1044));
             Sonido.tocar(Sonido.BURBUJAS);
         } else if (muerto && Peces.CAPTURA[e] >= 0 && inv.meter(Peces.CAPTURA[e])) {
+            peces.muerto[f] = 0; // into the bag: no body left behind
             avisar("+1 " + Inventario.NOMBRE[Peces.CAPTURA[e]]);
         } else {
             avisar(muerto ? T.s(823) + NOMBRE_PEZ[e] : "El " + NOMBRE_PEZ[e] + T.s(277));
@@ -4810,6 +4857,7 @@ public final class Partida {
                 m = !peces.vivo[f] ? T.s(892) + NOMBRE_PEZ[peces.especie[f]]
                         : T.s(831) + NOMBRE_PEZ[peces.especie[f]] + T.s(277);
                 if (!peces.vivo[f] && peces.especie[f] == 0) {
+                    peces.muerto[f] = 0;
                     inv.meter(Inventario.PEZ); // a bubblefin: it comes back on the line
                 }
             }
@@ -5603,12 +5651,22 @@ public final class Partida {
                 Graphics.TOP | Graphics.RIGHT);
         // tutorial hint
         if (tutorial < TUTORIAL.length && estado == JUEGO && historia.etapa < 2) {
-            String h = TUTORIAL[tutorial];
-            int w = h.length() * 6 + 16;
+            // long hints (English mostly) wrap onto several lines instead of running off screen
+            if (tutLin == null || tutLinI != tutorial) {
+                tutLinI = tutorial;
+                tutLin = Bestiario.envolver(TUTORIAL[tutorial], 64);
+            }
+            int w = 0;
+            for (int k = 0; k < tutLin.length; k++) {
+                w = Math.max(w, tutLin[k].length() * 6 + 16);
+            }
+            int y0 = Juego.H - 78 - (tutLin.length - 1) * 12;
             g.setColor(0x0b2a33);
-            g.fillRect(Juego.W / 2 - w / 2, Juego.H - 78, w, 14);
+            g.fillRect(Juego.W / 2 - w / 2, y0, w, 2 + tutLin.length * 12);
             g.setColor(0x9fffa0);
-            Iconos.texto(g, h, Juego.W / 2, Juego.H - 76, Graphics.TOP | Graphics.HCENTER);
+            for (int k = 0; k < tutLin.length; k++) {
+                Iconos.texto(g, tutLin[k], Juego.W / 2, y0 + 2 + k * 12, Graphics.TOP | Graphics.HCENTER);
+            }
         }
         // status effects
         if (ceguera > 0) {

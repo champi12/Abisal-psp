@@ -254,6 +254,36 @@ public final class Terreno {
         return Math.min(h, -3.5f);
     }
 
+    /**
+     * Keeps a creature at p = {x, y, z} at least "alto" over the floor. On gentle ground it
+     * simply rests on it; against a cliff face or a rock step (the floor well above it) it is
+     * pushed back down the slope, sideways, and rises only at swimming pace: before, it was
+     * snapped to the top of the step and shot up the wall.
+     */
+    static void apoyar(float[] p, float alto, float dt) {
+        float s = altura(p[0], p[2]) + alto;
+        if (p[1] >= s) {
+            return;
+        }
+        float hondo = s - p[1];
+        if (hondo > 0.3f) {
+            float gx = altura(p[0] + 0.5f, p[2]) - altura(p[0] - 0.5f, p[2]);
+            float gz = altura(p[0], p[2] + 0.5f) - altura(p[0], p[2] - 0.5f);
+            float g = j2me.FMath.sqrt(gx * gx + gz * gz);
+            if (g > 0.6f) {
+                float d = Math.min(hondo / g, 1.5f);
+                p[0] -= gx / g * d;
+                p[2] -= gz / g * d;
+                s = altura(p[0], p[2]) + alto;
+            }
+        }
+        if (s - p[1] < 0.4f) {
+            p[1] = Math.max(p[1], s);
+        } else {
+            p[1] += 4 * dt;
+        }
+    }
+
     /** the floor of zone bio at (x, z), as if that zone went on forever */
     private static float relieve(int bio, float x, float z) {
         float n = fbm(x * 0.03f, z * 0.03f, 3) - 0.5f;

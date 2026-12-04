@@ -194,7 +194,7 @@ final class Bestiario {
         }
     }
 
-    private static String[] envolver(String s, int ancho) {
+    static String[] envolver(String s, int ancho) {
         String[] tmp = new String[12];
         int n = 0, ini = 0;
         while (ini < s.length() && n < tmp.length) {

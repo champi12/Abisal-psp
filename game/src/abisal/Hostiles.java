@@ -155,8 +155,43 @@ public final class Hostiles {
 
     private final float[] tmp = new float[3];
 
+    // dead bodies: seconds left floating belly up (still, no animation) before they fade
+    final float[] laM = new float[NLA], tiM = new float[NTI], agM = new float[NAG], mrM = new float[NMR],
+            roM = new float[NRO];
+    float chM;
+
+    private static void cadaverSube(float[] m, float[] y, float dt) {
+        for (int i = 0; i < m.length; i++) {
+            if (m[i] > 0) {
+                m[i] -= dt;
+                y[i] = Math.min(-1, y[i] + 0.5f * dt);
+            }
+        }
+    }
+
+    /** a dead body at t: rolls over belly up in its first second, shrinks away at the end */
+    private void cadaver(float quedan) {
+        float k = Math.min(1, (Depredadores.CADAVER - quedan) / 1.2f);
+        k = k * k * (3 - 2 * k);
+        t.postRotate(180 * k, 0, 0, 1);
+        float e = Math.min(1, quedan / 1.5f);
+        if (e < 1) {
+            e = Math.max(0.01f, e);
+            t.postScale(e, e, e);
+        }
+    }
+
     void actualizar(float dt, Partida p) {
         tiempo += dt;
+        cadaverSube(laM, lay, dt);
+        cadaverSube(tiM, tiy, dt);
+        cadaverSube(agM, agy, dt);
+        cadaverSube(mrM, mry, dt);
+        cadaverSube(roM, roy, dt);
+        if (chM > 0) {
+            chM -= dt;
+            chy = Math.min(-1, chy + 0.5f * dt);
+        }
         float px = p.px, py = p.py, pz = p.pz;
         int bio = Terreno.bioma(px, pz);
         boolean bajo = py < -3;
@@ -187,6 +222,12 @@ public final class Hostiles {
         for (int i = 0; i < NLA; i++) {
             if (laVivo[i] && laEstado[i] == LA_PEGADA) {
                 laVivo[i] = false;
+                laM[i] = Depredadores.CADAVER;
+                laEstado[i] = LA_HUYE;
+                // the body drifts off in front of the mask, not inside the camera
+                lax[i] = p.px + p.fx * 1.1f;
+                lay[i] = p.py - 0.3f;
+                laz[i] = p.pz + p.fz * 1.1f;
                 p.avisar(T.EN ? "You tear the sand leech off your suit" : "Te arrancas la lapa de arena del traje");
                 Sonido.tocar(Sonido.CORTAR);
                 return true;
@@ -200,6 +241,9 @@ public final class Hostiles {
             laMordT -= dt;
         }
         for (int i = 0; i < NLA; i++) {
+            if (laM[i] > 0) {
+                continue;
+            }
             if (!laVivo[i]) {
                 if (bio == Terreno.LLANURA && bajo && azar() < 0.005f
                         && puntoEn(px, pz, 18, 45, Terreno.LLANURA, Terreno.LLANURA)) {
@@ -293,7 +337,7 @@ public final class Hostiles {
         }
         boolean alguno = false;
         for (int i = 0; i < NTI; i++) {
-            alguno |= tiVivo[i];
+            alguno |= tiVivo[i] || tiM[i] > 0;
         }
         for (int i = 0; i < NTI; i++) {
             if (!tiVivo[i]) {
@@ -412,10 +456,13 @@ public final class Hostiles {
                 dy += 360;
             }
             tiYaw[i] += dy * Math.min(1, dt * 3);
-            float suelo = Terreno.altura(tix[i], tiz[i]) + 0.6f;
-            if (tiy[i] < suelo) {
-                tiy[i] = suelo;
-            }
+            tmp[0] = tix[i];
+            tmp[1] = tiy[i];
+            tmp[2] = tiz[i];
+            Terreno.apoyar(tmp, 0.6f, dt);
+            tix[i] = tmp[0];
+            tiy[i] = tmp[1];
+            tiz[i] = tmp[2];
             if (tiy[i] > -1) {
                 tiy[i] = -1;
             }
@@ -521,7 +568,7 @@ public final class Hostiles {
     private void actualizarAguijoneros(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
         boolean hay = false;
         for (int i = 0; i < NAG; i++) {
-            hay |= agVivo[i];
+            hay |= agVivo[i] || agM[i] > 0;
         }
         if (agEspera > 0) {
             agEspera -= dt;
@@ -624,8 +671,13 @@ public final class Hostiles {
                 agy[i] = tmp[1];
                 agz[i] = tmp[2];
             }
-            float suelo = Terreno.altura(agx[i], agz[i]) + 0.5f;
-            agy[i] = Math.max(suelo, Math.min(-1.5f, agy[i]));
+            tmp[0] = agx[i];
+            tmp[1] = Math.min(-1.5f, agy[i]);
+            tmp[2] = agz[i];
+            Terreno.apoyar(tmp, 0.5f, dt);
+            agx[i] = tmp[0];
+            agy[i] = tmp[1];
+            agz[i] = tmp[2];
         }
     }
 
@@ -633,6 +685,9 @@ public final class Hostiles {
 
     private void actualizarMedusas(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
         for (int i = 0; i < NMR; i++) {
+            if (mrM[i] > 0) {
+                continue;
+            }
             if (!mrVivo[i]) {
                 // the kelp forest's own: by day they drift in the light between the stalks
                 boolean suya = bio == Terreno.BOSQUE && !Peces.noche;
@@ -684,6 +739,9 @@ public final class Hostiles {
     // ------------------------------------------------------------------ canyon screecher
 
     private void actualizarChillon(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
+        if (chM > 0) {
+            return;
+        }
         if (!chVivo) {
             // the screecher hunts in the dark: rare by day, common at night
             if (bio == Terreno.CANONES && azar() < (Peces.noche ? 0.008f : 0.0015f)
@@ -770,13 +828,22 @@ public final class Hostiles {
             chy = tmp[1];
             chz = tmp[2];
         }
-        chy = Math.max(Terreno.altura(chx, chz) + 0.8f, Math.min(-3, chy));
+        tmp[0] = chx;
+        tmp[1] = Math.min(-3, chy);
+        tmp[2] = chz;
+        Terreno.apoyar(tmp, 0.8f, dt);
+        chx = tmp[0];
+        chy = tmp[1];
+        chz = tmp[2];
     }
 
     // ------------------------------------------------------------------ abyss prowlers
 
     private void actualizarRondadores(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
         for (int i = 0; i < NRO; i++) {
+            if (roM[i] > 0) {
+                continue;
+            }
             if (!roVivo[i]) {
                 if (bio == Terreno.ABISMO && azar() < 0.005f && puntoEn(px, pz, 25, 45, Terreno.ABISMO, Terreno.ABISMO)) {
                     roVivo[i] = true;
@@ -839,6 +906,7 @@ public final class Hostiles {
             float ox = lax[i] - px, oy = lay[i] - py, oz = laz[i] - pz;
             if (laVivo[i] && laEstado[i] != LA_PEGADA && ox * ox + oy * oy + oz * oz < r2) {
                 laVivo[i] = false;
+                laM[i] = Depredadores.CADAVER;
                 n++;
             }
         }
@@ -846,6 +914,7 @@ public final class Hostiles {
             float ox = tix[i] - px, oy = tiy[i] - py, oz = tiz[i] - pz;
             if (tiVivo[i] && ox * ox + oy * oy + oz * oz < r2) {
                 tiVivo[i] = false;
+                tiM[i] = Depredadores.CADAVER;
                 n++;
             }
         }
@@ -853,6 +922,7 @@ public final class Hostiles {
             float ox = agx[i] - px, oy = agy[i] - py, oz = agz[i] - pz;
             if (agVivo[i] && ox * ox + oy * oy + oz * oz < r2) {
                 agVivo[i] = false; // small fish do not survive the shock
+                agM[i] = Depredadores.CADAVER;
                 n++;
             }
         }
@@ -863,6 +933,7 @@ public final class Hostiles {
                 mrEspera[i] = 10; // drained: it cannot discharge for a while
                 if ((mrVida[i] -= dano) <= 0) {
                     mrVivo[i] = false;
+                    mrM[i] = Depredadores.CADAVER;
                 }
                 n++;
             }
@@ -873,6 +944,7 @@ public final class Hostiles {
             chT = 8;
             if ((chVida -= dano) <= 0) {
                 chVivo = false;
+                chM = Depredadores.CADAVER;
             }
             n++;
         }
@@ -893,6 +965,7 @@ public final class Hostiles {
                 roT[i] = 8;
                 if ((roVida[i] -= dano) <= 0) {
                     roVivo[i] = false;
+                    roM[i] = Depredadores.CADAVER;
                 }
                 n++;
             }
@@ -910,6 +983,7 @@ public final class Hostiles {
         for (int i = 0; i < NTI; i++) {
             if (tiVivo[i] && delante(tix[i] - px, tiy[i] - py, tiz[i] - pz, fx, fy, fz, 2.4f)) {
                 tiVivo[i] = false;
+                tiM[i] = Depredadores.CADAVER;
                 return T.s(553);
             }
         }
@@ -922,6 +996,7 @@ public final class Hostiles {
         for (int i = 0; i < NAG; i++) {
             if (agVivo[i] && delante(agx[i] - px, agy[i] - py, agz[i] - pz, fx, fy, fz, 2.2f)) {
                 agVivo[i] = false;
+                agM[i] = Depredadores.CADAVER;
                 return T.s(552);
             }
         }
@@ -933,6 +1008,7 @@ public final class Hostiles {
                 }
                 if ((mrVida[i] -= dano) <= 0) {
                     mrVivo[i] = false;
+                    mrM[i] = Depredadores.CADAVER;
                     return T.s(554);
                 }
                 return T.s(560);
@@ -941,6 +1017,7 @@ public final class Hostiles {
         if (chVivo && delante(chx - px, chy - py, chz - pz, fx, fy, fz, 2.6f)) {
             if ((chVida -= dano) <= 0) {
                 chVivo = false;
+                chM = Depredadores.CADAVER;
                 return T.s(550);
             }
             chEstado = 3;
@@ -951,6 +1028,7 @@ public final class Hostiles {
             if (roVivo[i] && delante(rox[i] - px, roy[i] - py, roz[i] - pz, fx, fy, fz, 2.6f)) {
                 if ((roVida[i] -= dano) <= 0) {
                     roVivo[i] = false;
+                    roM[i] = Depredadores.CADAVER;
                     return T.s(551);
                 }
                 roT[i] = 3;
@@ -1028,6 +1106,15 @@ public final class Hostiles {
     void dibujar(Graphics3D g3d, float px, float pz, float fx, float fz, float lejos) {
         dibujados = 0;
         for (int i = 0; i < NLA; i++) {
+            if (!laVivo[i] && laM[i] > 0 && visible(lax[i] - px, laz[i] - pz, fx, fz, lejos)) {
+                t.setIdentity();
+                t.postTranslate(lax[i], lay[i], laz[i]);
+                t.postRotate(laYaw[i], 0, 1, 0);
+                cadaver(laM[i]);
+                t.postScale(1.3f, 1.3f, 1.3f);
+                g3d.render(mLapa, t);
+                continue;
+            }
             if (!laVivo[i] || laEstado[i] == LA_PEGADA || !visible(lax[i] - px, laz[i] - pz, fx, fz, lejos)) {
                 continue;
             }
@@ -1051,6 +1138,21 @@ public final class Hostiles {
             dibujados++;
         }
         for (int i = 0; i < NTI; i++) {
+            if (!tiVivo[i] && tiM[i] > 0 && visible(tix[i] - px, tiz[i] - pz, fx, fz, lejos)) {
+                t.setIdentity();
+                t.postTranslate(tix[i], tiy[i], tiz[i]);
+                t.postRotate(tiYaw[i], 0, 1, 0);
+                cadaver(tiM[i]);
+                t.postScale(1.7f, 1.7f, 1.7f);
+                g3d.render(mTintero, t);
+                if (mTinteroT != null) {
+                    tp.set(t);
+                    tp.postTranslate(0, 0, 0.22f);
+                    tp.postScale(0.9f, 0.9f, 1.1f); // the arms hang limp, drawn together
+                    g3d.render(mTinteroT, tp);
+                }
+                continue;
+            }
             if (!tiVivo[i] || !visible(tix[i] - px, tiz[i] - pz, fx, fz, lejos)) {
                 continue;
             }
@@ -1107,19 +1209,35 @@ public final class Hostiles {
             g3d.render(mBomba, t);
         }
         for (int i = 0; i < NAG; i++) {
-            if (!agVivo[i] || !visible(agx[i] - px, agz[i] - pz, fx, fz, lejos)) {
+            boolean muerto = !agVivo[i] && agM[i] > 0;
+            if ((!agVivo[i] && !muerto) || !visible(agx[i] - px, agz[i] - pz, fx, fz, lejos)) {
                 continue;
             }
             t.setIdentity();
             t.postTranslate(agx[i], agy[i], agz[i]);
             float h = FMath.sqrt(agvx[i] * agvx[i] + agvz[i] * agvz[i]);
             t.postRotate(FMath.atan2(agvx[i], agvz[i]) * 57.29578f, 0, 1, 0);
+            if (muerto) {
+                cadaver(agM[i]);
+                g3d.render(mAguijonero, t);
+                continue;
+            }
             t.postRotate(-FMath.atan2(agvy[i], Math.max(0.01f, h)) * 57.29578f, 1, 0, 0);
             t.postRotate(FMath.sin(tiempo * 14 + i) * 8, 0, 1, 0);
             g3d.render(mAguijonero, t);
             dibujados++;
         }
         for (int i = 0; i < NMR; i++) {
+            if (!mrVivo[i] && mrM[i] > 0 && visible(mrx[i] - px, mrz[i] - pz, fx, fz, lejos)) {
+                // a dead jelly: the bell turned over, the tentacles hanging still
+                t.setIdentity();
+                t.postTranslate(mrx[i], mry[i], mrz[i]);
+                t.postRotate(mrFase[i] * 15, 0, 1, 0);
+                cadaver(mrM[i]);
+                g3d.render(mMedusaRayo[1], t);
+                g3d.render(mMedusaRayo[0], t);
+                continue;
+            }
             if (!mrVivo[i] || !visible(mrx[i] - px, mrz[i] - pz, fx, fz, lejos)) {
                 continue;
             }
@@ -1138,6 +1256,15 @@ public final class Hostiles {
             tp.postRotate(FMath.cos(f * 1.5f) * 10, 0, 0, 1);
             g3d.render(mMedusaRayo[0], tp);
             dibujados++;
+        }
+        if (!chVivo && chM > 0 && visible(chx - px, chz - pz, fx, fz, lejos)) {
+            t.setIdentity();
+            t.postTranslate(chx, chy, chz);
+            t.postRotate(chRumbo, 0, 1, 0);
+            cadaver(chM);
+            g3d.render(mChillon[2], t);
+            g3d.render(mChillon[0], t);
+            g3d.render(mChillon[1], t);
         }
         if (chVivo && visible(chx - px, chz - pz, fx, fz, lejos)) {
             t.setIdentity();
@@ -1162,6 +1289,15 @@ public final class Hostiles {
             dibujados++;
         }
         for (int i = 0; i < NRO; i++) {
+            if (!roVivo[i] && roM[i] > 0 && visible(rox[i] - px, roz[i] - pz, fx, fz, lejos)) {
+                t.setIdentity();
+                t.postTranslate(rox[i], roy[i], roz[i]);
+                t.postRotate(roRumbo[i], 0, 1, 0);
+                cadaver(roM[i]);
+                g3d.render(mRondador[1], t);
+                g3d.render(mRondador[0], t);
+                continue;
+            }
             if (!roVivo[i] || !visible(rox[i] - px, roz[i] - pz, fx, fz, lejos)) {
                 continue;
             }
