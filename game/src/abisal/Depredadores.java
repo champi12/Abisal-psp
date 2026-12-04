@@ -94,6 +94,10 @@ public final class Depredadores {
     final float[] dx = new float[ND], dy = new float[ND], dz = new float[ND];
     final float[] dvx = new float[ND], dvy = new float[ND], dvz = new float[ND];
     final float[] dRumbo = new float[ND];
+    /** seconds left of a dead one's body: it rolls belly up, drifts up and fades away */
+    final float[] dMuerto = new float[ND], aMuerto = new float[NA];
+    float sgMuerto;
+    static final float CADAVER = 6;
     final int[] dEstado = new int[ND];
     final float[] dT = new float[ND];
     final int[] dVida = new int[ND];
@@ -299,7 +303,8 @@ public final class Depredadores {
             float x = px + FMath.cos(a) * d;
             float z = pz + FMath.sin(a) * d;
             int b = Terreno.bioma(x, z);
-            if (b == bioA || b == bioB) {
+            // never right next to another hunter: they spread out instead of arriving in a pile
+            if ((b == bioA || b == bioB) && !hayCazador(x, z, 16)) {
                 out[0] = x;
                 out[1] = z;
                 return true;
@@ -310,6 +315,111 @@ public final class Depredadores {
 
     private final float[] punto = new float[2];
     private final float[] tmp = new float[3];
+
+    /** a live hunter (eel, crab, mid-sized) within r metres of (x, z), horizontally */
+    private boolean hayCazador(float x, float z, float r) {
+        float r2 = r * r;
+        for (int i = 0; i < ND; i++) {
+            if (dVivo[i] && (dx[i] - x) * (dx[i] - x) + (dz[i] - z) * (dz[i] - z) < r2) {
+                return true;
+            }
+        }
+        for (int i = 0; i < NA; i++) {
+            if (aVivo[i] && (ax[i] - x) * (ax[i] - x) + (az[i] - z) * (az[i] - z) < r2) {
+                return true;
+            }
+        }
+        return sgVivo && (sgx - x) * (sgx - x) + (sgz - z) * (sgz - z) < r2;
+    }
+
+    /** a live hunter within r metres of (x, y, z): the sulphur bombs go off for them too */
+    boolean cazadorCerca(float x, float y, float z, float r) {
+        float r2 = r * r;
+        for (int i = 0; i < ND; i++) {
+            if (dVivo[i] && !dOculto[i] && dist2(dx[i] - x, dy[i] - y, dz[i] - z) < r2) {
+                return true;
+            }
+        }
+        for (int i = 0; i < NA; i++) {
+            if (aVivo[i] && dist2(ax[i] - x, ay[i] + 0.5f - y, az[i] - z) < r2) {
+                return true;
+            }
+        }
+        return sgVivo && dist2(sgx - x, sgy - y, sgz - z) < (r + MEDIO_ESC[sgTipo]) * (r + MEDIO_ESC[sgTipo]);
+    }
+
+    private static float dist2(float a, float b, float c) {
+        return a * a + b * b + c * c;
+    }
+
+    /**
+     * The creatures among themselves, a couple of times per second: an inflated urchin pricks
+     * the hunter that brushes it (the hunters do not go for urchins or bombs: those are what
+     * hit back), and two ironbacks that come too close fight until the weaker backs off.
+     */
+    private float entreT;
+
+    private void entreSi(float dt, Partida p) {
+        entreT -= dt;
+        if (entreT > 0) {
+            return;
+        }
+        entreT = 0.5f;
+        Peces pc = p.peces;
+        for (int i = 0; i < ND; i++) {
+            if (dVivo[i] && !dOculto[i] && pc.pinchaErizo(dx[i], dy[i], dz[i])) {
+                dVida[i] -= 6;
+                dEstado[i] = HUIR;
+                dT[i] = 4;
+                if (dVida[i] <= 0) {
+                    dVivo[i] = false;
+                    dMuerto[i] = CADAVER;
+                    Log.d(NOMBRE[dTipo[i]] + " muerto por un erizo");
+                }
+            }
+        }
+        if (sgVivo && pc.pinchaErizo(sgx, sgy, sgz)) {
+            sgVida -= 6;
+        }
+        for (int i = 0; i < NA; i++) {
+            if (!aVivo[i]) {
+                continue;
+            }
+            for (int j = i + 1; j < NA; j++) {
+                if (!aVivo[j]) {
+                    continue;
+                }
+                float ox = ax[j] - ax[i], oz = az[j] - az[i];
+                if (ox * ox + oz * oz < 3.2f * 3.2f) {
+                    // a fight: pincers up, face to face, both get hurt
+                    aRumbo[i] = FMath.atan2(oz, ox) / FMath.RAD;
+                    aRumbo[j] = aRumbo[i] + 180;
+                    aEstado[i] = CARGAR;
+                    aEstado[j] = CARGAR;
+                    aT[i] = aT[j] = 1.6f;
+                    aVida[i] -= 4 + (int) (azar() * 6);
+                    aVida[j] -= 4 + (int) (azar() * 6);
+                    int debil = aVida[i] < aVida[j] ? i : j;
+                    if (aVida[debil] < 25) {
+                        aEstado[debil] = HUIR;
+                        aT[debil] = 6;
+                        aRumbo[debil] += 180;
+                    }
+                    for (int q = 0; q < 2; q++) {
+                        int k = q == 0 ? i : j;
+                        if (aVida[k] <= 0) {
+                            aVivo[k] = false;
+                            aMuerto[k] = CADAVER;
+                            Log.d("acorazado muerto en una pelea");
+                        }
+                    }
+                    if (p.py < -3 && dist2(ax[i] - p.px, ay[i] - p.py, az[i] - p.pz) < 30 * 30) {
+                        Sonido.tocar(Sonido.GOLPE_ROCA);
+                    }
+                }
+            }
+        }
+    }
 
     /**
      * A burning flare within r metres: the hunters that live by the dark (sawtooth, ember eel,
@@ -348,6 +458,11 @@ public final class Depredadores {
 
         // ---------------------------------------------------------- sawtooth
         for (int i = 0; i < ND; i++) {
+            if (dMuerto[i] > 0) {
+                dMuerto[i] -= dt;
+                dy[i] += (1.2f - dMuerto[i] * 0.1f) * dt; // gas in the gut: it rises, slowly
+                continue;
+            }
             if (!dVivo[i]) {
                 boolean termal = bio == Terreno.TERMAL;
                 boolean pasto = bio == Terreno.BOSQUE || bio == Terreno.PRADERA;
@@ -611,6 +726,11 @@ public final class Depredadores {
 
         // ---------------------------------------------------------- ironback crab
         for (int i = 0; i < NA; i++) {
+            if (aMuerto[i] > 0) {
+                aMuerto[i] -= dt;
+                ay[i] += 0.5f * dt;
+                continue;
+            }
             if (!aVivo[i]) {
                 // ironbacks walk the cold outer shelf (the canyons keep their spitters and screechers)
                 if (bio == Terreno.LLANURA && azar() < 0.012f
@@ -817,6 +937,7 @@ public final class Depredadores {
         actualizarEscupidores(dt, p, px, py, pz, bajoAgua);
         actualizarGuardian(dt, p, px, py, pz, bio, bajoAgua);
         actualizarSegador(dt, p, px, py, pz, bio, bajoAgua);
+        entreSi(dt, p);
         actualizarMedusa(dt, p, px, py, pz, bio);
         actualizarVelo(dt, px, py, pz, bio);
 
@@ -900,6 +1021,7 @@ public final class Depredadores {
                 String nom = NOMBRE[dTipo[i]];
                 if ((dVida[i] -= dano) <= 0) {
                     dVivo[i] = false;
+                    dMuerto[i] = CADAVER;
                     dParche[i] = -1;
                     Log.d(nom + " abatido");
                     return T.s(283) + nom;
@@ -918,6 +1040,7 @@ public final class Depredadores {
             if (aVivo[i] && delante(ax[i] - px, ay[i] + 0.5f - py, az[i] - pz, fx, fy, fz, 2.6f)) {
                 if ((aVida[i] -= dano) <= 0) {
                     aVivo[i] = false;
+                    aMuerto[i] = CADAVER;
                     Log.d("acorazado abatido");
                     return T.s(281);
                 }
@@ -1025,6 +1148,7 @@ public final class Depredadores {
                 dVida[i] -= dano;
                 if (dVida[i] <= 0) {
                     dVivo[i] = false;
+                    dMuerto[i] = CADAVER;
                 } else {
                     dEstado[i] = HUIR;
                     dT[i] = 10;
@@ -1038,6 +1162,7 @@ public final class Depredadores {
                 aVida[i] -= dano;
                 if (aVida[i] <= 0) {
                     aVivo[i] = false;
+                    aMuerto[i] = CADAVER;
                 } else {
                     aEstado[i] = HUIR;
                     aT[i] = 6;
@@ -1093,6 +1218,7 @@ public final class Depredadores {
                 sgVida -= dano;
                 if (sgVida <= 0) {
                     sgVivo = false;
+                    sgMuerto = CADAVER;
                     Log.d(MEDIO[sgTipo] + " abatido por la onda");
                 } else {
                     sgEstado = HUIR;
@@ -1144,7 +1270,13 @@ public final class Depredadores {
     void dibujar(Graphics3D g3d, float px, float pz, float fx, float fz, float lejos) {
         dibujados = 0;
         for (int i = 0; i < ND; i++) {
-            if (!dVivo[i] || !visible(dx[i] - px, dz[i] - pz, fx, fz, lejos, 3)) {
+            if ((!dVivo[i] && dMuerto[i] <= 0) || !visible(dx[i] - px, dz[i] - pz, fx, fz, lejos, 3)) {
+                continue;
+            }
+            if (!dVivo[i]) {
+                orientar(i, 0, dx[i], dy[i], dz[i], 0, 0, 0);
+                cadaver(dMuerto[i]);
+                dibujarSerpiente(g3d, dTipo[i], false, i);
                 continue;
             }
             if (dTipo[i] == GUSANO && dOculto[i]) {
@@ -1160,12 +1292,17 @@ public final class Depredadores {
             dibujados++;
         }
         for (int i = 0; i < NA; i++) {
-            if (!aVivo[i] || !visible(ax[i] - px, az[i] - pz, fx, fz, lejos, 2)) {
+            if ((!aVivo[i] && aMuerto[i] <= 0) || !visible(ax[i] - px, az[i] - pz, fx, fz, lejos, 2)) {
                 continue;
             }
             t.setIdentity();
             t.postTranslate(ax[i], ay[i] + FMath.sin(aFase[i]) * 0.05f, az[i]);
             t.postRotate(90 - aRumbo[i], 0, 1, 0);
+            if (!aVivo[i]) {
+                cadaver(aMuerto[i]);
+                dibujarCangrejo(g3d, 0, -1);
+                continue;
+            }
             t.postRotate(FMath.sin(aFase[i]) * 4, 0, 0, 1); // waddle
             if (aEstado[i] == CARGAR && aT[i] > 1.2f) {
                 // just pinched: lunge forward and dip
@@ -1241,10 +1378,13 @@ public final class Depredadores {
             }
             dibujados++;
         }
-        if (sgVivo && visible(sgx - px, sgz - pz, fx, fz, lejos + 6, 6)) {
+        if ((sgVivo || sgMuerto > 0) && visible(sgx - px, sgz - pz, fx, fz, lejos + 6, 6)) {
             Mesh[] mm = mMedio[sgTipo];
             if (mm != null) {
-                orientar(ND + 1, 110, sgx, sgy, sgz, sgvx, sgvy, sgvz);
+                orientar(ND + 1, 110, sgx, sgy, sgz, sgVivo ? sgvx : 0, sgVivo ? sgvy : 0, sgVivo ? sgvz : 0);
+                if (!sgVivo) {
+                    cadaver(sgMuerto);
+                }
                 float e = MEDIO_ESC[sgTipo], cz = MEDIO_COLA[sgTipo];
                 t.postScale(e, e, e);
                 // the body sways a little, the tail beats from its joint
@@ -1285,6 +1425,18 @@ public final class Depredadores {
 
     private void orientar(float x, float y, float z, float vx, float vy, float vz) {
         orientar(-1, 0, x, y, z, vx, vy, vz);
+    }
+
+    /** a dead body: rolls over belly up in its first second, then shrinks away at the end */
+    private void cadaver(float quedan) {
+        float k = Math.min(1, (CADAVER - quedan) / 1.2f);
+        k = k * k * (3 - 2 * k);
+        t.postRotate(180 * k, 0, 0, 1);
+        float e = Math.min(1, quedan / 1.5f);
+        if (e < 1) {
+            e = Math.max(0.01f, e);
+            t.postScale(e, e, e);
+        }
     }
 
     /** slot < 0: no smoothing. giro: degrees per second */
@@ -2057,6 +2209,11 @@ public final class Depredadores {
         if (grupo >= 0 && bajoAgua && !p.enCapsula) {
             medioT[grupo] += dt;
         }
+        if (sgMuerto > 0) {
+            sgMuerto -= dt;
+            sgy += 0.9f * dt;
+            return;
+        }
         if (!sgVivo) {
             if (grupo >= 0 && bajoAgua && medioT[grupo] >= medioUmbral[grupo]
                     && puntoEn(px, pz, 50, 80, bio, bio, punto)) {
@@ -2234,6 +2391,7 @@ public final class Depredadores {
         String nom = MEDIO[sgTipo];
         if (sgVida <= 0) {
             sgVivo = false;
+            sgMuerto = CADAVER;
             Log.d(nom + " abatido");
             return T.s(280) + nom + "!";
         }

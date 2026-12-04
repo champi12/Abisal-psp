@@ -260,6 +260,12 @@ public final class Hostiles {
                 }
                 continue;
             }
+            if (p.depredadores.cazadorCerca(box[i], boy[i], boz[i], 2.6f)) {
+                // a hunter brushed it: it bursts on whoever is there (perhaps on the one chasing you)
+                boMecha[i] = 0;
+                Sonido.tocar(Sonido.HINCHAR);
+                continue;
+            }
             float vel = 0;
             if (bajo && d < 32) {
                 vel = d < 10 ? 3.4f : 2.2f; // it smells you and drifts in, faster when close
@@ -300,6 +306,14 @@ public final class Hostiles {
                 p.vy += oy / d * 9 * k + 2;
                 p.vz += oz / d * 9 * k;
             }
+        }
+        // the blast hurts every creature in it too, not only the diver
+        int antes = p.depredadores.dano;
+        p.depredadores.dano = 35;
+        int n = p.depredadores.pulso(box[i], boy[i], boz[i], RADIO_EXPLOSION);
+        p.depredadores.dano = antes;
+        if (n > 0) {
+            Log.d("la bomba alcanza a " + n + " criaturas");
         }
         Log.d("bomba de azufre estalla a " + (int) d + " m");
     }
