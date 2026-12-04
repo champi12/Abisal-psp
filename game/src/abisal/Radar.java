@@ -81,6 +81,11 @@ final class Radar {
                 punto(g, p, cx, cy, r, rango, h.mrx[i], h.mrz[i], 0xff4a3a, 2, sy, cyw, barrido, false);
             }
         }
+        for (int i = 0; i < Hostiles.NLA; i++) {
+            if (h.laVivo[i] && h.laEstado[i] != Hostiles.LA_ENTERRADA) {
+                punto(g, p, cx, cy, r, rango, h.lax[i], h.laz[i], 0xff4a3a, 1, sy, cyw, barrido, false);
+            }
+        }
         for (int i = 0; i < Hostiles.NRO; i++) {
             if (h.roVivo[i]) {
                 punto(g, p, cx, cy, r, rango, h.rox[i], h.roz[i], 0xff4a3a, 2, sy, cyw, barrido, false);

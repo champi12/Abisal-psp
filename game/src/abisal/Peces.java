@@ -196,12 +196,16 @@ public final class Peces {
         if (mallas[15] == null) {
             mallas[15] = Modelos.caballito(fog);
         }
-        mallas[16] = pm("farol_llanura", fog, 255);
-        if (mallas[16] == null) {
+        // the plains' lanternfish and ray: rigged block models with the rock texture over them
+        // (the tail beats, the wings flap); the old one-piece meshes only as a fallback
+        partes[16] = ModeloM3G.partes("/modelos/farol_llanura.m3g", fog, 2, 255, true, Texturas.piedra(), 7f);
+        partes[17] = ModeloM3G.partes("/modelos/raya_llanura.m3g", fog, 3, 255, true, Texturas.piedra(), 5f);
+        mallas[16] = partes[16] != null ? null : pm("farol_llanura", fog, 255);
+        if (mallas[16] == null && partes[16] == null) {
             mallas[16] = Modelos.farolLlanura(fog);
         }
-        mallas[17] = pm("raya_llanura", fog, 255);
-        if (mallas[17] == null) {
+        mallas[17] = partes[17] != null ? null : pm("raya_llanura", fog, 255);
+        if (mallas[17] == null && partes[17] == null) {
             mallas[17] = Modelos.rayaLlanura(fog);
         }
         // the fish of the new zones and the ones that make every zone's fauna its own: all
@@ -249,6 +253,7 @@ public final class Peces {
         case 0:
         case 1:
         case 11:
+        case 16:
         case 18:
         case 19:
         case 20:
@@ -291,11 +296,16 @@ public final class Peces {
             return true;
         }
         case 3:
-        case 7: {
-            // wings flap from the body edge; the body bobs against the stroke
-            float xc = e == 3 ? 0.18f : 0.4f;
-            float aleteo = j2me.FMath.sin(f * (e == 3 ? 2.2f : 0.9f)) * (e == 3 ? 28 : 22);
+        case 7:
+        case 17: {
+            // wings flap from the body edge; the body bobs against the stroke (the plains ray:
+            // slow undulating strokes, its tail whip trailing)
+            float xc = e == 3 ? 0.18f : (e == 17 ? 0.32f : 0.4f);
+            float aleteo = j2me.FMath.sin(f * (e == 3 ? 2.2f : (e == 17 ? 1.3f : 0.9f))) * (e == 3 ? 28 : 22);
             t.postTranslate(0, -aleteo * (e == 3 ? 0.0015f : 0.004f), 0);
+            if (e == 17) {
+                t.postRotate(j2me.FMath.sin(f * 1.3f - 1) * 4, 1, 0, 0);
+            }
             g3d.render(m[2], t);
             tp.set(t);
             tp.postTranslate(xc, 0, 0);

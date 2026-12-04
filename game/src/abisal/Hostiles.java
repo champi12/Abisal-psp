@@ -75,6 +75,17 @@ public final class Hostiles {
     /** seconds before another one may turn up (only one at a time, and not right away) */
     private float tiEspera;
     private Mesh mTintero, mTinteroT;
+    // sand leeches (outer plains): flat fish buried in the sand with only their eyes showing.
+    // Swim low over one and it leaps and sticks to your suit, sucking air out of it until you
+    // tear it off (R), shake it off with the thruster, or climb into the Remora
+    static final int NLA = 2;
+    static final int LA_ENTERRADA = 0, LA_SALTO = 1, LA_PEGADA = 2, LA_HUYE = 3;
+    final boolean[] laVivo = new boolean[NLA];
+    final float[] lax = new float[NLA], lay = new float[NLA], laz = new float[NLA], laT = new float[NLA],
+            laYaw = new float[NLA];
+    final int[] laEstado = new int[NLA];
+    private float laSacude, laMordT;
+    private Mesh mLapa;
     final boolean[] boVivo = new boolean[NBO];
     final float[] box = new float[NBO], boy = new float[NBO], boz = new float[NBO], boMecha = new float[NBO];
     private final Mesh mBomba;
@@ -111,6 +122,8 @@ public final class Hostiles {
         mRondador = (m = pp("rondador", fog, 2, 255)) != null ? m : Modelos.rondador(fog);
         mBomba = (m = pp("bomba_azufre", fog, 1, 255)) != null ? m[0] : Modelos.acido(fog);
         Mesh[] ti = ModeloM3G.partes("/modelos/tintero.m3g", fog, 1, 255, true, Texturas.piedra(), 6f);
+        Mesh[] la = ModeloM3G.partes("/modelos/lapa.m3g", fog, 1, 255, true, Texturas.piedra(), 7f);
+        mLapa = la != null ? la[0] : Modelos.luzBaliza(0xb4a888);
         Mesh[] ti2 = ModeloM3G.partes("/modelos/tintero.m3g", fog, 2, 255, true, Texturas.piedra(), 6f);
         if (ti2 != null && ti2.length > 1 && ti2[1] != null) {
             mTintero = ti2[0];
@@ -156,6 +169,120 @@ public final class Hostiles {
         actualizarRondadores(dt, p, px, py, pz, bio, bajo);
         actualizarBombas(dt, p, px, py, pz, bio, bajo);
         actualizarTinteros(dt, p, px, py, pz, bio, bajo);
+        actualizarLapas(dt, p, px, py, pz, bio, bajo);
+    }
+
+    /** a leech is stuck to the diver */
+    boolean lapaPegada() {
+        for (int i = 0; i < NLA; i++) {
+            if (laVivo[i] && laEstado[i] == LA_PEGADA) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** R with a leech on: torn off and killed */
+    boolean arrancarLapa(Partida p) {
+        for (int i = 0; i < NLA; i++) {
+            if (laVivo[i] && laEstado[i] == LA_PEGADA) {
+                laVivo[i] = false;
+                p.avisar(T.EN ? "You tear the sand leech off your suit" : "Te arrancas la lapa de arena del traje");
+                Sonido.tocar(Sonido.CORTAR);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void actualizarLapas(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
+        if (laMordT > 0) {
+            laMordT -= dt;
+        }
+        for (int i = 0; i < NLA; i++) {
+            if (!laVivo[i]) {
+                if (bio == Terreno.LLANURA && bajo && azar() < 0.005f
+                        && puntoEn(px, pz, 18, 45, Terreno.LLANURA, Terreno.LLANURA)) {
+                    laVivo[i] = true;
+                    lax[i] = punto[0];
+                    laz[i] = punto[1];
+                    lay[i] = Terreno.altura(lax[i], laz[i]);
+                    laEstado[i] = LA_ENTERRADA;
+                    laYaw[i] = azar() * 360;
+                }
+                continue;
+            }
+            float ox = px - lax[i], oy = py - lay[i], oz = pz - laz[i];
+            float dh = FMath.sqrt(ox * ox + oz * oz);
+            if (dh > 80 && laEstado[i] != LA_PEGADA) {
+                laVivo[i] = false;
+                continue;
+            }
+            switch (laEstado[i]) {
+            case LA_ENTERRADA:
+                // something swims low overhead: it leaps
+                if (dh < 3.2f && oy > 0 && oy < 4.5f && !p.enRemora && bajo) {
+                    laEstado[i] = LA_SALTO;
+                    laT[i] = 1.2f;
+                    Sonido.tocar(Sonido.SALPICON);
+                }
+                break;
+            case LA_SALTO: {
+                laT[i] -= dt;
+                float d = FMath.sqrt(ox * ox + oy * oy + oz * oz);
+                if (d < 0.9f && !p.enRemora) {
+                    laEstado[i] = LA_PEGADA;
+                    laSacude = 0;
+                    laMordT = 1.5f;
+                    p.avisar(T.EN ? "A sand leech is stuck to you! (R) tear it off" : "¡Se te pegó una lapa de arena! (R) arráncala");
+                    Sonido.tocar(Sonido.MORDIDA);
+                } else if (laT[i] <= 0 || p.enRemora) {
+                    laEstado[i] = LA_HUYE; // missed: back into the sand a bit further on
+                    laT[i] = 3;
+                } else if (d > 0.01f) {
+                    lax[i] += ox / d * 9 * dt;
+                    lay[i] += oy / d * 9 * dt;
+                    laz[i] += oz / d * 9 * dt;
+                }
+                laYaw[i] = FMath.atan2(ox, oz) / FMath.RAD;
+                break;
+            }
+            case LA_PEGADA:
+                // it rides on the suit, just below the chest, and drinks its air
+                lax[i] = px - p.fx * 0.2f;
+                lay[i] = py - 0.6f;
+                laz[i] = pz - p.fz * 0.2f;
+                p.o2 = Math.max(0, p.o2 - 1.6f * dt);
+                if (laMordT <= 0) {
+                    laMordT = 2.5f;
+                    p.danar(3, T.EN ? "Sand leech" : "Lapa de arena");
+                }
+                // the thruster's pull shakes it off; the Remora's hatch scrapes it away
+                laSacude += p.impulsando ? dt : -dt * 0.3f;
+                if (laSacude < 0) {
+                    laSacude = 0;
+                }
+                if (laSacude > 1.8f || p.enRemora || !bajo) {
+                    laEstado[i] = LA_HUYE;
+                    laT[i] = 3;
+                    p.avisar(T.EN ? "The sand leech lets go" : "La lapa de arena se suelta");
+                }
+                break;
+            default:
+                // swims off low and buries itself again
+                laT[i] -= dt;
+                lax[i] -= ox / Math.max(0.1f, dh) * 3 * dt;
+                laz[i] -= oz / Math.max(0.1f, dh) * 3 * dt;
+                float suelo = Terreno.altura(lax[i], laz[i]);
+                lay[i] += (suelo - lay[i]) * Math.min(1, dt * 2);
+                laYaw[i] = FMath.atan2(-ox, -oz) / FMath.RAD;
+                if (laT[i] <= 0) {
+                    laEstado[i] = LA_ENTERRADA;
+                    lay[i] = suelo;
+                }
+                break;
+            }
+        }
     }
 
     // ------------------------------------------------------------------ ink squids
@@ -708,6 +835,13 @@ public final class Hostiles {
     int pulso(float px, float py, float pz, float r) {
         int n = 0;
         float r2 = r * r;
+        for (int i = 0; i < NLA; i++) {
+            float ox = lax[i] - px, oy = lay[i] - py, oz = laz[i] - pz;
+            if (laVivo[i] && laEstado[i] != LA_PEGADA && ox * ox + oy * oy + oz * oz < r2) {
+                laVivo[i] = false;
+                n++;
+            }
+        }
         for (int i = 0; i < NTI; i++) {
             float ox = tix[i] - px, oy = tiy[i] - py, oz = tiz[i] - pz;
             if (tiVivo[i] && ox * ox + oy * oy + oz * oz < r2) {
@@ -893,6 +1027,29 @@ public final class Hostiles {
 
     void dibujar(Graphics3D g3d, float px, float pz, float fx, float fz, float lejos) {
         dibujados = 0;
+        for (int i = 0; i < NLA; i++) {
+            if (!laVivo[i] || laEstado[i] == LA_PEGADA || !visible(lax[i] - px, laz[i] - pz, fx, fz, lejos)) {
+                continue;
+            }
+            t.setIdentity();
+            if (laEstado[i] == LA_ENTERRADA) {
+                // under the sand: only the top of the head and the eyes break the surface
+                t.postTranslate(lax[i], lay[i] - 0.03f, laz[i]);
+                t.postRotate(laYaw[i], 0, 1, 0);
+                t.postScale(1.3f, 0.5f, 1.3f);
+            } else {
+                t.postTranslate(lax[i], lay[i] + 0.1f, laz[i]);
+                t.postRotate(laYaw[i], 0, 1, 0);
+                // flat body rippling like a flag as it swims or leaps (sucker forward when leaping)
+                if (laEstado[i] == LA_SALTO) {
+                    t.postRotate(-70, 1, 0, 0);
+                }
+                t.postRotate(FMath.sin(tiempo * 12 + i) * 10, 0, 0, 1);
+                t.postScale(1.3f, 1.3f, 1.3f);
+            }
+            g3d.render(mLapa, t);
+            dibujados++;
+        }
         for (int i = 0; i < NTI; i++) {
             if (!tiVivo[i] || !visible(tix[i] - px, tiz[i] - pz, fx, fz, lejos)) {
                 continue;

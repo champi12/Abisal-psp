@@ -2025,7 +2025,7 @@ public final class Partida {
             interactuar();
         }
         // R on foot: attack with the right hand (aboard, R fires the vehicle's weapon)
-        if (!enRemora && herr == EQ_NADA && in.pulso(Entrada.R)) {
+        if (!enRemora && (herr == EQ_NADA || hostiles.lapaPegada()) && in.pulso(Entrada.R)) {
             atacar();
         }
         // hot vents: their plume scalds a diver (the Remora's hull shrugs it off)
@@ -2806,6 +2806,12 @@ public final class Partida {
 
     /** R on foot: the right hand's weapon (a knife swing or rod shock, or the harpoon) */
     private void atacar() {
+        // a sand leech on the suit: R tears it off first, weapon or not
+        if (hostiles.lapaPegada()) {
+            hostiles.arrancarLapa(this);
+            accionIzq(ACC_AGARRAR, 0.45f);
+            return;
+        }
         if (!armaEnMano()) {
             avisar(T.s(983));
             return;
