@@ -126,7 +126,7 @@ public final class Depredadores {
      *   2 tejedor (kelp forest, sand meadows, crystal reef): fast and poisonous, hit-and-run
      */
     static final String[] MEDIO = { T.s(324), T.s(318), T.s(325) };
-    static final int[] MEDIO_VIDA = { 14, 16, 11 };
+    static final int[] MEDIO_VIDA = { 140, 160, 110 };
     private static final float[] MEDIO_CARGA = { 14f, 11f, 15.5f }, MEDIO_DANO = { 20, 24, 15 },
             MEDIO_RADIO = { 22, 16, 14 }, MEDIO_ESC = { 2.0f, 2.3f, 2.7f }, MEDIO_COLA = { 2.2f, 1.2f, 0.8f },
             MEDIO_TECHO = { -100, -6, -6 };
@@ -359,7 +359,7 @@ public final class Depredadores {
                         int k = (int) (azar() * Modelos.PARCHES) % Modelos.PARCHES;
                         dVivo[i] = true;
                         dTipo[i] = 3;
-                        dVida[i] = 3;
+                        dVida[i] = 30;
                         dOculto[i] = true;
                         dParche[i] = k;
                         dEstado[i] = MERODEAR;
@@ -374,7 +374,7 @@ public final class Depredadores {
                     dVivo[i] = true;
                     dParche[i] = -1;
                     dTipo[i] = GUSANO;
-                    dVida[i] = 3;
+                    dVida[i] = 30;
                     dx[i] = punto[0];
                     dz[i] = punto[1];
                     dy[i] = Terreno.altura(dx[i], dz[i]) - 0.6f;
@@ -392,7 +392,7 @@ public final class Depredadores {
                     dVivo[i] = true;
                     dParche[i] = -1;
                     dTipo[i] = cristal ? VITREA : ROEHUESOS;
-                    dVida[i] = cristal ? 6 : 5;
+                    dVida[i] = cristal ? 60 : 50;
                     dx[i] = punto[0];
                     dz[i] = punto[1];
                     dy[i] = Terreno.altura(dx[i], dz[i]) + 3;
@@ -419,7 +419,7 @@ public final class Depredadores {
                     // in the grass hides the small grass biter; the kelp lurker roams the groves
                     dTipo[i] = escondido ? 3 : (termal ? 1 : (pasto ? 2 : 0));
                     // more blows to bring down than before: they are hunters, not fish
-                    dVida[i] = escondido ? 3 : (termal ? 5 : (pasto ? 6 : 7));
+                    dVida[i] = escondido ? 30 : (termal ? 50 : (pasto ? 60 : 70));
                     dx[i] = punto[0];
                     dz[i] = punto[1];
                     dy[i] = Terreno.altura(dx[i], dz[i]) + (escondido ? 0.3f : 3);
@@ -614,7 +614,7 @@ public final class Depredadores {
                 if (bio == Terreno.LLANURA && azar() < 0.012f
                         && puntoEn(px, pz, 35, 60, Terreno.LLANURA, Terreno.LLANURA, punto)) {
                     aVivo[i] = true;
-                    aVida[i] = 6;
+                    aVida[i] = 60;
                     ax[i] = punto[0];
                     az[i] = punto[1];
                     ay[i] = Terreno.altura(ax[i], az[i]);
@@ -698,7 +698,7 @@ public final class Depredadores {
         if (!cVivo) {
             if (abismo && cEspera <= 0 && azar() < 0.004f && puntoEn(px, pz, 140, 180, Terreno.ABISMO, Terreno.VACIO, punto)) {
                 cVivo = true;
-                cVida = 22;
+                cVida = 220;
                 cx = punto[0];
                 cz = punto[1];
                 cy = Math.max(py - 10, Terreno.altura(cx, cz) + 20);
@@ -879,10 +879,13 @@ public final class Depredadores {
     /** true while a harpoon bolt is the one hitting: no bite or pincer back at the diver */
     boolean aDistancia;
 
+    /** health points the current hit takes (creatures have 10 per old "hit") */
+    int dano = 10;
+
     String golpear(Partida p, float px, float py, float pz, float fx, float fy, float fz) {
         for (int i = 0; i < NS; i++) {
             if (sVivo[i] && delante(sx[i] - px, sy[i] - py, sz[i] - pz, fx, fy, fz, 2.4f)) {
-                if (--sVida[i] <= 0) {
+                if ((sVida[i] -= dano) <= 0) {
                     sVivo[i] = false;
                     return T.s(282);
                 }
@@ -893,7 +896,7 @@ public final class Depredadores {
         for (int i = 0; i < ND; i++) {
             if (dVivo[i] && delante(dx[i] - px, dy[i] - py, dz[i] - pz, fx, fy, fz, 2.8f)) {
                 String nom = NOMBRE[dTipo[i]];
-                if (--dVida[i] <= 0) {
+                if ((dVida[i] -= dano) <= 0) {
                     dVivo[i] = false;
                     dParche[i] = -1;
                     Log.d(nom + " abatido");
@@ -911,7 +914,7 @@ public final class Depredadores {
         }
         for (int i = 0; i < NA; i++) {
             if (aVivo[i] && delante(ax[i] - px, ay[i] + 0.5f - py, az[i] - pz, fx, fy, fz, 2.6f)) {
-                if (--aVida[i] <= 0) {
+                if ((aVida[i] -= dano) <= 0) {
                     aVivo[i] = false;
                     Log.d("acorazado abatido");
                     return T.s(281);
@@ -927,7 +930,7 @@ public final class Depredadores {
             }
         }
         if (gVivo && delante(gx - px, gy - py, gz - pz, fx, fy, fz, 6)) {
-            if (--gVida <= 0) {
+            if ((gVida -= dano) <= 0) {
                 gVida = 0;
                 gAdios = true;
                 gEstado = RETIRARSE;
@@ -937,13 +940,13 @@ public final class Depredadores {
             }
             gEstado = RETIRARSE;
             gT = 6;
-            return T.s(293) + gVida + ")";
+            return T.s(293) + (gVida + 9) / 10 + ")";
         }
         if (sgVivo && delante(sgx - px, sgy - py, sgz - pz, fx, fy, fz, 2.2f * MEDIO_ESC[sgTipo])) {
-            return herirSegador(p, 1, !aDistancia);
+            return herirSegador(p, dano, !aDistancia);
         }
         if (cVivo && delante(cx - px, cy - py, cz - pz, fx, fy, fz, 10)) {
-            if (--cVida <= 0) {
+            if ((cVida -= dano) <= 0) {
                 cVida = 0;
                 cAdios = true;
                 cEstado = RETIRARSE;
@@ -953,7 +956,7 @@ public final class Depredadores {
             }
             cEstado = RETIRARSE;
             cT = 6;
-            return T.s(292) + cVida + ")";
+            return T.s(292) + (cVida + 9) / 10 + ")";
         }
         int q = parasitoDelante(px, py, pz, fx, fy, fz);
         if (q >= 0) {
@@ -1007,7 +1010,7 @@ public final class Depredadores {
             float ox = sx[i] - px, oy = sy[i] - py, oz = sz[i] - pz;
             if (sVivo[i] && ox * ox + oy * oy + oz * oz < r2) {
                 n++;
-                sVida[i] -= 2;
+                sVida[i] -= dano;
                 if (sVida[i] <= 0) {
                     sVivo[i] = false;
                 }
@@ -1017,7 +1020,7 @@ public final class Depredadores {
             float ox = dx[i] - px, oy = dy[i] - py, oz = dz[i] - pz;
             if (dVivo[i] && ox * ox + oy * oy + oz * oz < r2) {
                 n++;
-                dVida[i] -= 2;
+                dVida[i] -= dano;
                 if (dVida[i] <= 0) {
                     dVivo[i] = false;
                 } else {
@@ -1030,7 +1033,7 @@ public final class Depredadores {
             float ox = ax[i] - px, oy = ay[i] - py, oz = az[i] - pz;
             if (aVivo[i] && ox * ox + oy * oy + oz * oz < r2) {
                 n++;
-                aVida[i] -= 2;
+                aVida[i] -= dano;
                 if (aVida[i] <= 0) {
                     aVivo[i] = false;
                 } else {
@@ -1051,7 +1054,7 @@ public final class Depredadores {
                     gEstado = RETIRARSE;
                     gT = 5;
                 }
-                gVida -= 2;
+                gVida -= dano;
                 if (gVida <= 0) {
                     gVida = 0;
                     gAdios = true;
@@ -1072,7 +1075,7 @@ public final class Depredadores {
                 cEstado = RETIRARSE;
                 cT = 4;
             }
-            cVida -= 2;
+            cVida -= dano;
             if (cVida <= 0) {
                 cVida = 0;
                 cAdios = true;
@@ -1085,7 +1088,7 @@ public final class Depredadores {
             float rr = r + 1.8f * MEDIO_ESC[sgTipo];
             if (sox * sox + soy * soy + soz * soz < rr * rr) {
                 n++;
-                sgVida -= 2;
+                sgVida -= dano;
                 if (sgVida <= 0) {
                     sgVivo = false;
                     Log.d(MEDIO[sgTipo] + " abatido por la onda");
@@ -1609,7 +1612,7 @@ public final class Depredadores {
                     shx[i] = sx[i] = refugio[0];
                     shz[i] = sz[i] = refugio[2];
                     shy[i] = sy[i] = refugio[1] + 1.4f;
-                    sVida[i] = 2;
+                    sVida[i] = 20;
                     sT[i] = 1;
                     Log.d("escupidor de cueva en " + (int) sx[i] + "," + (int) sy[i] + "," + (int) sz[i]);
                 }
@@ -2039,7 +2042,7 @@ public final class Depredadores {
         if (d > 150 || (grupo != sgTipo && d > 45) || py > MEDIO_TECHO[sgTipo] + 5 || !bajoAgua && d > 30) {
             sgVivo = false;
             if (d < 120) {
-                p.avisar("El " + MEDIO[sgTipo] + T.s(275));
+                p.avisar((T.EN ? "The " : "El ") + MEDIO[sgTipo] + T.s(275));
             }
             Log.d(MEDIO[sgTipo] + " abandona la caza");
             return;
@@ -2097,7 +2100,7 @@ public final class Depredadores {
                 sgEstado = CARGAR;
                 sgAmago = false; // an ambush is never a feint
                 Sonido.tocar(Sonido.RUGIDO);
-                p.avisar("El " + MEDIO[sgTipo] + T.s(278));
+                p.avisar((T.EN ? "The " : "El ") + MEDIO[sgTipo] + T.s(278));
                 Log.d(MEDIO[sgTipo] + " embosca desde una roca (" + (int) d + " m)");
             }
         } else if (sgEstado == RETIRARSE || sgEstado == HUIR) {
@@ -2106,10 +2109,10 @@ public final class Depredadores {
             ty = 0.1f;
             tz = -oz;
             if (sgT <= 0) {
-                if (sgVida <= 3) {
+                if (sgVida <= 30) {
                     // badly hurt: it does not come back this time
                     sgVivo = false;
-                    p.avisar("El " + MEDIO[sgTipo] + T.s(277));
+                    p.avisar((T.EN ? "The " : "El ") + MEDIO[sgTipo] + T.s(277));
                     Log.d(MEDIO[sgTipo] + " huye herido");
                     return;
                 }
@@ -2174,7 +2177,7 @@ public final class Depredadores {
             float lado = azar() < 0.5f ? 1 : -1;
             sgvx += lx * lado * 9;
             sgvz += lz * lado * 9;
-            return "El " + MEDIO[sgTipo] + T.s(276);
+            return (T.EN ? "The " : "El ") + MEDIO[sgTipo] + T.s(276);
         }
         sgVida -= dano;
         String nom = MEDIO[sgTipo];
@@ -2183,17 +2186,17 @@ public final class Depredadores {
             Log.d(nom + " abatido");
             return T.s(280) + nom + "!";
         }
-        if (sgVida <= 3) {
+        if (sgVida <= 30) {
             sgEstado = HUIR;
             sgT = 5;
-            return "El " + nom + T.s(277);
+            return (T.EN ? "The " : "El ") + nom + T.s(277);
         }
         if (contacto && azar() < 0.5f) {
-            p.danar(10, "El " + nom + T.s(279));
+            p.danar(10, (T.EN ? "The " : "El ") + nom + T.s(279));
         }
         sgEstado = RETIRARSE;
         sgT = 3;
-        return T.s(306) + nom + " (" + sgVida + ")";
+        return T.s(306) + nom + " (" + (sgVida + 9) / 10 + ")";
     }
 
     /**
@@ -2209,7 +2212,7 @@ public final class Depredadores {
         if (!gVivo) {
             if (borde && gEspera <= 0 && azar() < 0.004f && puntoEn(px, pz, 150, 200, bio, Terreno.VACIO, punto)) {
                 gVivo = true;
-                gVida = 18;
+                gVida = 180;
                 gx = punto[0];
                 gz = punto[1];
                 gy = Math.max(py - 15, Terreno.altura(gx, gz) + 25);

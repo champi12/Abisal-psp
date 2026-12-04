@@ -1967,6 +1967,10 @@ public final class Partida {
         if (in.pulso(Entrada.CUADRADO)) {
             interactuar();
         }
+        // R on foot: attack with the right hand (aboard, R fires the vehicle's weapon)
+        if (!enRemora && in.pulso(Entrada.R)) {
+            atacar();
+        }
         // hot vents: their plume scalds a diver (the Remora's hull shrugs it off)
         mundo.reloj = tiempo;
         if (calorT > 0) {
@@ -2675,12 +2679,22 @@ public final class Partida {
             Sonido.tocar(Sonido.GOLPE_PEZ);
             return;
         }
-        // the harpoon fires instead of swinging (unless there is something to pick up)
-        if (arma == ARMA_ARPON && armaEnMano() && !mundo.alcanzable(px, py, pz, fx, fy, fz, sel)) {
+        // whatever is within reach in front: ore, plants, the wanderer's coral (square never
+        // attacks: that is R, so a sawtooth next to an air bladder can still be fought)
+        recogerDelante();
+    }
+
+    /** R on foot: the right hand's weapon (a knife swing or rod shock, or the harpoon) */
+    private void atacar() {
+        if (!armaEnMano()) {
+            avisar(T.s(983));
+            return;
+        }
+        if (arma == ARMA_ARPON) {
             dispararArpon();
             return;
         }
-        // from here on the hand swings: the effect happens at the moment of impact
+        // the hand swings: the effect happens at the moment of impact
         if (tajo <= 0) {
             tajo = TAJO;
             tajoLado = -tajoLado; // forehand, backhand, forehand...
@@ -2693,34 +2707,11 @@ public final class Partida {
 
     /** the knife (or the hand) reaches its target: cut, hit or harvest what is in front */
     private void ejecutarGolpe() {
-        // coral from the reef wanderer's back: only found there (creatures in front are
-        // attacked first: the lurkers and parasites living up there)
-        boolean vivoDelante = depredadores.alAlcance(px, py, pz, fx, fy, fz)
-                || hostiles.alAlcance(px, py, pz, fx, fy, fz) || peces.alAlcance(px, py, pz, fx, fy, fz) >= 0;
-        if (!vivoDelante && depredadores.sobreErrante(px, py, pz)) {
-            if (!cuchilloEnMano()) {
-                avisar(inv.tiene[Inventario.H_CUCHILLO] ? T.s(907)
-                        : T.s(981));
-            } else if (depredadores.eCoral <= 0) {
-                avisar(T.s(1100));
-            } else if (inv.meter(Inventario.CORAL_E)) {
-                depredadores.eCoral--;
-                depredadores.eCoralCut++;
-                avisar(T.s(813));
-                Sonido.tocar(Sonido.CORTAR);
-                golpeCam = 0.15f;
-                reboteT = 0.15f;
-            } else {
-                avisar(T.s(979));
-            }
-            return;
-        }
         // the discharge rod: a shock just in front, stuns and hurts everything it touches
         if (arma == ARMA_VARA && inv.tiene[Inventario.H_VARA]) {
             boolean criatura = depredadores.alAlcance(px, py, pz, fx, fy, fz)
                     || hostiles.alAlcance(px, py, pz, fx, fy, fz) || peces.alAlcance(px, py, pz, fx, fy, fz) >= 0;
-            // with nothing alive in front, the rod still picks up loose things (rocks, ore)
-            if (criatura || !mundo.alcanzable(px, py, pz, fx, fy, fz, sel)) {
+            {
                 if (varaT > 0) {
                     if (criatura) {
                         avisar(T.s(1094));
@@ -2734,7 +2725,9 @@ public final class Partida {
                 carga[5] = Math.max(0, carga[5] - 4);
                 varaT = 1.4f;
                 float cx = px + fx * 1.6f, cy = py + fy * 1.6f, cz = pz + fz * 1.6f;
+                danoArma(DANO_VARA);
                 int n = depredadores.pulso(cx, cy, cz, 2.6f) + hostiles.pulso(cx, cy, cz, 2.6f);
+                danoArma(DANO_CUCHILLO);
                 descargaX = cx;
                 descargaY = cy;
                 descargaZ = cz;
@@ -2771,6 +2764,28 @@ public final class Partida {
                 reboteT = 0.15f;
                 return;
             }
+        }
+    }
+
+    /** square: pick up or harvest what is within reach in front */
+    private void recogerDelante() {
+        if (depredadores.sobreErrante(px, py, pz)) {
+            if (!cuchilloEnMano()) {
+                avisar(inv.tiene[Inventario.H_CUCHILLO] ? T.s(907)
+                        : T.s(981));
+            } else if (depredadores.eCoral <= 0) {
+                avisar(T.s(1100));
+            } else if (inv.meter(Inventario.CORAL_E)) {
+                depredadores.eCoral--;
+                depredadores.eCoralCut++;
+                avisar(T.s(813));
+                Sonido.tocar(Sonido.CORTAR);
+                golpeCam = 0.15f;
+                reboteT = 0.15f;
+            } else {
+                avisar(T.s(979));
+            }
+            return;
         }
         if (mundo.alcanzable(px, py, pz, fx, fy, fz, sel)) {
             int tipo = mundo.chunks[sel[0]].tipo[sel[1]];
@@ -4453,7 +4468,33 @@ public final class Partida {
 
     /** one blow of the wave at (x, y, z) with radius r: everything alive inside is hit */
     private int golpeOnda(float x, float y, float z, float r) {
-        return depredadores.pulso(x, y, z, r) + hostiles.pulso(x, y, z, r) + peces.onda(x, y, z, r);
+        danoArma(inv.tiene[Inventario.H_BATEL] ? DANO_BATEL : DANO_REMORA);
+        int n = depredadores.pulso(x, y, z, r) + hostiles.pulso(x, y, z, r) + peces.onda(x, y, z, r);
+        danoArma(DANO_CUCHILLO);
+        return n;
+    }
+
+    /** health points each weapon takes from a creature (they have 20-70, the giants 180-220) */
+    static final int DANO_CUCHILLO = 10, DANO_VARA = 12, DANO_ARPON = 16, DANO_REMORA = 25, DANO_BATEL = 40;
+
+    private void danoArma(int d) {
+        depredadores.dano = d;
+        hostiles.dano = d;
+    }
+
+    /** the hit messages are written for the knife: other weapons name themselves */
+    static String conArma(String m, int arma) {
+        if (m == null || arma == ARMA_CUCHILLO) {
+            return m;
+        }
+        String es = arma == ARMA_ARPON ? "Arponazo" : "Descarga", en = arma == ARMA_ARPON ? "Harpoon hit" : "Shock";
+        if (m.startsWith("Cuchillazo")) {
+            return es + m.substring(10);
+        }
+        if (m.startsWith("Knife blow")) {
+            return en + m.substring(10);
+        }
+        return m;
     }
 
     private void actualizarOnda(float dt) {
@@ -4587,6 +4628,7 @@ public final class Partida {
         float bx = arX - dx * 0.4f, by = arY - dy * 0.4f, bz = arZ - dz * 0.4f;
         depredadores.aDistancia = true;
         hostiles.aDistancia = true;
+        danoArma(DANO_ARPON);
         String m = depredadores.golpear(this, bx, by, bz, dx, dy, dz);
         if (m != null && inv.tiene[Inventario.H_ARPON2]) {
             // ivory tips: they go in deeper (a second blow on whatever was hit)
@@ -4600,6 +4642,8 @@ public final class Partida {
         }
         depredadores.aDistancia = false;
         hostiles.aDistancia = false;
+        danoArma(DANO_CUCHILLO);
+        m = conArma(m, ARMA_ARPON);
         if (m == null) {
             int f = peces.golpear(bx, by, bz, dx, dy, dz);
             if (f >= 0) {
@@ -5693,6 +5737,16 @@ public final class Partida {
         return n[(int) ((a + 22.5f) / 45) % 8];
     }
 
+    private String textoAtaque() {
+        if (arma == ARMA_VARA) {
+            return T.s(1106);
+        }
+        if (arma == ARMA_ARPON) {
+            return T.EN ? "(R) Fire the harpoon" : "(R) Disparar el arpón";
+        }
+        return T.s(1103);
+    }
+
     private String accionDisponible() {
         if (cercaCapsula()) {
             return T.s(1107);
@@ -5738,14 +5792,14 @@ public final class Partida {
         }
         if (armaEnMano() && (depredadores.alAlcance(px, py, pz, fx, fy, fz)
                 || hostiles.alAlcance(px, py, pz, fx, fy, fz))) {
-            return arma == ARMA_VARA ? T.s(1106) : T.s(1103);
+            return textoAtaque();
         }
         int pez = peces.alcanzable(px, py, pz);
         if (pez >= 0 && inv.total() < inv.capacidad()) {
             return T.s(1104) + NOMBRE_PEZ[peces.especie[pez]];
         }
         if (armaEnMano() && peces.alAlcance(px, py, pz, fx, fy, fz) >= 0) {
-            return arma == ARMA_VARA ? T.s(1106) : T.s(1103);
+            return textoAtaque();
         }
         if (mundo.alcanzable(px, py, pz, fx, fy, fz, sel)) {
             int tipo = mundo.chunks[sel[0]].tipo[sel[1]];

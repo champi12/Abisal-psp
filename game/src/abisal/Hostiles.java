@@ -426,7 +426,7 @@ public final class Hostiles {
                     mry[i] = Math.min(-4, Terreno.altura(mrx[i], mrz[i]) + 5 + azar() * 6);
                     mrCarga[i] = 0;
                     mrEspera[i] = 0;
-                    mrVida[i] = 2;
+                    mrVida[i] = 20;
                     Log.d("medusa rayo aparece en " + (int) mrx[i] + "," + (int) mry[i] + "," + (int) mrz[i]);
                 }
                 continue;
@@ -476,7 +476,7 @@ public final class Hostiles {
                 chz = punto[1];
                 chy = Terreno.altura(chx, chz) + 1.5f;
                 chEstado = 0;
-                chVida = 3;
+                chVida = 30;
                 chRumbo = azar() * 360;
                 Log.d("chillon de canon aparece en " + (int) chx + "," + (int) chy + "," + (int) chz);
             }
@@ -567,7 +567,7 @@ public final class Hostiles {
                     roz[i] = punto[1];
                     roy[i] = Terreno.altura(rox[i], roz[i]) + 2;
                     roT[i] = 0;
-                    roVida[i] = 3;
+                    roVida[i] = 30;
                     roRumbo[i] = azar() * 360;
                     Log.d("rondador abisal acecha en " + (int) rox[i] + "," + (int) roy[i] + "," + (int) roz[i]);
                 }
@@ -637,7 +637,7 @@ public final class Hostiles {
             if (mrVivo[i] && ox * ox + oy * oy + oz * oz < r2) {
                 mrCarga[i] = 0;
                 mrEspera[i] = 10; // drained: it cannot discharge for a while
-                if (--mrVida[i] <= 0) {
+                if ((mrVida[i] -= dano) <= 0) {
                     mrVivo[i] = false;
                 }
                 n++;
@@ -647,7 +647,7 @@ public final class Hostiles {
         if (chVivo && ox * ox + oy * oy + oz * oz < r2) {
             chEstado = 3;
             chT = 8;
-            if (--chVida <= 0) {
+            if ((chVida -= dano) <= 0) {
                 chVivo = false;
             }
             n++;
@@ -667,7 +667,7 @@ public final class Hostiles {
             float qx = rox[i] - px, qy = roy[i] - py, qz = roz[i] - pz;
             if (roVivo[i] && qx * qx + qy * qy + qz * qz < r2) {
                 roT[i] = 8;
-                if (--roVida[i] <= 0) {
+                if ((roVida[i] -= dano) <= 0) {
                     roVivo[i] = false;
                 }
                 n++;
@@ -678,6 +678,9 @@ public final class Hostiles {
 
     /** knife hit: returns a message, or null if nothing was in reach */
     boolean aDistancia;
+
+    /** health points the current hit takes (creatures have 10 per old "hit") */
+    int dano = 10;
 
     String golpear(Partida p, float px, float py, float pz, float fx, float fy, float fz) {
         for (int i = 0; i < NTI; i++) {
@@ -704,7 +707,7 @@ public final class Hostiles {
                 if (!aDistancia) {
                     p.aturdir(1.5f);
                 }
-                if (--mrVida[i] <= 0) {
+                if ((mrVida[i] -= dano) <= 0) {
                     mrVivo[i] = false;
                     return T.s(554);
                 }
@@ -712,7 +715,7 @@ public final class Hostiles {
             }
         }
         if (chVivo && delante(chx - px, chy - py, chz - pz, fx, fy, fz, 2.6f)) {
-            if (--chVida <= 0) {
+            if ((chVida -= dano) <= 0) {
                 chVivo = false;
                 return T.s(550);
             }
@@ -722,7 +725,7 @@ public final class Hostiles {
         }
         for (int i = 0; i < NRO; i++) {
             if (roVivo[i] && delante(rox[i] - px, roy[i] - py, roz[i] - pz, fx, fy, fz, 2.6f)) {
-                if (--roVida[i] <= 0) {
+                if ((roVida[i] -= dano) <= 0) {
                     roVivo[i] = false;
                     return T.s(551);
                 }

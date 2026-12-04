@@ -983,13 +983,18 @@ public final class Mundo {
                 }
                 float oz = c.z[k] - pz;
                 float d = j2me.FMath.sqrt(ox * ox + oy * oy + oz * oz);
+                // ore and rocks are solid: the diver stops at their surface, so the reach is
+                // measured to it, not to their centre (the tutorial's quartz and copper, and the
+                // sulphur, sat out of reach behind their own collision)
+                float r = RADIO_COL[c.tipo[k]] * c.esc[k];
+                float ds = d - r;
                 // and nothing solid in between: no picking up what lies inside a cave from
-                // the other side of its wall (the line stops 1 m short: the thing itself may
-                // sit in its own rock)
-                if (d < mejor && (d < 1.4f || (ox * fx + oy * fy + oz * fz) > d * 0.5f)
-                        && (d < 1.2f || lineaLibre(px, py, pz, px + ox * (d - 1) / d, py + oy * (d - 1) / d,
-                                pz + oz * (d - 1) / d))) {
-                    mejor = d;
+                // the other side of its wall (the line stops short of the thing's own rock)
+                float corto = r + 1;
+                if (ds < mejor && (ds < 1.4f || (ox * fx + oy * fy + oz * fz) > d * 0.5f)
+                        && (d < corto + 0.2f || lineaLibre(px, py, pz, px + ox * (d - corto) / d,
+                                py + oy * (d - corto) / d, pz + oz * (d - corto) / d))) {
+                    mejor = ds;
                     sel[0] = i;
                     sel[1] = k;
                     hay = true;
