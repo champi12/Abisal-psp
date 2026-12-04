@@ -56,6 +56,10 @@ final class Radar {
         if (d.gVivo) {
             punto(g, p, cx, cy, r, rango, d.gx, d.gz, 0xff2020, 4, sy, cyw, barrido, true);
         }
+        // the mid-sized hunters of the deep zones: a big blip of their own colour
+        if (d.sgVivo) {
+            punto(g, p, cx, cy, r, rango, d.sgx, d.sgz, 0xff3088, 3, sy, cyw, barrido, true);
+        }
         if (d.mlVivo) {
             punto(g, p, cx, cy, r, rango, d.mlx, d.mlz, 0x6aff8a, 4, sy, cyw, barrido, false);
         }
@@ -75,6 +79,11 @@ final class Radar {
         for (int i = 0; i < Hostiles.NMR; i++) {
             if (h.mrVivo[i]) {
                 punto(g, p, cx, cy, r, rango, h.mrx[i], h.mrz[i], 0xff4a3a, 2, sy, cyw, barrido, false);
+            }
+        }
+        for (int i = 0; i < Hostiles.NRO; i++) {
+            if (h.roVivo[i]) {
+                punto(g, p, cx, cy, r, rango, h.rox[i], h.roz[i], 0xff4a3a, 2, sy, cyw, barrido, false);
             }
         }
         if (h.chVivo) {

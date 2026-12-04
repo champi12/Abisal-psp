@@ -162,7 +162,8 @@ public final class Guardado {
             o.writeBoolean(p.rAveriada);
             o.writeInt(p.cosecha);
             o.writeFloat(p.granjaT);
-            o.writeInt(100 + p.equipo); // 0.22 numbering (the lamp is slot 1)
+            // 0.22 numbering (the lamp is slot 1); 0.63: the right-hand tool in the thousands
+            o.writeInt(100 + p.equipo + p.herr * 1000);
             o.writeInt(p.arma);
             // 0.22: the bestiary
             o.writeInt(Bestiario.N);
@@ -296,7 +297,14 @@ public final class Guardado {
                         p.cosecha = in.readInt();
                         p.granjaT = in.readFloat();
                         int eq = in.readInt();
+                        p.herr = eq >= 1000 ? eq / 1000 : Partida.EQ_NADA;
+                        eq %= 1000;
                         p.equipo = eq >= 100 ? eq - 100 : (eq > 0 ? eq + 1 : 0);
+                        if (Partida.deDerecha(p.equipo)) {
+                            // saves from before 0.63: the tools were in the left hand
+                            p.herr = p.equipo;
+                            p.equipo = Partida.EQ_NADA;
+                        }
                         p.arma = in.readInt();
                         try {
                             int nb = in.readInt();

@@ -42,6 +42,8 @@ public final class Depredadores {
     final float[] sT = new float[NS], sRumbo = new float[NS];
     final int[] sVida = new int[NS];
     final boolean[] bVivo = new boolean[NB];
+    /** this spit is the corrosive kind (about one in three, at random) */
+    final boolean[] bCorr = new boolean[NB];
     final float[] bx = new float[NB], by = new float[NB], bz = new float[NB];
     final float[] bvx = new float[NB], bvy = new float[NB], bvz = new float[NB], bt = new float[NB];
     private final Mesh[] mEscupidor;
@@ -1153,7 +1155,7 @@ public final class Depredadores {
                 dibujados++;
                 continue;
             }
-            orientar(dx[i], dy[i], dz[i], dvx[i], dvy[i], dvz[i]);
+            orientar(i, 160, dx[i], dy[i], dz[i], dvx[i], dvy[i], dvz[i]);
             dibujarSerpiente(g3d, dTipo[i], dEstado[i] == CARGAR, i);
             dibujados++;
         }
@@ -1176,7 +1178,7 @@ public final class Depredadores {
         }
         dibujarEscupidores(g3d, px, pz, fx, fz, lejos);
         if (gVivo && visible(gx - px, gz - pz, fx, fz, lejos + 50, 50)) {
-            orientar(gx, gy, gz, gvx, gvy, gvz);
+            orientar(ND, 40, gx, gy, gz, gvx, gvy, gvz);
             t.postScale(ESC_GUARDIAN, ESC_GUARDIAN, ESC_GUARDIAN);
             dibujarSerpiente(g3d, 4, gEstado == CARGAR, 0);
             dibujados++;
@@ -1242,7 +1244,7 @@ public final class Depredadores {
         if (sgVivo && visible(sgx - px, sgz - pz, fx, fz, lejos + 6, 6)) {
             Mesh[] mm = mMedio[sgTipo];
             if (mm != null) {
-                orientar(sgx, sgy, sgz, sgvx, sgvy, sgvz);
+                orientar(ND + 1, 110, sgx, sgy, sgz, sgvx, sgvy, sgvz);
                 float e = MEDIO_ESC[sgTipo], cz = MEDIO_COLA[sgTipo];
                 t.postScale(e, e, e);
                 // the body sways a little, the tail beats from its joint
@@ -1257,7 +1259,7 @@ public final class Depredadores {
             }
         }
         if (cVivo && visible(cx - px, cz - pz, fx, fz, lejos + 40, 40)) {
-            orientar(cx, cy, cz, cvx, cvy, cvz);
+            orientar(ND + 2, 35, cx, cy, cz, cvx, cvy, cvz);
             dibujarColoso(g3d);
             dibujados++;
         }
@@ -1276,14 +1278,51 @@ public final class Depredadores {
     }
 
     /** place the model (facing +Z) at a point, looking along its velocity */
+    /** smoothed heading and pitch of each drawn creature (slots: the eels/sharks, then the
+     * guardian, the mid-sized hunter and the colossus): they turn through the water at a
+     * limited rate instead of snapping round when their velocity reverses */
+    private final float[] oYaw = new float[ND + 3], oPitch = new float[ND + 3], oT = new float[ND + 3];
+
     private void orientar(float x, float y, float z, float vx, float vy, float vz) {
+        orientar(-1, 0, x, y, z, vx, vy, vz);
+    }
+
+    /** slot < 0: no smoothing. giro: degrees per second */
+    private void orientar(int slot, float giro, float x, float y, float z, float vx, float vy, float vz) {
         t.setIdentity();
         t.postTranslate(x, y, z);
         float h = FMath.sqrt(vx * vx + vz * vz);
-        if (h > 0.01f) {
-            t.postRotate(FMath.atan2(vx, vz) / FMath.RAD, 0, 1, 0);
-            t.postRotate(-FMath.atan2(vy, h) / FMath.RAD, 1, 0, 0);
+        float yawObj = h > 0.01f ? FMath.atan2(vx, vz) / FMath.RAD : (slot >= 0 ? oYaw[slot] : 0);
+        float pitchObj = h > 0.01f ? -FMath.atan2(vy, h) / FMath.RAD : 0;
+        if (slot < 0) {
+            if (h > 0.01f) {
+                t.postRotate(yawObj, 0, 1, 0);
+                t.postRotate(pitchObj, 1, 0, 0);
+            }
+            return;
         }
+        float dt = tiempo - oT[slot];
+        oT[slot] = tiempo;
+        if (dt < 0 || dt > 0.5f) {
+            // first frame seen (or after a long gap): face the way it swims at once
+            oYaw[slot] = yawObj;
+            oPitch[slot] = pitchObj;
+        } else {
+            float d = yawObj - oYaw[slot];
+            while (d > 180) {
+                d -= 360;
+            }
+            while (d < -180) {
+                d += 360;
+            }
+            float paso = giro * dt;
+            // ease in: a wide turn starts slowly and speeds up, a small one just settles
+            float m = Math.min(Math.abs(d), Math.max(paso * 0.25f, Math.min(paso, Math.abs(d) * 4 * dt)));
+            oYaw[slot] += d > 0 ? m : -m;
+            oPitch[slot] += (pitchObj - oPitch[slot]) * Math.min(1, dt * 3);
+        }
+        t.postRotate(oYaw[slot], 0, 1, 0);
+        t.postRotate(oPitch[slot], 1, 0, 0);
     }
 
     /**
@@ -1691,7 +1730,9 @@ public final class Depredadores {
             if (ox * ox + oy * oy + oz * oz < 0.9f * 0.9f) {
                 bVivo[b] = false;
                 p.danar(7, T.s(309));
-                p.corroer(10);
+                if (bCorr[b]) {
+                    p.corroer(10);
+                }
             } else if (bt[b] <= 0 || by[b] < Terreno.altura(bx[b], bz[b]) || p.mundo.enRoca(bx[b], by[b], bz[b])) {
                 bVivo[b] = false; // splashes on the floor or a wall
             }
@@ -1704,6 +1745,7 @@ public final class Depredadores {
                 float ox = px - sx[i], oy = py - sy[i], oz = pz - sz[i];
                 float d = Math.max(0.1f, FMath.sqrt(ox * ox + oy * oy + oz * oz));
                 bVivo[b] = true;
+                bCorr[b] = azar() < 0.34f;
                 bx[b] = sx[i] + ox / d * 0.6f;
                 by[b] = sy[i] + oy / d * 0.6f;
                 bz[b] = sz[i] + oz / d * 0.6f;
@@ -2158,6 +2200,15 @@ public final class Depredadores {
         sgx += sgvx * dt;
         sgy += sgvy * dt;
         sgz += sgvz * dt;
+        // rocks and arches are solid for it too: it slides along them instead of through
+        tmp[0] = sgx;
+        tmp[1] = sgy;
+        tmp[2] = sgz;
+        if (p.mundo.empujarCerca(tmp, 1.1f * MEDIO_ESC[sgTipo])) {
+            sgx = tmp[0];
+            sgy = tmp[1];
+            sgz = tmp[2];
+        }
         float suelo = Terreno.altura(sgx, sgz) + (sgTipo == 1 ? 1.0f : 1.5f) * MEDIO_ESC[sgTipo];
         if (sgy < suelo) {
             sgy = suelo;

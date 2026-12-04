@@ -207,6 +207,14 @@ public final class Hostiles {
                 tix[i] += tx / tl * vel * dt;
                 tiy[i] += ty / tl * vel * dt;
                 tiz[i] += tz / tl * vel * dt;
+                tmp[0] = tix[i];
+                tmp[1] = tiy[i];
+                tmp[2] = tiz[i];
+                if (p.mundo.empujarCerca(tmp, 0.5f)) {
+                    tix[i] = tmp[0];
+                    tiy[i] = tmp[1];
+                    tiz[i] = tmp[2];
+                }
                 tiRumbo[i] += 0;
             }
             float suelo = Terreno.altura(tix[i], tiz[i]) + 0.6f;

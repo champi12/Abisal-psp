@@ -160,6 +160,17 @@ public final class Partida {
     static final String[] EQ_NOMBRE = { T.s(1154), T.s(667), T.s(607), T.s(845), T.s(699),
             T.s(662), T.s(646) };
     int equipo;
+    /** the right hand's tool (welder, thruster, scanner) used with R; EQ_NADA: the weapon */
+    int herr;
+
+    static boolean deDerecha(int e) {
+        return e == EQ_SOLDADOR || e == EQ_IMPULSOR || e == EQ_ESCANER;
+    }
+
+    /** the right hand holds the weapon (no tool in it) and the weapon is owned */
+    boolean armaLista() {
+        return herr == EQ_NADA && armaEnMano();
+    }
     private float impBurbuja;
     /** hand scanner: what it is pointed at (Bestiario code, -1 none) and the progress */
     int escObjetivo = -1;
@@ -192,7 +203,7 @@ public final class Partida {
 
     /** the knife is the one that cuts coral and kelp */
     boolean cuchilloEnMano() {
-        return inv.tiene[Inventario.H_CUCHILLO] && (arma == ARMA_CUCHILLO || !armaEnMano());
+        return inv.tiene[Inventario.H_CUCHILLO] && herr == EQ_NADA && (arma == ARMA_CUCHILLO || !armaEnMano());
     }
 
     /** the thruster is battery powered now: no heat state, it drains carga[3] */
@@ -225,6 +236,12 @@ public final class Partida {
     }
 
     void equipar(int e) {
+        if (deDerecha(e)) {
+            herr = e;
+            avisar(T.s(903) + EQ_NOMBRE[e] + (T.EN ? " in the right hand (R)" : " en la mano derecha (R)"));
+            Sonido.tocar(Sonido.CLICK);
+            return;
+        }
         equipo = e;
         linterna = false;
         if (e != EQ_NADA) {
@@ -253,24 +270,40 @@ public final class Partida {
             equipo = EQ_NADA; // used up: the hand stays empty
             linterna = false;
         }
-        boolean pulso = in.pulso(Entrada.L), mantener = in.tiene(Entrada.L);
+        if (herr != EQ_NADA && !equipable(herr)) {
+            herr = EQ_NADA;
+        }
+        usarItem(equipo, in.pulso(Entrada.L), in.tiene(Entrada.L), dt);
+        if (herr != EQ_NADA) {
+            usarItem(herr, in.pulso(Entrada.R), in.tiene(Entrada.R), dt);
+        } else {
+            escProgreso = 0;
+            escObjetivo = -1;
+        }
+    }
+
+    /** one hand's item: pressed or held, depending on the item */
+    private void usarItem(int item, boolean pulso, boolean mantener, float dt) {
         // a tool with no charge does nothing
-        int ci = cargaIdx();
+        int ci = cargaDeItem(item);
         if (ci >= 0 && carga[ci] <= 0) {
             if (pulso) {
                 avisar(T.s(1061));
             }
-            linterna = false;
-            impulsando = false;
-            escProgreso = 0;
-            escObjetivo = -1;
+            if (item == EQ_LINTERNA) {
+                linterna = false;
+            } else {
+                impulsando = false;
+                escProgreso = 0;
+                escObjetivo = -1;
+            }
             return;
         }
-        if (equipo != EQ_ESCANER || !mantener) {
+        if (item == EQ_ESCANER && !mantener) {
             escProgreso = 0;
             escObjetivo = -1;
         }
-        switch (equipo) {
+        switch (item) {
         case EQ_NADA:
             if (pulso) {
                 avisar(T.s(971));
@@ -427,11 +460,22 @@ public final class Partida {
     }
 
     /** welding the Remora's hull: close to it, R held */
+    /** hull a broken-down Remora needs before she can be boarded again */
+    static final float REMORA_USABLE = 30;
+
     private void soldar(boolean pulso, float dt) {
         float dx = rx - px, dy = ry - py, dz = rz - pz;
-        if (!inv.tiene[Inventario.H_REMORA] || dx * dx + dy * dy + dz * dz > 5.5f * 5.5f) {
+        float d = j2me.FMath.sqrt(dx * dx + dy * dy + dz * dz);
+        if (!inv.tiene[Inventario.H_REMORA] || d > 5.5f) {
             if (pulso) {
                 avisar(T.s(825));
+            }
+            return;
+        }
+        // the torch has to point at the hull: turning away stops the weld
+        if (d > 1.2f && (dx * fx + dy * fy + dz * fz) / d < 0.75f) {
+            if (pulso) {
+                avisar(T.EN ? "Point the welder at the Remora's hull" : "Apunta el soldador al casco de la Rémora");
             }
             return;
         }
@@ -451,6 +495,12 @@ public final class Partida {
         if (rCasco >= 100) {
             rAveriada = false;
             avisar(T.s(863));
+            Sonido.tocar(Sonido.FABRICAR);
+        } else if (rAveriada && rCasco >= REMORA_USABLE) {
+            // patched enough to sail: the rest of the hull can be welded later
+            rAveriada = false;
+            avisar(T.EN ? "The Remora runs again (hull " + (int) rCasco + "%): you can board her"
+                    : "La Rémora vuelve a funcionar (casco " + (int) rCasco + "%): ya puedes subir");
             Sonido.tocar(Sonido.FABRICAR);
         }
     }
@@ -486,7 +536,8 @@ public final class Partida {
         if (veneno <= 0) {
             Sonido.tocar(Sonido.VENENO);
         }
-        veneno = Math.max(veneno, s);
+        // the poison lasts longer than it used to (x1.6)
+        veneno = Math.max(veneno, s * 1.6f);
     }
 
     static final String[] ESTADO_NOMBRE = { T.s(887), T.s(1008), T.s(1049), T.s(1071),
@@ -941,9 +992,9 @@ public final class Partida {
         }
     }
 
-    /** which charge slot the left-hand tool uses, or -1 */
-    private int cargaIdx() {
-        switch (equipo) {
+    /** which charge slot a hand item uses, or -1 */
+    private static int cargaDeItem(int e) {
+        switch (e) {
         case EQ_LINTERNA:
             return 0;
         case EQ_ESCANER:
@@ -955,6 +1006,12 @@ public final class Partida {
         default:
             return -1;
         }
+    }
+
+    /** the battery of what is in hand: the right tool first, else the left item */
+    private int cargaIdx() {
+        int c = cargaDeItem(herr);
+        return c >= 0 ? c : cargaDeItem(equipo);
     }
     private final Light foco = new Light();
     private final Transform tf = new Transform();
@@ -1858,13 +1915,13 @@ public final class Partida {
                 avisar(T.s(841));
             }
         }
-        if (equipo == EQ_ESCANER && escObjetivo >= 0 && escProgreso > 0) {
+        if (herr == EQ_ESCANER && escObjetivo >= 0 && escProgreso > 0) {
             carga[1] = Math.max(0, carga[1] - 0.45f * dt * pilas());
         }
-        if (equipo == EQ_SOLDADOR && chispaT > 0) {
+        if (herr == EQ_SOLDADOR && chispaT > 0) {
             carga[2] = Math.max(0, carga[2] - 0.3f * dt * pilas());
         }
-        if (equipo == EQ_IMPULSOR && impulsando) {
+        if (herr == EQ_IMPULSOR && impulsando) {
             carga[3] = Math.max(0, carga[3] - 0.3f * dt * pilas());
         }
         mundo.prepararCerca(px, pz);
@@ -1968,7 +2025,7 @@ public final class Partida {
             interactuar();
         }
         // R on foot: attack with the right hand (aboard, R fires the vehicle's weapon)
-        if (!enRemora && in.pulso(Entrada.R)) {
+        if (!enRemora && herr == EQ_NADA && in.pulso(Entrada.R)) {
             atacar();
         }
         // hot vents: their plume scalds a diver (the Remora's hull shrugs it off)
@@ -2539,6 +2596,7 @@ public final class Partida {
         }
         if (inv.tiene[Inventario.H_REMORA] && cercaRemora()) {
             enRemora = true;
+            linterna = false; // aboard the headlights light the way: the hand lamp stops draining
             Sonido.remoraEmpezar();
             px = rx;
             py = ry;
@@ -2867,6 +2925,16 @@ public final class Partida {
         for (int i = 0; i < Inventario.N; i++) {
             inv.cant[i] /= 2;
         }
+        // a fresh start: no state carried over from the death, facing ahead of the hatch
+        curarEstados();
+        mareo = 0;
+        corrosion = 0;
+        aturdido = 0;
+        ceguera = 0;
+        rad = 0;
+        yaw = 0;
+        pitch = 0;
+        linterna = false;
         estado = JUEGO;
         avisar(T.s(885));
         Log.d("reaparicion en la capsula");
@@ -3019,7 +3087,8 @@ public final class Partida {
             opcion(usoDe(c), A_USAR);
         }
         if (eq >= 0) {
-            opcion(equipo == eq ? T.s(929) : T.s(910), equipo == eq ? A_GUARDAR : A_EQUIPAR);
+            boolean enMano = deDerecha(eq) ? herr == eq : equipo == eq;
+            opcion(enMano ? T.s(929) : (deDerecha(eq) ? T.s(909) : T.s(910)), enMano ? A_GUARDAR : A_EQUIPAR);
         }
         if (ar >= 0 && !(arma == ar && armaEnMano())) {
             opcion(T.s(909), A_EQUIPAR);
@@ -3047,6 +3116,7 @@ public final class Partida {
         case A_EQUIPAR:
             if (armaDe(c) >= 0) {
                 arma = armaDe(c);
+                herr = EQ_NADA;
                 avisar(T.s(969) + ARMA_NOMBRE[arma]);
                 Sonido.tocar(Sonido.CLICK);
             } else {
@@ -3054,6 +3124,12 @@ public final class Partida {
             }
             break;
         case A_GUARDAR:
+            if (deDerecha(equipoDe(c))) {
+                herr = EQ_NADA;
+                avisar(T.EN ? "Weapon back in the right hand" : "El arma vuelve a la mano derecha");
+                Sonido.tocar(Sonido.CLICK);
+                break;
+            }
             equipar(EQ_NADA);
             break;
         case A_TIRAR:
@@ -3279,6 +3355,10 @@ public final class Partida {
                 inv.tiene[Inventario.H_LINTERNA2] = false;
                 arma = Integer.parseInt(hz.substring(0, c1));
                 equipo = Integer.parseInt(c2 > 0 ? hz.substring(c1 + 1, c2) : hz.substring(c1 + 1));
+                if (deDerecha(equipo)) {
+                    herr = equipo;
+                    equipo = EQ_NADA;
+                }
                 if (c2 > 0) {
                     tiempo += CICLO / 24 * Integer.parseInt(hz.substring(c2 + 1));
                 }
@@ -3457,8 +3537,12 @@ public final class Partida {
                 Sonido.tocar(Sonido.FABRICAR);
                 // a new hand tool goes straight into the empty left hand
                 int eq = equipoDe(r.herramienta >= 0 ? 1000 + r.herramienta : r.item);
-                if (eq >= 0 && equipo == EQ_NADA) {
-                    equipo = eq;
+                if (eq >= 0 && deDerecha(eq) ? herr == EQ_NADA && !armaEnMano() : eq >= 0 && equipo == EQ_NADA) {
+                    if (deDerecha(eq)) {
+                        herr = eq;
+                    } else {
+                        equipo = eq;
+                    }
                     avisar(T.s(918) + r.nombre + T.s(790));
                 }
             } else if (r.herramienta >= 0 && inv.tiene[r.herramienta]) {
@@ -4733,6 +4817,21 @@ public final class Partida {
         g3d.render(m, t);
     }
 
+    /** a tool (modelled for the left hand) held in the right one */
+    private void brazoHerr(Mesh m, float dx, float dy, float dz, float rx, float ry, float rz, float sway,
+            float bajada) {
+        t.set(tc);
+        t.postTranslate(0.34f + sway + dx, -0.42f + dy - bajada * 0.35f, -0.08f + dz);
+        t.postRotate(ry, 0, 1, 0);
+        t.postRotate(rx - bajada * 30, 1, 0, 0);
+        t.postRotate(rz, 0, 0, 1);
+        t.postRotate(10, 0, 1, 0);
+        t.postRotate(24, 1, 0, 0);
+        t.postScale(0.7f, 0.7f, 0.7f);
+        t.postTranslate(0, 0, -Modelos.CODO_Z);
+        g3d.render(m, t);
+    }
+
     private void dibujarManos(float dt) {
         // turning and looking: the hands trail the view a little
         float giro = Peces.angulo(yaw - yawAntes) / Math.max(dt, 0.001f);
@@ -4750,11 +4849,11 @@ public final class Partida {
         float flota = j2me.FMath.sin(tiempo * 1.7f) * 0.008f * (1 - nadoAmt);
         // equipment changed: dip and come back
         boolean lint = equipo == EQ_LINTERNA;
-        if ((eqVisto >= 0 && eqVisto != equipo) || (armaVista >= 0 && armaVista != arma)) {
+        if ((eqVisto >= 0 && eqVisto != equipo) || (armaVista >= 0 && armaVista != arma + herr * 8)) {
             bajadaT = BAJADA;
         }
         eqVisto = equipo;
-        armaVista = arma;
+        armaVista = arma + herr * 8;
         lintVisto = lint;
         if (bajadaT > 0) {
             bajadaT -= dt;
@@ -4829,17 +4928,77 @@ public final class Partida {
             dy += -0.035f * (1 - c2) * nado + flota + lagY;
             ry += 18 * c * nado;
             rx += 12 * c2 * nado;
-            Mesh m = !armaEnMano() ? manoDerVacia
+            Mesh m = herr == EQ_SOLDADOR ? manoSoldador : herr == EQ_IMPULSOR ? manoImpulsorP[0]
+                    : herr == EQ_ESCANER ? manoEscaner : !armaEnMano() ? manoDerVacia
                     : (arma == ARMA_VARA ? manoVara
                             : (arma == ARMA_ARPON ? (arpT > 0.25f ? manoArponVacio : manoArpon) : manoCuchillo));
-            if (arma == ARMA_ARPON && armaEnMano() && arpT > ARPON_RECARGA - 0.25f) {
+            if (herr != EQ_NADA) {
+            if (impulsando) {
+                    // the thruster pulls the arm forward and it trembles
+                    dz -= 0.06f;
+                    rx += 8;
+                    float tr = j2me.FMath.sin(tiempo * 70) * 0.006f;
+                    dx += tr;
+                    dy += tr;
+                    nado = 0;
+                }
+                if (herr == EQ_ESCANER && escObjetivo >= 0 && escProgreso > 0) {
+                    // aiming the scanner: raised and held still
+                    dy += 0.05f;
+                    dz -= 0.05f;
+                    rx += 10;
+                    nado *= 0.2f;
+                }
+                if (herr == EQ_SOLDADOR && chispaT > 0) {
+                    float tr = j2me.FMath.sin(tiempo * 70) * 0.006f;
+                    dx += tr;
+                    dy += tr;
+                    dz -= 0.04f;
+                    nado *= 0.2f;
+                }
+            }
+            if (herr == EQ_NADA && arma == ARMA_ARPON && armaEnMano() && arpT > ARPON_RECARGA - 0.25f) {
                 // the recoil of the shot
                 float k = (arpT - (ARPON_RECARGA - 0.25f)) / 0.25f;
                 rx += 14 * k;
                 dz += 0.06f * k;
             }
-            brazo(m, true, dx, dy, dz, rx, ry, rz, sway, bajada);
-            if (arma == ARMA_VARA && armaEnMano() && varaT > 1.2f) {
+            if (herr != EQ_NADA) {
+                brazoHerr(m, dx, dy, dz, rx, ry, rz, sway, bajada);
+            if (herr == EQ_IMPULSOR) {
+                    // the little turbine spins while the thruster runs
+                    propSpin += dt * 1400;
+                    t.postTranslate(0, 0.02f, -0.25f);
+                    t.postRotate(propSpin, 0, 0, 1);
+                    g3d.render(manoImpulsorP[1], t);
+                }
+                if (impulsando) {
+                    // a light trail of bubbles from the thruster's duct
+                    impBurbuja -= dt;
+                    if (impBurbuja <= 0) {
+                        impBurbuja = 0.035f;
+                        float cyw = j2me.FMath.cos(yaw * j2me.FMath.RAD), syw = j2me.FMath.sin(yaw * j2me.FMath.RAD);
+                        emitirBurbuja(px + fx * 0.9f - cyw * 0.35f, py + fy * 0.9f - 0.35f, pz + fz * 0.9f + syw * 0.35f,
+                                0.8f + Terreno.azar(burSemilla++, 7, 19) * 0.6f);
+                    }
+                }
+                if (escObjetivo >= 0 && escProgreso > 0 && escProgreso < 1.6f && herr == EQ_ESCANER) {
+                    // the scanner's beam: a flickering glow at its lens
+                    t.postTranslate(0, 0.03f, -0.25f);
+                    float k = 0.1f + Terreno.azar((int) (tiempo * 20), 3, 79) * 0.06f;
+                    t.postScale(k, k, k);
+                    g3d.render(chispaAzul, t);
+                } else if (chispaT > 0 && herr == EQ_SOLDADOR) {
+                    // sparks at the welder's tip
+                    t.postTranslate(0, 0, -0.32f);
+                    float k = 0.12f + Terreno.azar((int) (tiempo * 30), 1, 77) * 0.1f;
+                    t.postScale(k, k, k);
+                    g3d.render(chispa, t);
+                }
+            } else {
+                brazo(m, true, dx, dy, dz, rx, ry, rz, sway, bajada);
+            }
+            if (herr == EQ_NADA && arma == ARMA_VARA && armaEnMano() && varaT > 1.2f) {
                 // the shock at the rod's tip
                 t.postTranslate(0.02f, 0, -0.5f);
                 t.postScale(0.25f, 0.25f, 0.25f);
@@ -4885,29 +5044,6 @@ public final class Partida {
                 dy += alza * 0.12f;
                 rx += alza * 70;
                 nado = 0;
-            }
-            if (impulsando) {
-                // the thruster pulls the arm forward and it trembles
-                dz -= 0.06f;
-                rx += 8;
-                float tr = j2me.FMath.sin(tiempo * 70) * 0.006f;
-                dx += tr;
-                dy += tr;
-                nado = 0;
-            }
-            if (equipo == EQ_ESCANER && escObjetivo >= 0 && escProgreso > 0) {
-                // aiming the scanner: raised and held still
-                dy += 0.05f;
-                dz -= 0.05f;
-                rx += 10;
-                nado *= 0.2f;
-            }
-            if (equipo == EQ_SOLDADOR && chispaT > 0) {
-                float tr = j2me.FMath.sin(tiempo * 70) * 0.006f;
-                dx += tr;
-                dy += tr;
-                dz -= 0.04f;
-                nado *= 0.2f;
             }
             if (accIzqT > 0) {
                 float p = 1 - accIzqT / accIzqDur;
@@ -4971,36 +5107,6 @@ public final class Partida {
             ry -= 18 * c * nado;
             rx += 12 * c2 * nado;
             brazo(m, false, dx, dy, dz, rx, ry, rz, sway, bajada);
-            if (equipo == EQ_IMPULSOR) {
-                // the little turbine spins while the thruster runs
-                propSpin += dt * 1400;
-                t.postTranslate(0, 0.02f, -0.25f);
-                t.postRotate(propSpin, 0, 0, 1);
-                g3d.render(manoImpulsorP[1], t);
-            }
-            if (impulsando) {
-                // a light trail of bubbles from the thruster's duct
-                impBurbuja -= dt;
-                if (impBurbuja <= 0) {
-                    impBurbuja = 0.035f;
-                    float cyw = j2me.FMath.cos(yaw * j2me.FMath.RAD), syw = j2me.FMath.sin(yaw * j2me.FMath.RAD);
-                    emitirBurbuja(px + fx * 0.9f - cyw * 0.35f, py + fy * 0.9f - 0.35f, pz + fz * 0.9f + syw * 0.35f,
-                            0.8f + Terreno.azar(burSemilla++, 7, 19) * 0.6f);
-                }
-            }
-            if (escObjetivo >= 0 && escProgreso > 0 && escProgreso < 1.6f && equipo == EQ_ESCANER) {
-                // the scanner's beam: a flickering glow at its lens
-                t.postTranslate(0, 0.03f, -0.25f);
-                float k = 0.1f + Terreno.azar((int) (tiempo * 20), 3, 79) * 0.06f;
-                t.postScale(k, k, k);
-                g3d.render(chispaAzul, t);
-            } else if (chispaT > 0 && equipo == EQ_SOLDADOR) {
-                // sparks at the welder's tip
-                t.postTranslate(0, 0, -0.32f);
-                float k = 0.12f + Terreno.azar((int) (tiempo * 30), 1, 77) * 0.1f;
-                t.postScale(k, k, k);
-                g3d.render(chispa, t);
-            }
             // pool of light where the lamp points, a few metres ahead (only in the dark:
             // in daylight shallows it would just wash the picture out)
             if (equipo == EQ_LINTERNA && linterna && !fuera && oscuridad() > 0.1f) {
@@ -5255,13 +5361,26 @@ public final class Partida {
         barraMini(g, px0 + 52, py0 + 19, T.s(849), comida, 100, 0xffa040);
         barraMini(g, px0 + 52, py0 + 31, T.s(820), agua, 100, 0x5aa0ff);
         // right hand readout: hidden inside the submarine, where it covered the dashboard
-        if (!enRemora && armaEnMano()) {
+        if (!enRemora && (armaEnMano() || herr != EQ_NADA)) {
             int wx = px0 + 132, wy = py0 + 8;
             g.setColor(0x06161c);
             g.fillRect(wx, wy, 92, 32);
             g.setColor(0x1f4a52);
             g.drawRect(wx, wy, 91, 31);
-            if (arma == ARMA_ARPON) {
+            int cH = cargaDeItem(herr);
+            if (cH >= 0) {
+                // the tool in the right hand: its name and battery, as the rod's
+                g.setColor(carga[cH] > 25 ? 0x9fe8ff : 0xff8a40);
+                Iconos.texto(g, herr == EQ_SOLDADOR ? (T.EN ? "WELDER" : "SOLDADOR")
+                        : herr == EQ_IMPULSOR ? (T.EN ? "THRUSTER" : "IMPULSOR") : (T.EN ? "SCANNER" : "ESCÁNER"),
+                        wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
+                g.setColor(0x0a2430);
+                g.fillRect(wx + 7, wy + 14, 78, 9);
+                g.setColor(carga[cH] > 25 ? 0x6ff0ff : 0xff8a40);
+                g.fillRect(wx + 8, wy + 15, (int) (76 * carga[cH] / 100), 7);
+                g.setColor(0xe8f4f8);
+                Iconos.texto(g, (int) carga[cH] + "%", wx + 46, wy + 21, Graphics.TOP | Graphics.HCENTER);
+            } else if (arma == ARMA_ARPON) {
                 g.setColor(0x9fe8ff);
                 Iconos.texto(g, T.s(821), wx + 46, wy + 2, Graphics.TOP | Graphics.HCENTER);
                 // rounds loaded, then the darts left in the backpack
@@ -5300,12 +5419,12 @@ public final class Partida {
                 hintCad = equipo == EQ_LINTERNA ? (linterna ? T.s(803) : T.s(804))
                         : equipo == EQ_BOYA ? T.s(805) + hintBoya + ")"
                         : equipo == EQ_BENGALA ? T.s(806) + hintBeng + ")"
-                        : equipo == EQ_SOLDADOR ? T.s(802)
-                        : equipo == EQ_ESCANER ? T.s(800)
+                        : herr == EQ_SOLDADOR ? T.s(802)
+                        : herr == EQ_ESCANER ? T.s(800)
                         : T.s(801);
             }
             Iconos.texto(g, hintCad, 8, py0 - 14, Graphics.TOP | Graphics.LEFT);
-            int ciB = cargaIdx();
+            int ciB = cargaDeItem(equipo);
             if (ciB >= 0) {
                 // each tool carries its own battery: show its charge as a number
                 int cv = (int) carga[ciB];
@@ -5318,7 +5437,12 @@ public final class Partida {
                 Iconos.texto(g, batCad, 8, py0 - 25, Graphics.TOP | Graphics.LEFT);
             }
         }
-        if (equipo == EQ_ESCANER && escObjetivo >= 0 && !enRemora && escProgreso > 0 && escProgreso < 1.6f) {
+        if (herr != EQ_NADA && !enRemora) {
+            g.setColor(0xf08a3a);
+            Iconos.texto(g, herr == EQ_SOLDADOR ? T.s(802) : herr == EQ_ESCANER ? T.s(800) : T.s(801),
+                    px0 + 132, py0 - 5, Graphics.TOP | Graphics.LEFT);
+        }
+        if (herr == EQ_ESCANER && escObjetivo >= 0 && !enRemora && escProgreso > 0 && escProgreso < 1.6f) {
             // scanning: a frame with corners over the target and a sweep line running up and
             // down it, flickering cyan, faster as it nears the end
             int cx = Juego.W / 2, cy = Juego.H / 2, hw = 46, hh = 34;
@@ -5348,7 +5472,7 @@ public final class Partida {
                 }
             }
         }
-        if (equipo == EQ_ESCANER && escObjetivo >= 0 && !enRemora) {
+        if (herr == EQ_ESCANER && escObjetivo >= 0 && !enRemora) {
             // what the scanner is pointed at, and its progress
             int sx = Juego.W / 2 - 60, sy = Juego.H / 2 + 38;
             g.setColor(0x0b1d26);
@@ -5472,7 +5596,7 @@ public final class Partida {
             accionCache = accionDisponible();
         }
         String accion = accionCache;
-        if (equipo == EQ_SOLDADOR && chispaT > 0 && estado == JUEGO && inv.tiene[Inventario.H_REMORA]) {
+        if (herr == EQ_SOLDADOR && chispaT > 0 && estado == JUEGO && inv.tiene[Inventario.H_REMORA]) {
             // welding: a small ring next to the crosshair fills up with the hull repair
             int pc = (int) rCasco;
             if (pc != reparaN || reparaCad == null) {
@@ -5798,7 +5922,7 @@ public final class Partida {
         if (pez >= 0 && inv.total() < inv.capacidad()) {
             return T.s(1104) + NOMBRE_PEZ[peces.especie[pez]];
         }
-        if (armaEnMano() && peces.alAlcance(px, py, pz, fx, fy, fz) >= 0) {
+        if (armaLista() && peces.alAlcance(px, py, pz, fx, fy, fz) >= 0) {
             return textoAtaque();
         }
         if (mundo.alcanzable(px, py, pz, fx, fy, fz, sel)) {
@@ -5927,7 +6051,8 @@ public final class Partida {
         g.fillRect(90, 178, 300, 13);
         g.setColor(0xf0b060);
         Iconos.texto(g, T.s(970) + EQ_NOMBRE[equipo], 96, 179, Graphics.TOP | Graphics.LEFT);
-        Iconos.texto(g, T.s(968) + (armaEnMano() ? ARMA_NOMBRE[arma] : "-"), 384, 179, Graphics.TOP | Graphics.RIGHT);
+        Iconos.texto(g, T.s(968) + (herr != EQ_NADA ? EQ_NOMBRE[herr] : armaEnMano() ? ARMA_NOMBRE[arma] : "-"), 384, 179,
+                Graphics.TOP | Graphics.RIGHT);
         // the controls, with the PSP buttons drawn as icons, in two rows that fit the panel
         int hx = 96;
         hx = ayuda(g, hx, 198, BOTON_CRUCETA, T.s(1007));
