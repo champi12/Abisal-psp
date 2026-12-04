@@ -69,7 +69,12 @@ public final class Hostiles {
     final float[] tix = new float[NTI], tiy = new float[NTI], tiz = new float[NTI], tiT = new float[NTI],
             tiRumbo = new float[NTI];
     private final boolean[] tiHuye = new boolean[NTI];
-    private Mesh mTintero;
+    /** stalking: 0 keeping its distance, 1 the final rush to squirt; its swim pulse and heading */
+    private final int[] tiFaseAt = new int[NTI];
+    private final float[] tiPulso = new float[NTI], tiYaw = new float[NTI];
+    /** seconds before another one may turn up (only one at a time, and not right away) */
+    private float tiEspera;
+    private Mesh mTintero, mTinteroT;
     final boolean[] boVivo = new boolean[NBO];
     final float[] box = new float[NBO], boy = new float[NBO], boz = new float[NBO], boMecha = new float[NBO];
     private final Mesh mBomba;
@@ -106,7 +111,13 @@ public final class Hostiles {
         mRondador = (m = pp("rondador", fog, 2, 255)) != null ? m : Modelos.rondador(fog);
         mBomba = (m = pp("bomba_azufre", fog, 1, 255)) != null ? m[0] : Modelos.acido(fog);
         Mesh[] ti = ModeloM3G.partes("/modelos/tintero.m3g", fog, 1, 255, true, Texturas.piedra(), 6f);
-        mTintero = ti != null ? ti[0] : Modelos.luzBaliza(0xe07a9a);
+        Mesh[] ti2 = ModeloM3G.partes("/modelos/tintero.m3g", fog, 2, 255, true, Texturas.piedra(), 6f);
+        if (ti2 != null && ti2.length > 1 && ti2[1] != null) {
+            mTintero = ti2[0];
+            mTinteroT = ti2[1];
+        } else {
+            mTintero = ti != null ? ti[0] : Modelos.luzBaliza(0xe07a9a);
+        }
     }
 
     private float azar() {
@@ -150,16 +161,27 @@ public final class Hostiles {
     // ------------------------------------------------------------------ ink squids
 
     private void actualizarTinteros(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
+        if (tiEspera > 0) {
+            tiEspera -= dt;
+        }
+        boolean alguno = false;
+        for (int i = 0; i < NTI; i++) {
+            alguno |= tiVivo[i];
+        }
         for (int i = 0; i < NTI; i++) {
             if (!tiVivo[i]) {
-                if (bio == Terreno.BAJIOS && bajo && !p.enRemora && azar() < 0.004f
+                // only one at a time, and a while after the last one left
+                if (!alguno && tiEspera <= 0 && bio == Terreno.BAJIOS && bajo && !p.enRemora && azar() < 0.004f
                         && puntoEn(px, pz, 15, 30, Terreno.BAJIOS, Terreno.BAJIOS)) {
                     tiVivo[i] = true;
+                    alguno = true;
                     tix[i] = punto[0];
                     tiz[i] = punto[1];
                     tiy[i] = Math.min(-1.5f, Terreno.altura(tix[i], tiz[i]) + 1.5f + azar() * 2);
-                    tiT[i] = 0;
+                    tiT[i] = 4 + azar() * 4;
                     tiHuye[i] = false;
+                    tiFaseAt[i] = 0;
+                    tiYaw[i] = FMath.atan2(px - tix[i], pz - tiz[i]) / FMath.RAD;
                 }
                 continue;
             }
@@ -167,46 +189,83 @@ public final class Hostiles {
             float d = FMath.sqrt(ox * ox + oy * oy + oz * oz);
             if (d > 70) {
                 tiVivo[i] = false;
+                tiEspera = 60;
                 continue;
             }
             tiT[i] -= dt;
-            if (p.enRemora && d < 25 && !tiHuye[i]) {
-                // a submarine is a big noisy thing: it darts off (a diver it only finds curious)
+            // a vehicle is a big noisy thing: it darts off from it, aboard or parked nearby
+            float rdx = p.rx - tix[i], rdz = p.rz - tiz[i];
+            boolean nave = p.enRemora ? d < 25
+                    : p.inv.tiene[Inventario.H_REMORA] && rdx * rdx + rdz * rdz < 7 * 7;
+            if (nave && !tiHuye[i]) {
                 tiHuye[i] = true;
                 tiT[i] = 6;
             }
+            // is the diver looking at it? (it freezes under a stare)
+            float mira = d > 0.1f ? -(ox * p.fx + oy * p.fy + oz * p.fz) / d : 1;
+            boolean visto = mira > 0.82f;
             float vel, tx, ty, tz;
             if (tiHuye[i]) {
-                vel = 7;
+                vel = 7.5f;
                 tx = -ox;
-                ty = 0.2f;
+                ty = 0.25f;
                 tz = -oz;
                 if (tiT[i] <= 0) {
-                    if (azar() < 0.5f || p.enRemora) {
-                        tiVivo[i] = false; // bored of you: it goes off for good
+                    // gone for good, or back to stalking you later
+                    if (azar() < 0.6f || p.enRemora) {
+                        tiVivo[i] = false;
+                        tiEspera = 60 + azar() * 60;
                     }
                     tiHuye[i] = false;
-                    tiT[i] = 30; // or it will be back, curious again, in a while
+                    tiFaseAt[i] = 0;
+                    tiT[i] = 20;
                 }
-            } else {
-                // curious: it comes to look at you and hovers just out of reach
-                vel = d > 5 ? 2.2f : 0.6f;
-                tiRumbo[i] += 50 * dt;
-                tx = ox + FMath.cos(tiRumbo[i] * FMath.RAD) * 3;
+            } else if (tiFaseAt[i] == 1) {
+                // the rush: straight in, arms spread, and the ink at arm's length
+                vel = 6;
+                tx = ox;
                 ty = oy;
-                tz = oz + FMath.sin(tiRumbo[i] * FMath.RAD) * 3;
-                if (d < 3.6f && tiT[i] <= 0 && bajo && !p.enRemora) {
+                tz = oz;
+                if (d < 1.6f && bajo && !p.enRemora) {
                     p.entintar(3.5f);
                     Sonido.tocar(Sonido.SALPICON);
                     tiHuye[i] = true;
                     tiT[i] = 6;
+                } else if (tiT[i] <= 0 || visto && d > 4) {
+                    tiFaseAt[i] = 0; // caught in the act: it hangs back again
+                    tiT[i] = 3;
+                }
+            } else {
+                // stalking: hovers 5-8 m away, drifting round you; it creeps in only while
+                // you look elsewhere, and under your eyes it barely moves (or backs off)
+                tiRumbo[i] += 25 * dt;
+                float rodeo = 6.5f;
+                float cx = px - FMath.cos(tiRumbo[i] * FMath.RAD) * rodeo, cz = pz - FMath.sin(tiRumbo[i] * FMath.RAD) * rodeo;
+                if (visto) {
+                    vel = d < 4.5f ? 1.0f : 0.25f;
+                    tx = d < 4.5f ? -ox : cx - tix[i];
+                    ty = 0;
+                    tz = d < 4.5f ? -oz : cz - tiz[i];
+                } else {
+                    vel = 2.4f;
+                    tx = ox * 0.7f + (cx - tix[i]) * 0.3f;
+                    ty = oy;
+                    tz = oz * 0.7f + (cz - tiz[i]) * 0.3f;
+                    if (d < 3.6f && tiT[i] <= 0 && bajo && !p.enRemora) {
+                        tiFaseAt[i] = 1;
+                        tiT[i] = 2.5f;
+                    }
                 }
             }
+            // it swims in pulses, like a squid: fast at the squeeze of the mantle, gliding after
+            tiPulso[i] += dt * (tiHuye[i] || tiFaseAt[i] == 1 ? 3.2f : 1.4f);
+            float impulso = 0.45f + 0.9f * Math.max(0, FMath.sin(tiPulso[i] * 6.2832f));
             float tl = FMath.sqrt(tx * tx + ty * ty + tz * tz);
             if (tl > 0.01f) {
-                tix[i] += tx / tl * vel * dt;
-                tiy[i] += ty / tl * vel * dt;
-                tiz[i] += tz / tl * vel * dt;
+                float v = vel * impulso;
+                tix[i] += tx / tl * v * dt;
+                tiy[i] += ty / tl * v * dt;
+                tiz[i] += tz / tl * v * dt;
                 tmp[0] = tix[i];
                 tmp[1] = tiy[i];
                 tmp[2] = tiz[i];
@@ -215,8 +274,17 @@ public final class Hostiles {
                     tiy[i] = tmp[1];
                     tiz[i] = tmp[2];
                 }
-                tiRumbo[i] += 0;
             }
+            // heading: it keeps its eyes on you, turning smoothly (and jets off mantle-first)
+            float obj = FMath.atan2(ox, oz) / FMath.RAD;
+            float dy = obj - tiYaw[i];
+            while (dy > 180) {
+                dy -= 360;
+            }
+            while (dy < -180) {
+                dy += 360;
+            }
+            tiYaw[i] += dy * Math.min(1, dt * 3);
             float suelo = Terreno.altura(tix[i], tiz[i]) + 0.6f;
             if (tiy[i] < suelo) {
                 tiy[i] = suelo;
@@ -831,12 +899,29 @@ public final class Hostiles {
             }
             t.setIdentity();
             t.postTranslate(tix[i], tiy[i], tiz[i]);
-            // it faces you while curious, and flees tentacles first
-            float a = FMath.atan2(px - tix[i], pz - tiz[i]) / FMath.RAD;
-            t.postRotate(tiHuye[i] ? a : a + 180, 0, 1, 0);
-            float e = 1.6f * (1 + 0.08f * FMath.sin(tiempo * 6 + i));
-            t.postScale(e, e, e);
+            if (mTinteroT == null) {
+                float a = FMath.atan2(px - tix[i], pz - tiz[i]) / FMath.RAD;
+                t.postRotate(tiHuye[i] ? a : a + 180, 0, 1, 0);
+                float e = 1.6f * (1 + 0.08f * FMath.sin(tiempo * 6 + i));
+                t.postScale(e, e, e);
+                g3d.render(mTintero, t);
+                dibujados++;
+                continue;
+            }
+            // eyes on you; the mantle squeezes and the arms close at each stroke, then open
+            t.postRotate(tiYaw[i], 0, 1, 0);
+            t.postRotate(FMath.sin(tiempo * 1.3f + i) * 6, 0, 0, 1);
+            float ciclo = FMath.sin(tiPulso[i] * 6.2832f);
+            float apriete = Math.max(0, ciclo);
+            t.postScale(1.7f * (1 - 0.1f * apriete), 1.7f * (1 - 0.1f * apriete), 1.7f * (1 + 0.08f * apriete));
             g3d.render(mTintero, t);
+            tp.set(t);
+            tp.postTranslate(0, 0, 0.22f);
+            // arms: spread wide while hovering (and in the rush), drawn together at the stroke
+            float abre = tiFaseAt[i] == 1 ? 1.35f : 1.15f - 0.35f * apriete;
+            tp.postScale(abre, abre, 1.05f + 0.25f * apriete);
+            tp.postRotate(FMath.sin(tiempo * 2.1f + i) * 10, 0, 0, 1);
+            g3d.render(mTinteroT, tp);
             dibujados++;
         }
         for (int i = 0; i < NBO; i++) {
