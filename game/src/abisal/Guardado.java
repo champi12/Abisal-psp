@@ -193,6 +193,12 @@ public final class Guardado {
             for (int i = 0; i < Ecos.N; i++) {
                 o.writeBoolean(p.ecos.hallado[i]);
             }
+            // 0.65: Act I's supply crate and the time spent in the stage
+            o.writeInt(h.caja);
+            o.writeFloat(h.cajaX);
+            o.writeFloat(h.cajaY);
+            o.writeFloat(h.cajaZ);
+            o.writeFloat(h.etapaT);
             o.flush();
             byte[] d = bo.toByteArray();
             arrancarEscritor();
@@ -340,6 +346,16 @@ public final class Guardado {
                                         if (i < Ecos.N) {
                                             p.ecos.hallado[i] = b;
                                         }
+                                    }
+                                    try {
+                                        p.historia.caja = in.readInt();
+                                        p.historia.cajaX = in.readFloat();
+                                        p.historia.cajaY = in.readFloat();
+                                        p.historia.cajaZ = in.readFloat();
+                                        p.historia.etapaT = in.readFloat();
+                                    } catch (java.io.IOException e7) {
+                                        // older save: past stage 1 the crate no longer matters
+                                        p.historia.caja = p.historia.etapa >= 2 ? 2 : 0;
                                     }
                                 } catch (java.io.IOException e6) {
                                     Log.d("partida anterior a 0.25: ecos sin encontrar");

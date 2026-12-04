@@ -170,7 +170,8 @@ public final class Capsula {
                     }
                     mensaje = h.etapa;
                     h.radioOida = h.etapa;
-                    p.avisar(T.s(260) + Historia.MISION[h.etapa]);
+                    h.pasoImpulsor = h.etapa == 2 && !p.inv.tiene[Inventario.H_IMPULSOR];
+                    p.avisar(T.s(260) + h.mision());
                 } else {
                     mensaje = 1; // "no signal: build a repair kit"
                 }

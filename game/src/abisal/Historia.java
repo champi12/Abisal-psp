@@ -66,7 +66,8 @@ public final class Historia {
                     T.s(436) },
             { T.s(466), T.s(425),
                     T.s(422),
-                    T.s(521) },
+                    T.s(521),
+                    T.EN ? "It is a long swim: build a hand thruster first." : "El trayecto es largo: fabrica antes un impulsor de mano." },
             { T.s(466), T.s(461),
                     T.s(420),
                     T.s(517), T.s(533) },
@@ -169,6 +170,37 @@ public final class Historia {
 
     int etapa;
     boolean radioReparada;
+    /**
+     * Act I's first steps, inside the old stages so saved games keep their numbers:
+     * stage 0 shows once the tutorial is done (back to the pod, build the knife); halfway
+     * through stage 1 a supply crate from the Halcyon falls near the pod with what the kit
+     * and the flashlight need; after the radio, the hand thruster before the long trip.
+     */
+    static final int CAJA = LUGARES + 1;
+    /** the story crate: 0 not yet, 1 lying near the pod, 2 opened */
+    int caja;
+    float cajaX, cajaY, cajaZ;
+    /** seconds spent in the current stage (the crate drops a while into stage 1) */
+    float etapaT;
+    /** set by the game: the first-minutes tutorial is over */
+    boolean tutorialListo;
+    /** stage 2 with no thruster yet: build it first */
+    boolean pasoImpulsor;
+    /** the crate's model (the world's supply crate) */
+    Mesh mCaja;
+    static final float CAJA_ESPERA = 45;
+
+    static final String[] CAJA_TXT = {
+            T.EN ? "SUPPLY CRATE - HALCYON" : "CAJA DE SUMINISTROS - HALCYON",
+            T.EN ? "It fell from the Halcyon, the main ship," : "Cayó de la Halcyon, la nave principal,",
+            T.EN ? "sunk in the outer plains. Keep your eyes open:" : "hundida en la llanura exterior. Mantente atento:",
+            T.EN ? "more crates like this one lie around the crater." : "hay más cajas como esta repartidas por el cráter.",
+            T.EN ? "Inside: a circuit and a cable for a repair kit," : "Dentro: un circuito y un cable para el kit,",
+            T.EN ? "a battery and glass for a flashlight." : "una batería y vidrio para una linterna.",
+            T.EN ? "Night is coming: down here the dark is dangerous." : "Se acerca la noche: aquí abajo la oscuridad es peligrosa.",
+            "",
+            T.EN ? "Build both in the pod's fabricator." : "Fabrica las dos cosas en el fabricador de la cápsula.",
+            T.s(388) };
     /** last radio message heard (so the HUD can say "new message") */
     int radioOida;
     /** the text panel to show in the FINAL state */
@@ -291,6 +323,15 @@ public final class Historia {
 
     /** place the current stage points to (-1 none, LUGARES = the capsule) */
     int objetivo() {
+        if (etapa == 0) {
+            return tutorialListo ? LUGARES : -1;
+        }
+        if (etapa == 1 && caja == 1) {
+            return CAJA;
+        }
+        if (etapa == 2 && pasoImpulsor && radioOida >= 2) {
+            return LUGARES; // the fabricator is in the pod
+        }
         if (necesitaRadio(etapa) && radioOida < etapa) {
             return LUGARES;
         }
@@ -330,16 +371,25 @@ public final class Historia {
 
     float objX() {
         int o = objetivo();
+        if (o == CAJA) {
+            return cajaX;
+        }
         return o == LUGARES ? 0 : lx[o];
     }
 
     float objY() {
         int o = objetivo();
+        if (o == CAJA) {
+            return cajaY + 1;
+        }
         return o == LUGARES ? 0 : ly[o] + (o == MADRE ? 25 : (o == PETREL ? 0 : 2));
     }
 
     float objZ() {
         int o = objetivo();
+        if (o == CAJA) {
+            return cajaZ;
+        }
         return o == LUGARES ? 0 : lz[o];
     }
 
@@ -350,12 +400,40 @@ public final class Historia {
 
     void actualizar(Partida p) {
         Inventario.etapa = etapa;
-        if (etapa == 0 && p.inv.tiene[Inventario.H_CUCHILLO] && p.inv.tiene[Inventario.H_LINTERNA]) {
+        etapaT += 1f / Juego.FPS;
+        if (etapa == 0 && p.inv.tiene[Inventario.H_CUCHILLO]) {
             avanzar(p, 1);
         }
+        if (etapa == 1 && caja == 0 && etapaT > CAJA_ESPERA && !p.enCapsula) {
+            soltarCaja(p);
+        }
+        pasoImpulsor = etapa == 2 && !p.inv.tiene[Inventario.H_IMPULSOR] && !tomado[0];
         if (etapa == 13 && p.inv.tiene[Inventario.H_BATEL]) {
             avanzar(p, 14);
         }
+    }
+
+    /** the Halcyon's supply crate splashes down a short swim from the pod */
+    private void soltarCaja(Partida p) {
+        // towards where the diver is, so it falls in sight, but never far from the pod
+        float a = j2me.FMath.atan2(p.pz, p.px);
+        if (p.px * p.px + p.pz * p.pz < 4) {
+            a = Terreno.azar(7, 3, 551) * 6.283f;
+        }
+        cajaX = j2me.FMath.cos(a) * 26;
+        cajaZ = j2me.FMath.sin(a) * 26;
+        cajaY = Terreno.alturaMalla(cajaX, cajaZ) + 0.35f;
+        caja = 1;
+        p.avisar(T.EN ? "Something fell into the water near the pod: a supply crate!"
+                : "Algo ha caído al agua cerca de la cápsula: ¡una caja de suministros!");
+        Sonido.tocar(Sonido.SONAR);
+        Log.d("historia: caja de suministros en " + (int) cajaX + "," + (int) cajaY + "," + (int) cajaZ);
+    }
+
+    /** the story crate is within reach of the diver */
+    boolean cajaCerca(float px, float py, float pz) {
+        float dx = px - cajaX, dy = py - cajaY, dz = pz - cajaZ;
+        return caja == 1 && dx * dx + dz * dz < 3.2f * 3.2f && dy > -1.5f && dy < 4;
     }
 
     /** the diver reached the Albatros bridge */
@@ -368,6 +446,19 @@ public final class Historia {
 
     /** the mission line for the HUD and the PDA */
     String mision() {
+        if (etapa == 0) {
+            return T.EN ? "Go back to the pod and build the knife" : "Vuelve a la cápsula y fabrica el cuchillo";
+        }
+        if (etapa == 1) {
+            if (caja == 1) {
+                return T.EN ? "Open the supply crate that fell near the pod" : "Abre la caja de suministros que cayó cerca de la cápsula";
+            }
+            return caja == 2 ? (T.EN ? "Build a repair kit and the flashlight; fix the radio" : "Fabrica el kit y la linterna, y repara la radio")
+                    : (T.EN ? "Repair the pod's radio with a repair kit" : "Repara la radio de la cápsula con un kit de reparación");
+        }
+        if (etapa == 2 && pasoImpulsor && radioOida >= 2) {
+            return T.EN ? "Build the hand thruster: the container is far away" : "Fabrica el impulsor de mano: el contenedor está lejos";
+        }
         if (necesitaRadio(etapa) && radioOida < etapa) {
             return T.s(498);
         }
@@ -376,6 +467,7 @@ public final class Historia {
 
     void avanzar(Partida p, int nueva) {
         etapa = nueva;
+        etapaT = 0;
         if (!necesitaRadio(etapa)) {
             radioOida = Math.max(radioOida, etapa);
         }
@@ -409,6 +501,9 @@ public final class Historia {
 
     /** prompt for the place in reach, or null */
     String accion(float px, float py, float pz) {
+        if (cajaCerca(px, py, pz)) {
+            return T.EN ? "Open the supply crate ([])" : "Abrir la caja de suministros ([])";
+        }
         int i = cercano(px, py, pz);
         if (i < 0) {
             return null;
@@ -453,6 +548,19 @@ public final class Historia {
 
     /** square near a place. true if something happened */
     boolean interactuar(Partida p) {
+        if (cajaCerca(p.px, p.py, p.pz)) {
+            // story items: they go in even with a full backpack
+            caja = 2;
+            p.inv.cant[Inventario.CIRCUITO]++;
+            p.inv.cant[Inventario.CABLE]++;
+            p.inv.cant[Inventario.BATERIA]++;
+            p.inv.cant[Inventario.VIDRIO]++;
+            Sonido.tocar(Sonido.ESCOTILLA);
+            p.agarrar();
+            Log.d("historia: caja de suministros abierta");
+            panel(p, CAJA_TXT);
+            return true;
+        }
         int i = cercano(p.px, p.py, p.pz);
         if (i < 0) {
             return false;
@@ -692,6 +800,17 @@ public final class Historia {
     }
 
     void dibujar(Graphics3D g3d, float px, float pz, float lejos, float tiempo) {
+        if (caja == 1 && mCaja != null) {
+            float dx = cajaX - px, dz = cajaZ - pz;
+            if (dx * dx + dz * dz < (lejos + 4) * (lejos + 4)) {
+                t.setIdentity();
+                t.postTranslate(cajaX, cajaY, cajaZ);
+                t.postRotate(35, 0, 1, 0);
+                t.postRotate(8, 1, 0, 1); // landed a little askew on the sand
+                t.postScale(1.3f, 1.3f, 1.3f);
+                g3d.render(mCaja, t);
+            }
+        }
         for (int i = 0; i < LUGARES; i++) {
             float dx = lx[i] - px, dz = lz[i] - pz;
             float margen = i == MADRE ? 80 : (i == SANTUARIO ? 20 : 8);

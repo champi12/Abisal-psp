@@ -59,9 +59,26 @@ public final class Partida {
     private float tutT;
     private int tutVisto = -1;
     private String[] tutLin;
+    /** the mission note: the mission last shown and how long its note stays up */
+    private String misionVista;
+    private float notaT;
+    private String[] notaLin;
     private int tutLinI = -1;
 
     private void actualizarTutorial() {
+        historia.tutorialListo = historia.etapa >= 1 || tutorial >= TUTORIAL.length;
+        // a new mission shows as a note on screen for a few seconds
+        if (historia.tutorialListo || historia.etapa > 0) {
+            String m = historia.mision();
+            if (!m.equals(misionVista)) {
+                misionVista = m;
+                notaT = 7;
+                notaLin = Bestiario.envolver(m, 52);
+            }
+        }
+        if (notaT > 0) {
+            notaT -= 1f / Juego.FPS;
+        }
         if (historia.etapa >= 2 || tutorial >= TUTORIAL.length) {
             tutorial = TUTORIAL.length;
             return;
@@ -1183,6 +1200,7 @@ public final class Partida {
         depredadores = new Depredadores(fog);
         historia = new Historia(fog);
         historia.lugarPecio(pecioX, pecioY, pecioZ);
+        historia.mCaja = mundo.modelos[Mundo.P_CAJA] != null ? mundo.modelos[Mundo.P_CAJA][0] : null;
         hostiles = new Hostiles(fog);
         interior = new Capsula(fog);
         peces.mundo = mundo;
@@ -2484,8 +2502,10 @@ public final class Partida {
         int e = historia.etapa;
         for (int r = 0; r < Inventario.RECETAS.length && n < recMision.length; r++) {
             Inventario.Receta rc = Inventario.RECETAS[r];
-            boolean quiere = e == 0 && (rc.herramienta == Inventario.H_CUCHILLO || rc.herramienta == Inventario.H_LINTERNA)
+            boolean quiere = e == 0 && rc.herramienta == Inventario.H_CUCHILLO
                     || e == 1 && rc.item == Inventario.KIT && inv.cant[Inventario.KIT] <= 0
+                    || e == 1 && historia.caja == 2 && rc.herramienta == Inventario.H_LINTERNA
+                    || e == 2 && historia.pasoImpulsor && rc.herramienta == Inventario.H_IMPULSOR
                     || e == 4 && rc.herramienta == Inventario.H_REMORA
                     || e == 5 && rc.item == Inventario.BALIZA && inv.cant[Inventario.BALIZA] <= 0
                     || (e == 6 || e == 7) && rc.item == Inventario.SENSOR && inv.cant[Inventario.SENSOR] <= 0
@@ -4918,6 +4938,11 @@ public final class Partida {
     private float tajoLado = 1, reboteT;
     static final float BAJADA = 0.4f;
 
+    /** the left hand reaches out and grabs (for story pickups) */
+    void agarrar() {
+        accionIzq(ACC_AGARRAR, 0.45f);
+    }
+
     private void accionIzq(int tipo, float dur) {
         accIzqTipo = tipo;
         accIzqT = dur;
@@ -5663,6 +5688,25 @@ public final class Partida {
         }
         Iconos.texto(g, mochilaCad, Juego.W - 8, Juego.H - 14,
                 Graphics.TOP | Graphics.RIGHT);
+        // the mission note: "new mission" and its line, sliding away after a few seconds
+        if (notaT > 0 && notaLin != null && estado == JUEGO) {
+            int w = 0;
+            for (int k = 0; k < notaLin.length; k++) {
+                w = Math.max(w, notaLin[k].length() * 6 + 20);
+            }
+            w = Math.max(w, 120);
+            int y0 = 52 - (notaT < 0.5f ? (int) ((0.5f - notaT) * 120) : 0);
+            int alto = 14 + notaLin.length * 11;
+            g.setColor(0x0b2a33);
+            g.fillRect(Juego.W / 2 - w / 2, y0, w, alto);
+            g.setColor(0xffd040);
+            g.drawRect(Juego.W / 2 - w / 2, y0, w - 1, alto - 1);
+            Iconos.texto(g, T.EN ? "NEW MISSION" : "NUEVA MISIÓN", Juego.W / 2, y0 + 2, Graphics.TOP | Graphics.HCENTER);
+            g.setColor(0xe8f4f8);
+            for (int k = 0; k < notaLin.length; k++) {
+                Iconos.texto(g, notaLin[k], Juego.W / 2, y0 + 13 + k * 11, Graphics.TOP | Graphics.HCENTER);
+            }
+        }
         // tutorial hint
         if (tutorial < TUTORIAL.length && estado == JUEGO && historia.etapa < 2) {
             // long hints (English mostly) wrap onto several lines instead of running off screen
@@ -5822,7 +5866,9 @@ public final class Partida {
         int dist = marcadorEn(g, historia.objX(), historia.objY(), historia.objZ(), 0xffd040, marcaDist, true);
         if (dist != marcaDist) {
             marcaDist = dist;
-            marcaCad = (historia.objetivo() == Historia.LUGARES ? T.s(875) : T.s(1050)) + dist + " m";
+            int ob = historia.objetivo();
+            marcaCad = (ob == Historia.LUGARES ? T.s(875) : ob == Historia.CAJA ? (T.EN ? "Crate " : "Caja ") : T.s(1050))
+                    + dist + " m";
         }
     }
 
