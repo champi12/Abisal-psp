@@ -4422,6 +4422,7 @@ public final class Partida {
                 peces.dibujar(g3d, px, pz, hx, hz, lejos);
             }
             depredadores.dibujar(g3d, px, pz, hx, hz, lejos);
+            hostiles.luzEncendida = linternaEncendida();
             hostiles.dibujar(g3d, px, pz, hx, hz, lejos);
         }
         if (!fuera && py > -lejos) {

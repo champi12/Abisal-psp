@@ -504,7 +504,7 @@ public final class Depredadores {
                 // the new zones' hunters keep their hours: the glass spear hunts by day, when
                 // the light through the reef hides it; the bone gnawers come out at night
                 boolean cristal = bio == Terreno.CRISTAL, osario = bio == Terreno.OSARIO;
-                float prob = cristal ? (Peces.noche ? 0.001f : 0.015f) : (osario ? (Peces.noche ? 0.025f : 0.004f) : 0);
+                float prob = cristal ? (Peces.noche ? 0 : 0.015f) : (osario ? (Peces.noche ? 0.025f : 0.004f) : 0);
                 if (prob > 0 && azar() < prob && puntoEn(px, pz, 35, 60, bio, bio, punto)) {
                     dVivo[i] = true;
                     dParche[i] = -1;
@@ -569,6 +569,17 @@ public final class Depredadores {
             if (d > 130 || (dOculto[i] && d > 70)) {
                 dVivo[i] = false; // hidden ones left behind make room for others
                 continue;
+            }
+            if (dTipo[i] == VITREA && Peces.noche) {
+                // the glass spear only hunts by day: at nightfall it leaves the reef
+                if (d > 30) {
+                    dVivo[i] = false;
+                    continue;
+                }
+                if (dEstado[i] != HUIR) {
+                    dEstado[i] = HUIR;
+                    dT[i] = 8;
+                }
             }
             if (dTipo[i] == GUSANO && dOculto[i]) {
                 // buried: it bursts out of the sand when something swims over it
@@ -1434,6 +1445,17 @@ public final class Depredadores {
 
     private void orientar(float x, float y, float z, float vx, float vy, float vz) {
         orientar(-1, 0, x, y, z, vx, vy, vz);
+    }
+
+    /** a flash in the dark (the flasher): every hunter within r metres comes to look */
+    void alertar(float x, float y, float z, float r) {
+        for (int i = 0; i < ND; i++) {
+            float ox = dx[i] - x, oy = dy[i] - y, oz = dz[i] - z;
+            if (dVivo[i] && !dOculto[i] && dEstado[i] != HUIR && ox * ox + oy * oy + oz * oz < r * r) {
+                dEstado[i] = CARGAR;
+                dT[i] = 4;
+            }
+        }
     }
 
     /** a dead body: rolls over belly up in its first second, then shrinks away at the end */

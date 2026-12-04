@@ -86,6 +86,11 @@ final class Radar {
                 punto(g, p, cx, cy, r, rango, h.lax[i], h.laz[i], 0xff4a3a, 1, sy, cyw, barrido, false);
             }
         }
+        for (int i = 0; i < Hostiles.NMO; i++) {
+            if (h.moVivo[i]) {
+                punto(g, p, cx, cy, r, rango, h.mox[i], h.moz[i], 0xff4a3a, 1, sy, cyw, barrido, false);
+            }
+        }
         for (int i = 0; i < Hostiles.NRO; i++) {
             if (h.roVivo[i]) {
                 punto(g, p, cx, cy, r, rango, h.rox[i], h.roz[i], 0xff4a3a, 2, sy, cyw, barrido, false);

@@ -12,7 +12,8 @@ final class Bestiario {
     static final int PECES = 0, DEP = 14, ACORAZADO = 18, ESCUPIDOR = 19, COLOSO = 20, GUARDIAN = 21,
             MEDUSA_LUNA = 22, ERRANTE = 23, VELO = 24, AGUIJONERO = 25, MEDUSA_RAYO = 26, CHILLON = 27,
             RONDADOR = 28, FLORA = 29, GUSANO = 47, RAYA = 48, CABALLITO = 49, FAROL_L = 50, RAYA_P = 51,
-            LANZA = 52, ROEHUESOS = 53, PECES2 = 54, FLORA2 = 64, BOMBA = 72;
+            LANZA = 52, ROEHUESOS = 53, PECES2 = 54, FLORA2 = 64, BOMBA = 72,
+            LAPA = 73, MORDISQUERO = 74, DESTELLADOR = 75, TINTERO = 76;
     /** the new zones' scenery with an entry, in code order from FLORA2 */
     static final int[] FLORA2_TIPO = { Mundo.P_AGUJA, Mundo.P_GEODA, Mundo.P_FLORCRISTAL, Mundo.P_VERTEBRA,
             Mundo.P_CRANEO, Mundo.P_COLMILLO, Mundo.P_TUETANO, Mundo.P_AZUFRE };
@@ -85,7 +86,11 @@ final class Bestiario {
             T.s(22), T.s(133), T.s(117), T.s(127), T.s(125),
             T.s(3), T.s(73), T.s(66), T.s(178),
             T.s(49), T.s(34), T.s(69), T.s(42),
-            T.s(16) };
+            T.s(16),
+            T.EN ? "Sand leech" : "Lapa de arena",
+            T.EN ? "Biter" : "Mordisquero",
+            T.EN ? "Flasher" : "Destellador",
+            T.EN ? "Inker" : "Tintero" };
     static final String[][] TEXTO = {
             { T.s(131), T.s(164),
                     T.s(188) },
@@ -177,7 +182,23 @@ final class Bestiario {
             { T.s(166), T.s(184) },
             { T.s(43), T.s(225) },
             { T.s(152), T.s(180),
-                    T.s(162), T.s(181) } };
+                    T.s(162), T.s(181) },
+            { T.EN ? "A flat fish buried in the sand of the outer plains, only its eyes showing."
+                    : "Pez plano enterrado en la arena de la llanura exterior; solo asoman los ojos.",
+                    T.EN ? "It leaps at whatever swims low over it and sucks air from the suit. R tears it off; the thruster shakes it loose."
+                            : "Salta sobre lo que nada bajo y chupa el aire del traje. R la arranca; el impulsor la sacude." },
+            { T.EN ? "Small big-eyed fish of the shallows at night, in twos and threes."
+                    : "Pececillo de ojos enormes de los bajíos de noche, en grupos de dos o tres.",
+                    T.EN ? "Light draws them: they nip and their bites drain the flashlight. In the dark they ignore you."
+                            : "La luz los atrae: muerden y sus mordiscos gastan la linterna. A oscuras te ignoran." },
+            { T.EN ? "A tiny jelly hanging still in the shallows at night, nearly invisible without light."
+                    : "Medusa diminuta, quieta en los bajíos de noche; casi invisible sin luz.",
+                    T.EN ? "Brush it and it bursts in a blinding flash that calls the hunters. The flashlight shows it; a harpoon pops it safely."
+                            : "Si la rozas estalla en un destello que ciega y atrae a los cazadores. La linterna la delata; el arpón la revienta sin peligro." },
+            { T.EN ? "A curious little squid of the shallows. It stalks you and creeps closer when you look away."
+                    : "Calamar pequeño y curioso de los bajíos. Te acecha y se acerca cuando no lo miras.",
+                    T.EN ? "Up close it squirts ink in your mask. Vehicles scare it off."
+                            : "De cerca te echa tinta en la máscara. Los vehículos lo espantan." } };
     static final int N = NOMBRE.length;
     /** the notes re-wrapped to the width of the entry panel */
     static final String[][] LINEAS = new String[N][];
@@ -316,6 +337,26 @@ final class Bestiario {
         for (int i = 0; i < Hostiles.NRO; i++) {
             if (h.roVivo[i]) {
                 candidato(p, h.rox[i], h.roy[i], h.roz[i], RONDADOR, 1);
+            }
+        }
+        for (int i = 0; i < Hostiles.NLA; i++) {
+            if (h.laVivo[i]) {
+                candidato(p, h.lax[i], h.lay[i], h.laz[i], LAPA, 0.5f);
+            }
+        }
+        for (int i = 0; i < Hostiles.NMO; i++) {
+            if (h.moVivo[i]) {
+                candidato(p, h.mox[i], h.moy[i], h.moz[i], MORDISQUERO, 0.4f);
+            }
+        }
+        for (int i = 0; i < Hostiles.NDE; i++) {
+            if (h.deVivo[i]) {
+                candidato(p, h.dex[i], h.dey[i], h.dez[i], DESTELLADOR, 0.4f);
+            }
+        }
+        for (int i = 0; i < Hostiles.NTI; i++) {
+            if (h.tiVivo[i]) {
+                candidato(p, h.tix[i], h.tiy[i], h.tiz[i], TINTERO, 0.6f);
             }
         }
         // plants: only if no animal is in the cone (animals move away, plants wait)

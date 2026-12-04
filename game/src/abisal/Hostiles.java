@@ -86,6 +86,26 @@ public final class Hostiles {
     final int[] laEstado = new int[NLA];
     private float laSacude, laMordT;
     private Mesh mLapa;
+    // biters (shallows, at night): small big-eyed fish that the flashlight draws in. They nip
+    // (a little health) and their bites scramble the lamp (it drains its battery); with the
+    // light off they lose interest. One blow kills one.
+    static final int NMO = 3;
+    final boolean[] moVivo = new boolean[NMO];
+    final float[] mox = new float[NMO], moy = new float[NMO], moz = new float[NMO], moT = new float[NMO],
+            moYaw = new float[NMO], moFase = new float[NMO], moM = new float[NMO];
+    private float moEspera, moHx, moHz, moMordT;
+    private Mesh[] mMordisquero;
+    // flashers (shallows, at night): tiny jellies hanging still in the dark water, nearly
+    // invisible without light. Brush one and it bursts in a blue flash: blinded for a few
+    // seconds, and every hunter around comes to see. The lamp shows them from afar; a
+    // harpoon pops them safely, a knife at arm's length sets them off.
+    static final int NDE = 4;
+    final boolean[] deVivo = new boolean[NDE];
+    final float[] dex = new float[NDE], dey = new float[NDE], dez = new float[NDE], deFase = new float[NDE];
+    private float deEspera;
+    /** the last flash: where and for how long it still shows */
+    float flT, flX, flY, flZ;
+    private Mesh[] mDestellador;
     final boolean[] boVivo = new boolean[NBO];
     final float[] box = new float[NBO], boy = new float[NBO], boz = new float[NBO], boMecha = new float[NBO];
     private final Mesh mBomba;
@@ -98,7 +118,7 @@ public final class Hostiles {
 
     /** test builds only (DESFILE=2) */
     void dibujarDesfile(Graphics3D g3d, float px, float py, float pz) {
-        Mesh[][] g = { { mAguijonero }, mMedusaRayo, mChillon, mRondador, { mBomba } };
+        Mesh[][] g = { { mAguijonero }, mMedusaRayo, mChillon, mRondador, { mBomba }, mMordisquero, mDestellador };
         for (int i = 0; i < g.length; i++) {
             t.setIdentity();
             t.postTranslate(px + (i - 1.5f) * 2.6f, py - 5.2f, pz - 9);
@@ -124,6 +144,14 @@ public final class Hostiles {
         Mesh[] ti = ModeloM3G.partes("/modelos/tintero.m3g", fog, 1, 255, true, Texturas.piedra(), 6f);
         Mesh[] la = ModeloM3G.partes("/modelos/lapa.m3g", fog, 1, 255, true, Texturas.piedra(), 7f);
         mLapa = la != null ? la[0] : Modelos.luzBaliza(0xb4a888);
+        mMordisquero = ModeloM3G.partes("/modelos/mordisquero.m3g", fog, 2, 255, true, Texturas.piedra(), 8f);
+        if (mMordisquero == null || mMordisquero[1] == null) {
+            mMordisquero = new Mesh[] { Modelos.luzBaliza(0x3a4a6a), Modelos.luzBaliza(0x5a7aa0) };
+        }
+        mDestellador = ModeloM3G.partes("/modelos/destellador.m3g", fog, 2, 200, true, Texturas.piedra(), 8f);
+        if (mDestellador == null || mDestellador[1] == null) {
+            mDestellador = new Mesh[] { Modelos.luzBaliza(0x60c8ff), Modelos.luzBaliza(0x7aa0c8) };
+        }
         Mesh[] ti2 = ModeloM3G.partes("/modelos/tintero.m3g", fog, 2, 255, true, Texturas.piedra(), 6f);
         if (ti2 != null && ti2.length > 1 && ti2[1] != null) {
             mTintero = ti2[0];
@@ -205,6 +233,163 @@ public final class Hostiles {
         actualizarBombas(dt, p, px, py, pz, bio, bajo);
         actualizarTinteros(dt, p, px, py, pz, bio, bajo);
         actualizarLapas(dt, p, px, py, pz, bio, bajo);
+        cadaverSube(moM, moy, dt);
+        actualizarMordisqueros(dt, p, px, py, pz, bio, bajo);
+        actualizarDestelladores(dt, p, px, py, pz, bio, bajo);
+        if (flT > 0) {
+            flT -= dt;
+        }
+    }
+
+    private void actualizarMordisqueros(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
+        boolean hay = false;
+        for (int i = 0; i < NMO; i++) {
+            hay |= moVivo[i] || moM[i] > 0;
+        }
+        if (moEspera > 0) {
+            moEspera -= dt;
+        }
+        if (moMordT > 0) {
+            moMordT -= dt;
+        }
+        if (!hay) {
+            if (moEspera <= 0 && Peces.noche && bajo && bio == Terreno.BAJIOS && azar() < 0.006f
+                    && puntoEn(px, pz, 18, 30, bio, bio)) {
+                moHx = punto[0];
+                moHz = punto[1];
+                float y = Math.min(-2, Terreno.altura(moHx, moHz) + 2);
+                int n = 2 + (azar() < 0.5f ? 1 : 0);
+                for (int i = 0; i < n; i++) {
+                    moVivo[i] = true;
+                    mox[i] = moHx + (i - 1) * 1.2f;
+                    moz[i] = moHz + (i % 2) * 1.0f;
+                    moy[i] = y + i * 0.3f;
+                    moT[i] = i * 0.6f;
+                    moYaw[i] = azar() * 360;
+                }
+                moEspera = 60;
+                Log.d("mordisqueros aparecen (noche, bajios)");
+            }
+            return;
+        }
+        boolean luz = p.linternaEncendida() && !p.enRemora;
+        for (int i = 0; i < NMO; i++) {
+            if (!moVivo[i]) {
+                continue;
+            }
+            float ox = px - mox[i], oy = py - moy[i], oz = pz - moz[i];
+            float d = FMath.sqrt(ox * ox + oy * oy + oz * oz);
+            if (d > 60 || !Peces.noche) {
+                moVivo[i] = false;
+                continue;
+            }
+            moT[i] -= dt;
+            float tx, ty, tz, vel;
+            if (luz && d < 36 && moT[i] <= 0) {
+                // drawn to the lamp: straight at the mask, with a little zigzag
+                vel = 4.2f;
+                tx = ox + FMath.sin(tiempo * 5 + i) * 0.8f;
+                ty = oy;
+                tz = oz + FMath.cos(tiempo * 5 + i) * 0.8f;
+                if (d < 0.9f && moMordT <= 0) {
+                    // a nip, and the lamp flickers (one bite of the group at a time)
+                    moMordT = 3;
+                    p.danar(2, T.EN ? "Biter" : "Mordisquero");
+                    p.carga[0] = Math.max(0, p.carga[0] - 4);
+                    p.avisar(T.EN ? "A biter nips you: the flashlight flickers" : "Un mordisquero te muerde: la linterna parpadea");
+                    Sonido.tocar(Sonido.MORDIDA);
+                    Log.d("mordisquero muerde, linterna " + (int) p.carga[0]);
+                    moT[i] = 5 + azar() * 2;
+                }
+            } else if (moT[i] > 0 && d < 6) {
+                // after a bite: dart back out of reach before the next run
+                vel = 5;
+                tx = -ox;
+                ty = 0.3f;
+                tz = -oz;
+            } else {
+                // in the dark: they mill about where they turned up
+                vel = 1.1f;
+                tx = moHx + FMath.cos(tiempo * 0.4f + i * 2.1f) * 4 - mox[i];
+                tz = moHz + FMath.sin(tiempo * 0.4f + i * 2.1f) * 4 - moz[i];
+                ty = (Math.min(-2, Terreno.altura(mox[i], moz[i]) + 2.5f)) - moy[i];
+            }
+            float tl = FMath.sqrt(tx * tx + ty * ty + tz * tz);
+            if (tl > 0.01f) {
+                mox[i] += tx / tl * vel * dt;
+                moy[i] += ty / tl * vel * dt;
+                moz[i] += tz / tl * vel * dt;
+                float yawObj = FMath.atan2(tx, tz) / FMath.RAD;
+                float dy = yawObj - moYaw[i];
+                while (dy > 180) {
+                    dy -= 360;
+                }
+                while (dy < -180) {
+                    dy += 360;
+                }
+                moYaw[i] += dy * Math.min(1, dt * 6);
+            }
+            moFase[i] += dt * (4 + vel * 2);
+            tmp[0] = mox[i];
+            tmp[1] = Math.min(-1.2f, moy[i]);
+            tmp[2] = moz[i];
+            p.mundo.empujarCerca(tmp, 0.2f);
+            Terreno.apoyar(tmp, 0.4f, dt);
+            mox[i] = tmp[0];
+            moy[i] = tmp[1];
+            moz[i] = tmp[2];
+        }
+    }
+
+    private void actualizarDestelladores(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
+        if (deEspera > 0) {
+            deEspera -= dt;
+        }
+        for (int i = 0; i < NDE; i++) {
+            if (!deVivo[i]) {
+                if (deEspera <= 0 && Peces.noche && bajo && bio == Terreno.BAJIOS && azar() < 0.004f
+                        && puntoEn(px, pz, 15, 35, bio, bio)) {
+                    deVivo[i] = true;
+                    dex[i] = punto[0];
+                    dez[i] = punto[1];
+                    float s = Terreno.altura(dex[i], dez[i]);
+                    // somewhere between the sand and the diver's depth: right in the way
+                    dey[i] = Math.min(-1.5f, s + 1.2f + azar() * Math.max(0.5f, py - s - 1));
+                    deFase[i] = azar() * 6;
+                    deEspera = 4;
+                    Log.d("destellador en " + (int) dex[i] + "," + (int) dey[i] + "," + (int) dez[i]);
+                }
+                continue;
+            }
+            float ox = px - dex[i], oy = py - dey[i], oz = pz - dez[i];
+            float d2 = ox * ox + oy * oy + oz * oz;
+            if (d2 > 70 * 70 || !Peces.noche) {
+                deVivo[i] = false;
+                continue;
+            }
+            deFase[i] += dt;
+            dey[i] += FMath.sin(deFase[i] * 0.7f) * 0.05f * dt; // it barely drifts
+            if (d2 < 1.1f * 1.1f && !p.enRemora) {
+                destellar(i, p);
+            }
+        }
+    }
+
+    /** a flasher bursts: blinding light, and the hunters around come to look */
+    private void destellar(int i, Partida p) {
+        deVivo[i] = false;
+        flT = 0.6f;
+        flX = dex[i];
+        flY = dey[i];
+        flZ = dez[i];
+        float ox = p.px - dex[i], oy = p.py - dey[i], oz = p.pz - dez[i];
+        if (ox * ox + oy * oy + oz * oz < 6 * 6 && !p.enRemora) {
+            p.cegar(3);
+            p.avisar(T.EN ? "A flasher bursts in your face: blinded!" : "Un destellador estalla en tu cara: ¡te ciega!");
+        }
+        p.depredadores.alertar(dex[i], dey[i], dez[i], 40);
+        Sonido.tocar(Sonido.DESCARGA);
+        Log.d("destellador estalla");
     }
 
     /** a leech is stuck to the diver */
@@ -948,6 +1133,21 @@ public final class Hostiles {
             }
             n++;
         }
+        for (int i = 0; i < NMO; i++) {
+            float qx = mox[i] - px, qy = moy[i] - py, qz = moz[i] - pz;
+            if (moVivo[i] && qx * qx + qy * qy + qz * qz < r2) {
+                moVivo[i] = false;
+                moM[i] = Depredadores.CADAVER;
+                n++;
+            }
+        }
+        for (int i = 0; i < NDE; i++) {
+            float qx = dex[i] - px, qy = dey[i] - py, qz = dez[i] - pz;
+            if (deVivo[i] && qx * qx + qy * qy + qz * qz < r2) {
+                deVivo[i] = false; // drained by the pulse before it can flash
+                n++;
+            }
+        }
         for (int i = 0; i < NBO; i++) {
             float qx = box[i] - px, qy = boy[i] - py, qz = boz[i] - pz;
             if (boVivo[i] && qx * qx + qy * qy + qz * qz < r2) {
@@ -980,6 +1180,23 @@ public final class Hostiles {
     int dano = 10;
 
     String golpear(Partida p, float px, float py, float pz, float fx, float fy, float fz) {
+        for (int i = 0; i < NMO; i++) {
+            if (moVivo[i] && delante(mox[i] - px, moy[i] - py, moz[i] - pz, fx, fy, fz, 2.2f)) {
+                moVivo[i] = false;
+                moM[i] = Depredadores.CADAVER;
+                return T.EN ? "You kill a biter" : "Matas un mordisquero";
+            }
+        }
+        for (int i = 0; i < NDE; i++) {
+            if (deVivo[i] && delante(dex[i] - px, dey[i] - py, dez[i] - pz, fx, fy, fz, aDistancia ? 2.6f : 2.2f)) {
+                if (aDistancia) {
+                    deVivo[i] = false; // a bolt: it pops without a flash
+                    return T.EN ? "The harpoon pops a flasher" : "El arpón revienta un destellador";
+                }
+                destellar(i, p); // a blade at arm's length: it goes off in your face
+                return T.EN ? "The flasher bursts!" : "¡El destellador estalla!";
+            }
+        }
         for (int i = 0; i < NTI; i++) {
             if (tiVivo[i] && delante(tix[i] - px, tiy[i] - py, tiz[i] - pz, fx, fy, fz, 2.4f)) {
                 tiVivo[i] = false;
@@ -1039,6 +1256,16 @@ public final class Hostiles {
     }
 
     boolean alAlcance(float px, float py, float pz, float fx, float fy, float fz) {
+        for (int i = 0; i < NMO; i++) {
+            if (moVivo[i] && delante(mox[i] - px, moy[i] - py, moz[i] - pz, fx, fy, fz, 2.2f)) {
+                return true;
+            }
+        }
+        for (int i = 0; i < NDE; i++) {
+            if (deVivo[i] && delante(dex[i] - px, dey[i] - py, dez[i] - pz, fx, fy, fz, 2.2f)) {
+                return true;
+            }
+        }
         for (int i = 0; i < NBO; i++) {
             if (boVivo[i] && delante(box[i] - px, boy[i] - py, boz[i] - pz, fx, fy, fz, 2.2f)) {
                 return true;
@@ -1103,8 +1330,66 @@ public final class Hostiles {
 
     // ------------------------------------------------------------------ drawing
 
+    /** set by Partida every frame: the flasher only shows up in the lamp's beam */
+    boolean luzEncendida;
+
     void dibujar(Graphics3D g3d, float px, float pz, float fx, float fz, float lejos) {
         dibujados = 0;
+        for (int i = 0; i < NMO; i++) {
+            boolean muerto = !moVivo[i] && moM[i] > 0;
+            if ((!moVivo[i] && !muerto) || !visible(mox[i] - px, moz[i] - pz, fx, fz, lejos)) {
+                continue;
+            }
+            t.setIdentity();
+            t.postTranslate(mox[i], moy[i], moz[i]);
+            t.postRotate(moYaw[i], 0, 1, 0);
+            if (muerto) {
+                cadaver(moM[i]);
+                t.postScale(1.4f, 1.4f, 1.4f);
+                g3d.render(mMordisquero[0], t);
+                g3d.render(mMordisquero[1], t);
+                continue;
+            }
+            t.postRotate(FMath.sin(moFase[i]) * 6, 0, 1, 0);
+            t.postScale(1.4f, 1.4f, 1.4f);
+            g3d.render(mMordisquero[0], t);
+            tp.set(t);
+            tp.postTranslate(0, 0, -0.1f);
+            tp.postRotate(FMath.sin(moFase[i] - 0.9f) * 30, 0, 1, 0);
+            tp.postTranslate(0, 0, 0.1f);
+            g3d.render(mMordisquero[1], tp);
+            dibujados++;
+        }
+        for (int i = 0; i < NDE; i++) {
+            if (!deVivo[i]) {
+                continue;
+            }
+            float ox = dex[i] - px, oz = dez[i] - pz;
+            float d2 = ox * ox + oz * oz;
+            // nearly invisible in the dark: only the lamp shows it from afar
+            if (d2 > (luzEncendida ? 20 * 20 : 3.5f * 3.5f) || !visible(ox, oz, fx, fz, lejos)) {
+                continue;
+            }
+            float pulso = FMath.sin(deFase[i] * 1.6f);
+            t.setIdentity();
+            t.postTranslate(dex[i], dey[i], dez[i]);
+            t.postRotate(deFase[i] * 10, 0, 1, 0);
+            tp.set(t);
+            t.postScale(1.3f + 0.08f * pulso, 1.3f - 0.1f * pulso, 1.3f + 0.08f * pulso);
+            g3d.render(mDestellador[0], t);
+            tp.postScale(1.3f, 1.3f + 0.08f * pulso, 1.3f);
+            tp.postRotate(FMath.sin(deFase[i] * 0.9f) * 8, 1, 0, 0);
+            g3d.render(mDestellador[1], tp);
+            dibujados++;
+        }
+        if (flT > 0 && visible(flX - px, flZ - pz, fx, fz, lejos)) {
+            // the flash: the bell blown up into a ball of blue light
+            float k = 1 - flT / 0.6f;
+            t.setIdentity();
+            t.postTranslate(flX, flY, flZ);
+            t.postScale(1 + 9 * k, 1 + 9 * k, 1 + 9 * k);
+            g3d.render(mDestellador[0], t);
+        }
         for (int i = 0; i < NLA; i++) {
             if (!laVivo[i] && laM[i] > 0 && visible(lax[i] - px, laz[i] - pz, fx, fz, lejos)) {
                 t.setIdentity();
