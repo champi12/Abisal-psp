@@ -2431,6 +2431,68 @@ public final class Partida {
     }
 
     /** progress checklist shown in the PDA */
+    /** the recipes the current mission asks for (what to make), not yet made */
+    private final int[] recMision = new int[3];
+
+    private int recetasMision() {
+        int n = 0;
+        int e = historia.etapa;
+        for (int r = 0; r < Inventario.RECETAS.length && n < recMision.length; r++) {
+            Inventario.Receta rc = Inventario.RECETAS[r];
+            boolean quiere = e == 0 && (rc.herramienta == Inventario.H_CUCHILLO || rc.herramienta == Inventario.H_LINTERNA)
+                    || e == 1 && rc.item == Inventario.KIT && inv.cant[Inventario.KIT] <= 0
+                    || e == 4 && rc.herramienta == Inventario.H_REMORA
+                    || e == 5 && rc.item == Inventario.BALIZA && inv.cant[Inventario.BALIZA] <= 0
+                    || (e == 6 || e == 7) && rc.item == Inventario.SENSOR && inv.cant[Inventario.SENSOR] <= 0
+                    || e == 13 && rc.herramienta == Inventario.H_BATEL;
+            if (quiere && (rc.herramienta < 0 || !inv.tiene[rc.herramienta])) {
+                recMision[n++] = r;
+            }
+        }
+        return n;
+    }
+
+    /**
+     * The PDA's mission panel: the mission, and when it asks you to make something, the
+     * recipe with each material (OK beside the ones you already carry enough of).
+     */
+    private void dibujarMision(Graphics g, int y0) {
+        g.setColor(0x7fe8f4);
+        Iconos.texto(g, T.s(989) + T.s(967) + historia.mision(), 8, y0, Graphics.TOP | Graphics.LEFT);
+        int n = recetasMision();
+        int fila = 0;
+        for (int k = 0; k < n && fila < 3; k++) {
+            Inventario.Receta rc = Inventario.RECETAS[recMision[k]];
+            int y = y0 + 11 + fila * 9;
+            g.setColor(0xffd040);
+            Iconos.texto(g, (T.EN ? "Make: " : "Fabricar: ") + rc.nombre, 8, y, Graphics.TOP | Graphics.LEFT);
+            // the materials in a row after the name, each with how many you carry
+            int x = 150;
+            for (int q = 0; q + 1 < rc.ing.length; q += 2) {
+                int it = rc.ing[q], falta = rc.ing[q + 1];
+                boolean ok = inv.cant[it] >= falta;
+                g.setColor(ok ? 0x6aff8a : 0xffffff);
+                String c = Inventario.CORTO[it] + " " + Math.min(inv.cant[it], falta) + "/" + falta + (ok ? " OK" : "");
+                if (x + 70 > Juego.W) {
+                    fila++;
+                    x = 150;
+                    y += 9;
+                    if (fila >= 3) {
+                        break;
+                    }
+                }
+                Iconos.texto(g, c, x, y, Graphics.TOP | Graphics.LEFT);
+                x += 82;
+            }
+            fila++;
+        }
+        if (n == 0) {
+            g.setColor(0x9fc4cc);
+            Iconos.texto(g, T.EN ? "Follow the yellow mark on the radar" : "Sigue la marca amarilla del radar", 8, y0 + 11,
+                    Graphics.TOP | Graphics.LEFT);
+        }
+    }
+
     String[] objetivos() {
         return new String[] { T.s(967) + historia.mision(),
                 (inv.tiene[Inventario.H_CUCHILLO] ? "OK " : "-  ") + T.s(920),
@@ -3527,6 +3589,14 @@ public final class Partida {
                     // a new hull (the Batel is a new vessel built on the Remora): 100 %
                     rCasco = 100;
                     rAveriada = false;
+                    if (r.herramienta == Inventario.H_REMORA) {
+                        // there is only ever one Remora: a new one is launched beside the hatch
+                        // you made it at, and nothing is left behind wherever the old one was
+                        rx = px + 4;
+                        rz = pz + 3;
+                        ry = Math.min(-2.5f, Math.max(py, Terreno.altura(rx, rz) + 2));
+                        rRumbo = yaw;
+                    }
                 }
                 if (r.herramienta == Inventario.H_ARPON) {
                     // the harpoon comes loaded: its first ten bolts are in the box
@@ -6079,17 +6149,10 @@ public final class Partida {
                 Iconos.texto(g, menuOp[k], mx + 8, y, Graphics.TOP | Graphics.LEFT);
             }
         }
-        // objectives on the right side of the screen
-        String[] ob = objetivos();
+        // only the mission in progress, with what it asks you to make
         g.setColor(0x06141c);
         g.fillRect(0, 232, Juego.W, 40);
-        g.setColor(0x7fe8f4);
-        // the mission on its own row, the other goals in two columns below it
-        Iconos.texto(g, T.s(989) + ob[0], 8, 234, Graphics.TOP | Graphics.LEFT);
-        for (int i = 1; i < ob.length; i++) {
-            g.setColor(ob[i].startsWith("OK") ? 0x6a8a94 : 0xffffff);
-            Iconos.texto(g, ob[i], 8 + ((i - 1) % 2) * 236, 245 + ((i - 1) / 2) * 9, Graphics.TOP | Graphics.LEFT);
-        }
+        dibujarMision(g, 234);
     }
 
     private void dibujarFabricador(Graphics g) {
