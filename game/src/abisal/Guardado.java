@@ -199,6 +199,8 @@ public final class Guardado {
             o.writeFloat(h.cajaY);
             o.writeFloat(h.cajaZ);
             o.writeFloat(h.etapaT);
+            // 0.66: the tejedores' fight
+            o.writeInt(h.duelo);
             o.flush();
             byte[] d = bo.toByteArray();
             arrancarEscritor();
@@ -353,6 +355,12 @@ public final class Guardado {
                                         p.historia.cajaY = in.readFloat();
                                         p.historia.cajaZ = in.readFloat();
                                         p.historia.etapaT = in.readFloat();
+                                        try {
+                                            p.historia.duelo = in.readInt();
+                                        } catch (java.io.IOException e8) {
+                                            // older save: past the container the scene is skipped
+                                            p.historia.duelo = p.historia.etapa >= 3 ? 2 : 0;
+                                        }
                                     } catch (java.io.IOException e7) {
                                         // older save: past stage 1 the crate no longer matters
                                         p.historia.caja = p.historia.etapa >= 2 ? 2 : 0;

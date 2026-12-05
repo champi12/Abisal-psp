@@ -100,6 +100,9 @@ public final class Depredadores {
     static final float CADAVER = 6;
     final int[] dEstado = new int[ND];
     final float[] dT = new float[ND];
+    /** line of sight to the diver (checked a few times a second) and time without it */
+    private final boolean[] dVe = new boolean[ND];
+    private final float[] dVeT = new float[ND], dSinVer = new float[ND];
     final int[] dVida = new int[ND];
     /** 0 = sawtooth (red plateau), 1 = ember eel (thermal rifts) */
     final int[] dTipo = new int[ND];
@@ -145,6 +148,112 @@ public final class Depredadores {
     private final Mesh[][] mMedio = new Mesh[3][];
     /** time spent in each group's zones, and how much it takes to bring its hunter */
     private final float[] medioT = new float[3], medioUmbral = { 150, 170, 190 };
+    /** the mid hunter's line of sight to the diver and how long it has gone without it */
+    private boolean sgVe = true;
+    private float sgVeT, sgSinVer;
+    /** set by the game: the story lets the mid hunters out (after the tejedores' fight) */
+    boolean mediosLibres = true;
+
+    /**
+     * The tejedores' fight (Act I, on the way back from Contenedor 7): two of them circle and
+     * lunge at each other over their territory. They ignore the diver unless it comes close.
+     */
+    boolean duVivo;
+    float duX, duY, duZ;
+    private final float[] duPx = new float[2], duPy = new float[2], duPz = new float[2], duVx = new float[2],
+            duVy = new float[2], duVz = new float[2], duFase = new float[2];
+    private float duAng, duT, duGolpeT;
+    private int duAtaca = -1;
+
+    void empezarDuelo(float x, float y, float z) {
+        duVivo = true;
+        duX = x;
+        duY = y;
+        duZ = z;
+        duAng = 0;
+        duT = 1.2f;
+        duAtaca = -1;
+        for (int i = 0; i < 2; i++) {
+            float a = (duAng + i * 180) * FMath.RAD;
+            duPx[i] = x + FMath.cos(a) * 6;
+            duPz[i] = z + FMath.sin(a) * 6;
+            duPy[i] = y;
+            duVx[i] = duVy[i] = duVz[i] = 0;
+        }
+        Log.d("duelo de tejedores en " + (int) x + "," + (int) y + "," + (int) z);
+    }
+
+    private void actualizarDuelo(float dt, Partida p, float px, float py, float pz) {
+        float ox = px - duX, oz = pz - duZ;
+        if (ox * ox + oz * oz > 110 * 110) {
+            duVivo = false;
+            Log.d("duelo de tejedores: el jugador se aleja");
+            return;
+        }
+        duAng += 40 * dt;
+        duT -= dt;
+        if (duT <= 0) {
+            if (duAtaca < 0) {
+                duAtaca = azar() < 0.5f ? 0 : 1; // one lunges at the other
+                duT = 0.9f;
+                Sonido.tocar(Sonido.CHILLIDO, 60);
+            } else {
+                duAtaca = -1;
+                duT = 1.2f + azar() * 1.3f;
+            }
+        }
+        for (int i = 0; i < 2; i++) {
+            float tx, ty, tz, vel;
+            int o = 1 - i;
+            if (duAtaca == i) {
+                tx = duPx[o] - duPx[i];
+                ty = duPy[o] - duPy[i];
+                tz = duPz[o] - duPz[i];
+                vel = 15;
+                if (tx * tx + ty * ty + tz * tz < 3.5f * 3.5f && duGolpeT <= 0) {
+                    duGolpeT = 0.8f;
+                    Sonido.tocar(Sonido.MORDIDA, 70);
+                    duVx[o] += tx * 2;
+                    duVz[o] += tz * 2;
+                    duAtaca = -1;
+                    duT = 0.8f + azar();
+                }
+            } else {
+                float a = (duAng + i * 180) * FMath.RAD;
+                float r = 6 + FMath.sin(duAng * 0.05f + i) * 1.5f;
+                tx = duX + FMath.cos(a) * r - duPx[i];
+                ty = duY + FMath.sin(duAng * 0.07f + i * 2) * 1.5f - duPy[i];
+                tz = duZ + FMath.sin(a) * r - duPz[i];
+                vel = 9;
+            }
+            float tl = FMath.sqrt(tx * tx + ty * ty + tz * tz);
+            if (tl > 0.001f) {
+                float k = Math.min(1, dt * 2.5f);
+                duVx[i] += (tx / tl * vel - duVx[i]) * k;
+                duVy[i] += (ty / tl * vel - duVy[i]) * k;
+                duVz[i] += (tz / tl * vel - duVz[i]) * k;
+            }
+            duPx[i] += duVx[i] * dt;
+            duPy[i] += duVy[i] * dt;
+            duPz[i] += duVz[i] * dt;
+            float suelo = Terreno.altura(duPx[i], duPz[i]) + 2;
+            if (duPy[i] < suelo) {
+                duPy[i] = suelo;
+            }
+            duFase[i] += dt * (2 + vel * 0.6f);
+            // too close: they turn on the diver for a moment and the bite is deadly
+            float qx = px - duPx[i], qy = py - duPy[i], qz = pz - duPz[i];
+            if (!p.enCapsula && duGolpeT <= 0 && qx * qx + qy * qy + qz * qz < 5.5f * 5.5f) {
+                duGolpeT = 2;
+                Sonido.tocar(Sonido.MORDIDA);
+                p.danar(400, T.EN ? "Fighting tejedores" : "Tejedores en lucha");
+                Log.d("duelo de tejedores: el jugador se acerco demasiado");
+            }
+        }
+        if (duGolpeT > 0) {
+            duGolpeT -= dt;
+        }
+    }
 
     /** the biggest hunter about (mid-sized, colossus or guardian), for the fish to avoid */
     boolean amenazaGrande(float[] pos) {
@@ -597,6 +706,20 @@ public final class Depredadores {
             float vel;
             float tx, ty, tz;
             dT[i] -= dt;
+            // what it can see: rock in between hides the diver (and so does being behind it)
+            dVeT[i] -= dt;
+            if (dVeT[i] <= 0) {
+                dVeT[i] = 0.25f + azar() * 0.1f;
+                dVe[i] = d < 45 && !p.mundo.tapado(dx[i], dy[i], dz[i], px, py, pz);
+            }
+            if (dEstado[i] == CARGAR || dEstado[i] == RODEAR) {
+                dSinVer[i] = dVe[i] || d < 6 ? 0 : dSinVer[i] + dt;
+                if (dSinVer[i] > 3) {
+                    dEstado[i] = MERODEAR;
+                    dSinVer[i] = 0;
+                    Log.d(NOMBRE[dTipo[i]] + " pierde de vista al jugador");
+                }
+            }
             switch (dEstado[i]) {
             case CARGAR:
                 vel = dTipo[i] == 1 ? 10 : (dTipo[i] == 2 ? 11 : (dTipo[i] == 3 ? 9.5f : (dTipo[i] == GUSANO ? 12
@@ -695,7 +818,8 @@ public final class Depredadores {
                 tx = FMath.cos(dRumbo[i] * FMath.RAD);
                 tz = FMath.sin(dRumbo[i] * FMath.RAD);
                 ty = (Terreno.altura(dx[i], dz[i]) + (acecha ? 1.5f : 3) - dy[i]) * 0.3f;
-                if (bajoAgua && d < (dOculto[i] ? 9 : (dTipo[i] == 1 ? 11 : (acecha ? 14 : 28)))) {
+                if (bajoAgua && d < (dOculto[i] ? 9 : (dTipo[i] == 1 ? 11 : (acecha ? 14 : 28)))
+                        && (d < 6 || dVe[i] && mira(dvx[i], dvz[i], ox, oz, d))) {
                     if (dOculto[i]) {
                         dOculto[i] = false;
                         p.avisar(T.s(289));
@@ -1418,6 +1542,25 @@ public final class Depredadores {
                 dibujados++;
             }
         }
+        if (duVivo && mMedio[2] != null) {
+            Mesh[] mm = mMedio[2];
+            float e = MEDIO_ESC[2], cz2 = MEDIO_COLA[2];
+            for (int i = 0; i < 2; i++) {
+                if (!visible(duPx[i] - px, duPz[i] - pz, fx, fz, lejos + 6, 6)) {
+                    continue;
+                }
+                orientar(ND + 3 + i, 160, duPx[i], duPy[i], duPz[i], duVx[i], duVy[i], duVz[i]);
+                t.postScale(e, e, e);
+                t.postRotate(FMath.sin(duFase[i]) * 8, 0, 1, 0);
+                g3d.render(mm[0], t);
+                tp.set(t);
+                tp.postTranslate(0, 0, -cz2);
+                tp.postRotate(FMath.sin(duFase[i] - 0.8f) * 30, 0, 1, 0);
+                tp.postTranslate(0, 0, cz2);
+                g3d.render(mm[1], tp);
+                dibujados++;
+            }
+        }
         if (cVivo && visible(cx - px, cz - pz, fx, fz, lejos + 40, 40)) {
             orientar(ND + 2, 35, cx, cy, cz, cvx, cvy, cvz);
             dibujarColoso(g3d);
@@ -1441,7 +1584,7 @@ public final class Depredadores {
     /** smoothed heading and pitch of each drawn creature (slots: the eels/sharks, then the
      * guardian, the mid-sized hunter and the colossus): they turn through the water at a
      * limited rate instead of snapping round when their velocity reverses */
-    private final float[] oYaw = new float[ND + 3], oPitch = new float[ND + 3], oT = new float[ND + 3];
+    private final float[] oYaw = new float[ND + 5], oPitch = new float[ND + 5], oT = new float[ND + 5];
 
     private void orientar(float x, float y, float z, float vx, float vy, float vz) {
         orientar(-1, 0, x, y, z, vx, vy, vz);
@@ -1456,6 +1599,15 @@ public final class Depredadores {
                 dT[i] = 4;
             }
         }
+    }
+
+    /** true if a creature heading (vx, vz) has the point (ox, oz) at distance d in front: its back is blind */
+    private static boolean mira(float vx, float vz, float ox, float oz, float d) {
+        float v = FMath.sqrt(vx * vx + vz * vz);
+        if (v < 0.3f || d < 0.1f) {
+            return true;
+        }
+        return (vx * ox + vz * oz) / (v * d) > -0.35f;
     }
 
     /** a dead body: rolls over belly up in its first second, then shrinks away at the end */
@@ -2254,7 +2406,13 @@ public final class Depredadores {
 
     /** a mid-sized hunter's hunt: circles, charges, bites, backs off; gives up or flees */
     private void actualizarSegador(float dt, Partida p, float px, float py, float pz, int bio, boolean bajoAgua) {
+        if (duVivo) {
+            actualizarDuelo(dt, p, px, py, pz);
+        }
         int grupo = medioDe(bio);
+        if (!mediosLibres || duVivo) {
+            grupo = -1; // the story keeps them away for now
+        }
         if (grupo >= 0 && bajoAgua && !p.enCapsula) {
             medioT[grupo] += dt;
         }
@@ -2276,6 +2434,8 @@ public final class Depredadores {
                 sgEstado = MERODEAR;
                 sgT = 6 + azar() * 4;
                 sgAviso = false;
+                sgVe = true;
+                sgSinVer = 0;
                 sgRumbo = azar() * 360;
                 medioT[grupo] = 0;
                 medioUmbral[grupo] = 300 + azar() * 240; // the next one takes longer
@@ -2296,6 +2456,25 @@ public final class Depredadores {
             return;
         }
         sgT -= dt;
+        // hiding works: behind rock long enough, it loses the trail and gives up
+        sgVeT -= dt;
+        if (sgVeT <= 0) {
+            sgVeT = 0.3f;
+            sgVe = d < 6 || d < 60 && !p.mundo.tapado(sgx, sgy, sgz, px, py, pz);
+        }
+        if (sgEstado != ACECHAR) {
+            sgSinVer = sgVe ? 0 : sgSinVer + dt;
+            if (sgSinVer > 2 && sgEstado == CARGAR) {
+                sgEstado = MERODEAR;
+                sgT = 4;
+            }
+            if (sgSinVer > 6 && d > 15) {
+                sgVivo = false;
+                p.avisar((T.EN ? "The " : "El ") + MEDIO[sgTipo] + (T.EN ? " has lost sight of you" : " te ha perdido de vista"));
+                Log.d(MEDIO[sgTipo] + " pierde de vista al jugador");
+                return;
+            }
+        }
         float vel, tx, ty, tz;
         if (sgEstado == CARGAR) {
             vel = MEDIO_CARGA[sgTipo];

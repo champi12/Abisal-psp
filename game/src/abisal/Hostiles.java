@@ -253,7 +253,7 @@ public final class Hostiles {
             moMordT -= dt;
         }
         if (!hay) {
-            if (moEspera <= 0 && Peces.noche && bajo && bio == Terreno.BAJIOS && azar() < 0.006f
+            if (moEspera <= 0 && Peces.noche && bajo && (bio == Terreno.BAJIOS || bio == Terreno.LLANURA) && azar() < 0.006f
                     && puntoEn(px, pz, 18, 30, bio, bio)) {
                 moHx = punto[0];
                 moHz = punto[1];
@@ -268,7 +268,7 @@ public final class Hostiles {
                     moYaw[i] = azar() * 360;
                 }
                 moEspera = 60;
-                Log.d("mordisqueros aparecen (noche, bajios)");
+                Log.d("mordisqueros aparecen (noche, " + (bio == Terreno.LLANURA ? "llanuras" : "bajios") + ")");
             }
             return;
         }
@@ -347,7 +347,7 @@ public final class Hostiles {
         }
         for (int i = 0; i < NDE; i++) {
             if (!deVivo[i]) {
-                if (deEspera <= 0 && Peces.noche && bajo && bio == Terreno.BAJIOS && azar() < 0.004f
+                if (deEspera <= 0 && Peces.noche && bajo && bio == Terreno.LLANURA && azar() < 0.004f
                         && puntoEn(px, pz, 15, 35, bio, bio)) {
                     deVivo[i] = true;
                     dex[i] = punto[0];

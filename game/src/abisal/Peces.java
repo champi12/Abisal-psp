@@ -891,6 +891,15 @@ public final class Peces {
                 t.postRotate(180 * k * k * (3 - 2 * k), 0, 0, 1);
                 float esc = Math.max(0.01f, Math.min(1, muerto[i] / 1.5f));
                 t.postScale(esc, esc, esc);
+                if (especie[i] == 0 && burbujin != null && burbujin[0] != null && burbujin[1] != null
+                        && burbujin[2] != null) {
+                    // the Blender bubblefin is drawn from its own pieces (partes[0] is not it)
+                    t.postScale(0.72f, 0.72f, 0.72f);
+                    for (int q = 0; q < 3; q++) {
+                        g3d.render(burbujin[q], t);
+                    }
+                    continue;
+                }
                 g3d.render(partes[especie[i]] != null ? partes[especie[i]][0] : mallas[especie[i]], t);
                 if (partes[especie[i]] != null) {
                     for (int q = 1; q < partes[especie[i]].length; q++) {
@@ -1046,6 +1055,24 @@ public final class Peces {
             float alcance = especie[i] == 6 ? 3.0f : 2.4f;
             float d = j2me.FMath.sqrt(ox * ox + oy * oy + oz * oz);
             if (d < alcance && d < md && (d < 0.9f || ox * fx + oy * fy + oz * fz > d * 0.55f)) {
+                md = d;
+                mejor = i;
+            }
+        }
+        return mejor;
+    }
+
+    /** a dead fish floating within reach in front of the diver (to pick up), or -1 */
+    int cadaverAlAlcance(float px, float py, float pz, float fx, float fy, float fz) {
+        int mejor = -1;
+        float md = 2.8f;
+        for (int i = 0; i < N; i++) {
+            if (vivo[i] || muerto[i] <= 0) {
+                continue;
+            }
+            float ox = x[i] - px, oy = y[i] - py, oz = z[i] - pz;
+            float d = j2me.FMath.sqrt(ox * ox + oy * oy + oz * oz);
+            if (d < md && (d < 1.0f || ox * fx + oy * fy + oz * fz > d * 0.5f)) {
                 md = d;
                 mejor = i;
             }

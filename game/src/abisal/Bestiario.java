@@ -187,12 +187,12 @@ final class Bestiario {
                     : "Pez plano enterrado en la arena de la llanura exterior; solo asoman los ojos.",
                     T.EN ? "It leaps at whatever swims low over it and sucks air from the suit. R tears it off; the thruster shakes it loose."
                             : "Salta sobre lo que nada bajo y chupa el aire del traje. R la arranca; el impulsor la sacude." },
-            { T.EN ? "Small big-eyed fish of the shallows at night, in twos and threes."
-                    : "Pececillo de ojos enormes de los bajíos de noche, en grupos de dos o tres.",
+            { T.EN ? "Small big-eyed fish of the shallows and the outer plains at night, in twos and threes."
+                    : "Pececillo de ojos enormes de los bajíos y las llanuras de noche, en grupos de dos o tres.",
                     T.EN ? "Light draws them: they nip and their bites drain the flashlight. In the dark they ignore you."
                             : "La luz los atrae: muerden y sus mordiscos gastan la linterna. A oscuras te ignoran." },
-            { T.EN ? "A tiny jelly hanging still in the shallows at night, nearly invisible without light."
-                    : "Medusa diminuta, quieta en los bajíos de noche; casi invisible sin luz.",
+            { T.EN ? "A tiny jelly hanging still on the outer plains at night, nearly invisible without light."
+                    : "Medusa diminuta, quieta en las llanuras exteriores de noche; casi invisible sin luz.",
                     T.EN ? "Brush it and it bursts in a blinding flash that calls the hunters. The flashlight shows it; a harpoon pops it safely."
                             : "Si la rozas estalla en un destello que ciega y atrae a los cazadores. La linterna la delata; el arpón la revienta sin peligro." },
             { T.EN ? "A curious little squid of the shallows. It stalks you and creeps closer when you look away."

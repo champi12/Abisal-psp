@@ -189,6 +189,28 @@ public final class Historia {
     /** the crate's model (the world's supply crate) */
     Mesh mCaja;
     static final float CAJA_ESPERA = 45;
+    /**
+     * The tejedores' fight on the way back from Contenedor 7: 0 not yet, 1 the module is in
+     * the bag and the scene waits for the diver to leave, 2 seen. Until then no mid-sized
+     * hunter comes out (the path to the container is safe).
+     */
+    int duelo;
+
+    boolean mediosLibres() {
+        return duelo >= 2 || (duelo == 0 && etapa >= 3);
+    }
+
+    static final String[] DUELO_TXT = {
+            T.EN ? "TEJEDORES - TERRITORY FIGHT" : "TEJEDORES - LUCHA TERRITORIAL",
+            T.EN ? "Two tejedores, the kelp forest's big hunters," : "Dos tejedores, los grandes cazadores del bosque,",
+            T.EN ? "are fighting over their ground. Busy with each" : "pelean por su territorio. Ocupados el uno con",
+            T.EN ? "other they ignore you, but if you get close" : "el otro te ignoran, pero si te acercas",
+            T.EN ? "they will tear you apart: go around them." : "te despedazarán: rodéalos de lejos.",
+            "",
+            T.EN ? "From now on each zone has its own mid-sized" : "Desde ahora cada zona tiene su depredador",
+            T.EN ? "hunter. Hide behind rocks and they lose you;" : "mediano. Escóndete tras las rocas y te pierden;",
+            T.EN ? "they cannot see behind them either." : "tampoco ven lo que tienen a su espalda.",
+    };
 
     static final String[] CAJA_TXT = {
             T.EN ? "SUPPLY CRATE - HALCYON" : "CAJA DE SUMINISTROS - HALCYON",
@@ -477,6 +499,18 @@ public final class Historia {
         Log.d("historia: etapa " + etapa + " - " + MISION[Math.min(etapa, MISION.length - 1)]);
     }
 
+    /**
+     * Contenedor 7's open end: a point m metres out from its doors along the container's
+     * long axis (Blender +X, turned by the place's 20 degrees)
+     */
+    float puertaX(float m) {
+        return lx[0] + 0.9397f * (3.1f + m);
+    }
+
+    float puertaZ(float m) {
+        return lz[0] - 0.3420f * (3.1f + m);
+    }
+
     /** the place within reach of the diver, or -1 */
     int cercano(float px, float py, float pz) {
         for (int i = 0; i < LUGARES; i++) {
@@ -485,6 +519,14 @@ public final class Historia {
             }
             float dx = px - lx[i], dy = py - ly[i], dz = pz - lz[i];
             float r = ALCANCE[i];
+            if (i == 0) {
+                // the container only opens from its open end, not through its walls
+                float qx = px - puertaX(1.6f), qz = pz - puertaZ(1.6f);
+                if (qx * qx + qz * qz < 3.2f * 3.2f && dy > -2 && dy < 5) {
+                    return i;
+                }
+                continue;
+            }
             if (i == PETREL) {
                 // the buoy floats on the surface: board it from the surface or just below
                 if (dx * dx + dz * dz < r * r && py > -6) {
@@ -541,7 +583,7 @@ public final class Historia {
     }
 
     /** show a text panel and switch the game to it */
-    private void panel(Partida p, String[] txt) {
+    void panel(Partida p, String[] txt) {
         pantalla = txt;
         p.estado = Partida.FINAL;
     }
@@ -675,6 +717,23 @@ public final class Historia {
             p.avisar(T.s(462));
             return true;
         }
+        if (i == 0 && duelo == 0 && etapa == 2) {
+            // the diver reaches inside: a short scene, then the module is in the bag
+            p.empezarCine(Partida.CINE_CONTENEDOR);
+            return true;
+        }
+        tomar(p, i);
+        return true;
+    }
+
+    /** a story item taken from place i (straight away, or at the end of its scene) */
+    void tomar(Partida p, int i) {
+        if (tomado[i]) {
+            return;
+        }
+        if (i == 0 && duelo == 0) {
+            duelo = 1;
+        }
         int item = i == 0 ? Inventario.MODULO_BALIZA : (i == 1 ? Inventario.NUCLEO : Inventario.CRISTAL_R);
         p.inv.cant[item]++; // story items always fit
         tomado[i] = true;
@@ -684,7 +743,6 @@ public final class Historia {
         if (etapa == i + 2) {
             avanzar(p, etapa + 1);
         }
-        return true;
     }
 
     /** the choice at the Petrel: leave (true) or stay */
@@ -754,6 +812,26 @@ public final class Historia {
     }
 
     void empujar(float[] q, float rj) {
+        if (caja == 1) {
+            // the story crate is solid: a box turned like its drawing (35 degrees, scale 1.3)
+            float ca = 0.8192f, sa = 0.5736f;
+            float wx = q[0] - cajaX, wy = q[1] - cajaY, wz = q[2] - cajaZ;
+            float x = wx * ca - wz * sa, z = wx * sa + wz * ca, y = wy;
+            float hx = 0.7f + rj, hz = 0.52f + rj, y0 = -0.3f - rj, y1 = 1.0f + rj * 0.5f;
+            if (x > -hx && x < hx && z > -hz && z < hz && y > y0 && y < y1) {
+                float px0 = hx - Math.abs(x), pz0 = hz - Math.abs(z), py1 = y1 - y;
+                if (py1 <= px0 && py1 <= pz0) {
+                    y = y1;
+                } else if (px0 < pz0) {
+                    x = x < 0 ? -hx : hx;
+                } else {
+                    z = z < 0 ? -hz : hz;
+                }
+                q[0] = cajaX + x * ca + z * sa;
+                q[1] = cajaY + y;
+                q[2] = cajaZ - x * sa + z * ca;
+            }
+        }
         for (int i = 0; i < LUGARES; i++) {
             if (((i == SENSOR_A || i == SENSOR_B) && !tomado[i]) || i == PETREL || i == PECIO) {
                 continue;

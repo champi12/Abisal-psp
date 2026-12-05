@@ -754,6 +754,22 @@ public final class Partida {
     }
     private Mesh burbuja;
     private final Mesh manoCuchillo, manoLinterna, manoBoya, manoVacia, haz, haz2, hazRemora;
+
+    // ------------------------------------------------------------------ in-engine scenes
+    /**
+     * Short scenes played with the game's own camera: the diver's controls and air stop, the
+     * world goes on. 1: reaching into Contenedor 7 for the beacon module (first person);
+     * 2: the tejedores' fight, seen from where the diver stops, ending in black.
+     */
+    static final int CINE_CONTENEDOR = 1, CINE_DUELO = 2;
+    int cine;
+    private float cinePx, cinePy, cinePz;
+    private float cineT, cineDur, cineYaw0, cinePitch0, cineOx, cineOy, cineOz, cineMx, cineMy, cineMz;
+    private boolean cineMano;
+    /** where the diver comes back after dying near the fight (not the pod) */
+    private boolean hayReap;
+    private float reapX, reapY, reapZ, reapYaw;
+    private Mesh mModulo;
     private final Transform tp2 = new Transform();
     private Mesh manoDerVacia, manoArpon, manoArponVacio, saeta;
     /** the hands are the Blender model: drawn last, over a cleared depth buffer */
@@ -1201,6 +1217,8 @@ public final class Partida {
         historia = new Historia(fog);
         historia.lugarPecio(pecioX, pecioY, pecioZ);
         historia.mCaja = mundo.modelos[Mundo.P_CAJA] != null ? mundo.modelos[Mundo.P_CAJA][0] : null;
+        Mesh[] mod = ModeloM3G.partes("/modelos/modulo_baliza.m3g", fog, 1, 255, true, Texturas.piedra(), 8f);
+        mModulo = mod != null && mod[0] != null ? mod[0] : Modelos.luzBaliza(0xe86a18);
         hostiles = new Hostiles(fog);
         interior = new Capsula(fog);
         peces.mundo = mundo;
@@ -1565,6 +1583,10 @@ public final class Partida {
             }
             return;
         }
+        if (cine > 0) {
+            actualizarCine(dt);
+            return;
+        }
         if (in.pulso(Entrada.START)) {
             estado = PAUSA;
             selPausa = 0;
@@ -1577,6 +1599,15 @@ public final class Partida {
         }
         historia.actualizar(this);
         actualizarTutorial();
+        depredadores.mediosLibres = historia.mediosLibres();
+        if (historia.duelo == 1 && !fuera && !enRemora && !enCapsula && py < -3) {
+            // the module is in the bag: a little way from the container the fight begins
+            float ox = px - historia.lx[0], oz = pz - historia.lz[0];
+            if (ox * ox + oz * oz > 16 * 16) {
+                empezarCine(CINE_DUELO);
+                return;
+            }
+        }
         if (interior.botiquinT > 0) {
             interior.botiquinT -= dt;
         }
@@ -1937,6 +1968,7 @@ public final class Partida {
                 vy = 0;
             }
         }
+        desatascar(in, dt);
         supervivencia(dt);
         radiacion(dt);
         entradaZona(dt);
@@ -2621,7 +2653,7 @@ public final class Partida {
     }
 
     void danar(float cant, String causa) {
-        if (estado != JUEGO) {
+        if (estado != JUEGO || cine > 0) {
             return;
         }
         if (enRemora) {
@@ -2960,6 +2992,18 @@ public final class Partida {
 
     /** square: pick up or harvest what is within reach in front */
     private void recogerDelante() {
+        int pc = peces.cadaverAlAlcance(px, py, pz, fx, fy, fz);
+        if (pc >= 0 && Peces.CAPTURA[peces.especie[pc]] >= 0) {
+            int item = Peces.CAPTURA[peces.especie[pc]];
+            if (inv.meter(item)) {
+                peces.muerto[pc] = 0;
+                gestoRecoger(false);
+                avisar("+1 " + Inventario.NOMBRE[item]);
+            } else {
+                avisar(T.s(979));
+            }
+            return;
+        }
         if (depredadores.sobreErrante(px, py, pz)) {
             if (!cuchilloEnMano()) {
                 avisar(inv.tiene[Inventario.H_CUCHILLO] ? T.s(907)
@@ -3049,9 +3093,9 @@ public final class Partida {
             o2 = Math.min(o2Max(), o2 + 15);
             avisar(T.s(1044));
             Sonido.tocar(Sonido.BURBUJAS);
-        } else if (muerto && Peces.CAPTURA[e] >= 0 && inv.meter(Peces.CAPTURA[e])) {
-            peces.muerto[f] = 0; // into the bag: no body left behind
-            avisar("+1 " + Inventario.NOMBRE[Peces.CAPTURA[e]]);
+        } else if (muerto && Peces.CAPTURA[e] >= 0) {
+            // it floats belly up: picked up with square
+            avisar(T.s(823) + NOMBRE_PEZ[e] + (T.EN ? " - [] pick up" : " - [] recoger"));
         } else {
             avisar(muerto ? T.s(823) + NOMBRE_PEZ[e] : "El " + NOMBRE_PEZ[e] + T.s(277));
         }
@@ -3059,19 +3103,232 @@ public final class Partida {
         return true;
     }
 
+    /** the camera's height before the container's doors (the ground there may rise) */
+    private float puertaY() {
+        float x = historia.puertaX(1.9f), z = historia.puertaZ(1.9f);
+        return Math.min(-1.5f, Math.max(historia.ly[0] + 1.4f, Terreno.altura(x, z) + 1.1f));
+    }
+
+    /**
+     * Wedged in a cave: swimming (X held) and turning every way for several seconds without
+     * getting anywhere puts the diver back where it last swam freely.
+     */
+    private float atT, atX, atY, atZ, atSin, atGiro, atYaw, libX = 1e9f, libY, libZ, lib2X = 1e9f, lib2Y, lib2Z;
+
+    private void desatascar(Entrada in, float dt) {
+        float g = yaw - atYaw;
+        atYaw = yaw;
+        if (g > 180) {
+            g -= 360;
+        } else if (g < -180) {
+            g += 360;
+        }
+        atGiro += Math.abs(g);
+        atT += dt;
+        if (atT < 1) {
+            return;
+        }
+        atT = 0;
+        float mx = px - atX, my = py - atY, mz = pz - atZ;
+        boolean quieto = mx * mx + my * my + mz * mz < 0.4f * 0.4f;
+        atX = px;
+        atY = py;
+        atZ = pz;
+        if (!quieto) {
+            // moving freely: remember the spot (two of them, so the fallback is a step back)
+            lib2X = libX;
+            lib2Y = libY;
+            lib2Z = libZ;
+            libX = px;
+            libY = py;
+            libZ = pz;
+            atSin = 0;
+            atGiro = 0;
+            return;
+        }
+        if (!in.tiene(Entrada.X) || enRemora || fuera || enCapsula) {
+            atSin = 0;
+            atGiro = 0;
+            return;
+        }
+        atSin += 1;
+        if (atSin >= 5 && atGiro > 120 && lib2X < 1e8f) {
+            Log.d("atascado en " + (int) px + "," + (int) py + "," + (int) pz + ": vuelve a " + (int) lib2X + ","
+                    + (int) lib2Y + "," + (int) lib2Z);
+            px = lib2X;
+            py = lib2Y;
+            pz = lib2Z;
+            vx = vy = vz = 0;
+            atSin = 0;
+            atGiro = 0;
+            avisar(T.EN ? "You were stuck: back to open water" : "Estabas atascado: vuelves a aguas abiertas");
+        }
+    }
+
+    void empezarCine(int c) {
+        cine = c;
+        cineT = 0;
+        cineYaw0 = yaw;
+        cinePitch0 = pitch;
+        cineOx = cineOy = cineOz = 0;
+        cineMano = false;
+        vx = vy = vz = 0;
+        if (c == CINE_CONTENEDOR) {
+            cineDur = 3.6f;
+            // the camera goes to the open end and looks inside
+            cineMx = historia.puertaX(-1.8f);
+            cineMy = historia.ly[0] + 0.9f;
+            cineMz = historia.puertaZ(-1.8f);
+            cinePx = historia.puertaX(1.9f) - px;
+            cinePy = puertaY() - py;
+            cinePz = historia.puertaZ(1.9f) - pz;
+        } else {
+            cineDur = 8.5f;
+            // the fight stands between the diver and the pod: the way home goes round it
+            float l = j2me.FMath.sqrt(px * px + pz * pz);
+            float dx = l > 1 ? -px / l : 0, dz = l > 1 ? -pz / l : 1;
+            float x = px + dx * 24, z = pz + dz * 24;
+            float y = Math.min(-5, Math.max(Terreno.altura(x, z) + 4, py));
+            depredadores.empezarDuelo(x, y, z);
+            cineMx = x;
+            cineMy = y;
+            cineMz = z;
+            Sonido.tocar(Sonido.RUGIDO);
+        }
+        Log.d("cinematica " + c + " empieza");
+    }
+
+    /** the scene's frame: the world moves, the diver does not (and breathes for free) */
+    private void actualizarCine(float dt) {
+        cineT += dt;
+        tiempo += dt;
+        peces.actualizar(dt, px, py, pz);
+        depredadores.actualizar(dt, this);
+        hostiles.actualizar(dt, this);
+        if (cine == CINE_DUELO) {
+            // the duel's centre moves with the fighters' circle only a little: aim at it
+            cineMx = depredadores.duX;
+            cineMy = depredadores.duY;
+            cineMz = depredadores.duZ;
+        }
+        float k = Math.min(1, cineT / (cine == CINE_CONTENEDOR ? 0.9f : 1.4f));
+        k = k * k * (3 - 2 * k);
+        if (cine == CINE_CONTENEDOR) {
+            // glide to the doors, lean in while the hand reaches, then back a little
+            float in = Math.max(0, Math.min(1, (cineT - 0.7f) / 0.5f)) - Math.max(0, Math.min(1, (cineT - 1.9f) / 1.0f));
+            float gx = historia.puertaX(-1.8f) - historia.puertaX(1.9f), gz = historia.puertaZ(-1.8f) - historia.puertaZ(1.9f);
+            float gl = j2me.FMath.sqrt(gx * gx + gz * gz);
+            cineOx = cinePx * k + gx / gl * 0.6f * in;
+            cineOy = cinePy * k;
+            cineOz = cinePz * k + gz / gl * 0.6f * in;
+        }
+        float ox = cineMx - (px + cineOx), oy = cineMy - (py + cineOy), oz = cineMz - (pz + cineOz);
+        float h = j2me.FMath.sqrt(ox * ox + oz * oz);
+        float yawObj = j2me.FMath.atan2(-ox, -oz) / j2me.FMath.RAD;
+        float pitchObj = j2me.FMath.atan2(oy, Math.max(0.5f, h)) / j2me.FMath.RAD;
+        float push;
+        if (cine == CINE_CONTENEDOR) {
+            pitchObj = Math.max(-40, Math.min(5, pitchObj - 8));
+            push = 0;
+            if (cineT > 1.5f) {
+                float u = Math.min(1, (cineT - 1.5f) / 1.2f);
+                pitchObj += (-4 - pitchObj) * u;
+            }
+            if (!cineMano && cineT > 0.7f) {
+                cineMano = true;
+                accionIzq(ACC_AGARRAR, 1.1f);
+                Sonido.tocar(Sonido.ESCOTILLA);
+            }
+        } else {
+            push = Math.min(4, cineT * 0.5f);
+            cineOy = Math.min(1.5f, cineT * 0.4f);
+        }
+        float dy = yawObj - cineYaw0;
+        while (dy > 180) {
+            dy -= 360;
+        }
+        while (dy < -180) {
+            dy += 360;
+        }
+        yaw = cineYaw0 + dy * k;
+        pitch = cinePitch0 + (pitchObj - cinePitch0) * k;
+        if (h > 0.1f && cine == CINE_DUELO) {
+            float pl = Math.min(push, Math.max(0, h - 3));
+            cineOx = ox / h * pl;
+            cineOz = oz / h * pl;
+        }
+        if (cineT >= cineDur) {
+            terminarCine();
+        }
+    }
+
+    private void terminarCine() {
+        int c = cine;
+        cine = 0;
+        cineOx = cineOy = cineOz = 0;
+        Log.d("cinematica " + c + " termina");
+        if (c == CINE_CONTENEDOR) {
+            pitch = 0;
+            // the diver stays where the scene left the camera, before the doors
+            px = historia.puertaX(1.9f);
+            py = puertaY();
+            pz = historia.puertaZ(1.9f);
+            historia.tomar(this, 0);
+            return;
+        }
+        // the fight: full air, the diver comes back here if it dies, and the explanation
+        o2 = o2Max();
+        pitch = 0;
+        hayReap = true;
+        reapX = px;
+        reapY = py;
+        reapZ = pz;
+        reapYaw = yaw;
+        historia.duelo = 2;
+        historia.panel(this, Historia.DUELO_TXT);
+    }
+
+    /** the letterbox bars; at the end of the fight they close into black */
+    private void dibujarCine(Graphics g) {
+        int b = 34;
+        if (cineT < 0.5f) {
+            b = (int) (34 * cineT / 0.5f);
+        }
+        if (cine == CINE_CONTENEDOR && cineDur - cineT < 0.4f) {
+            b = (int) (34 * Math.max(0, cineDur - cineT) / 0.4f);
+        }
+        g.setColor(0x000000);
+        if (cine == CINE_DUELO && cineDur - cineT < 1.2f) {
+            float u = 1 - Math.max(0, cineDur - cineT) / 1.2f;
+            b = (int) (34 + (Juego.H / 2 + 1 - 34) * u);
+        }
+        g.fillRect(0, 0, Juego.W, b);
+        g.fillRect(0, Juego.H - b, Juego.W, b);
+        if (cine == CINE_DUELO && cineT > 1.5f && cineT < cineDur - 1.5f) {
+            g.setColor(0xd8d0c0);
+            String txt = T.EN ? "Two tejedores fight over their ground" : "Dos tejedores pelean por su territorio";
+            g.drawString(txt, Juego.W / 2, Juego.H - 26, Graphics.TOP | Graphics.HCENTER);
+        }
+    }
+
     private void reaparecer() {
         causaMuerte = null;
-        px = 0;
-        py = -2.5f;
-        pz = 9;
+        // near the tejedores' fight the diver comes back where the scene ended, with
+        // everything (the fight is a lesson, not a trap)
+        boolean junto = hayReap && depredadores.duVivo;
+        px = junto ? reapX : 0;
+        py = junto ? reapY : -2.5f;
+        pz = junto ? reapZ : 9;
         vx = vy = vz = 0;
         o2 = o2Max();
-        salud = 60;
+        salud = junto ? 100 : 60;
         comida = Math.max(comida, 30);
         agua = Math.max(agua, 30);
-        // lose half of what was carried
-        for (int i = 0; i < Inventario.N; i++) {
-            inv.cant[i] /= 2;
+        // lose half of what was carried (never the story pieces)
+        for (int i = 0; i < Inventario.N && !junto; i++) {
+            if (i != Inventario.MODULO_BALIZA && i != Inventario.NUCLEO && i != Inventario.CRISTAL_R) {
+                inv.cant[i] /= 2;
+            }
         }
         // a fresh start: no state carried over from the death, facing ahead of the hatch
         curarEstados();
@@ -3080,10 +3337,15 @@ public final class Partida {
         aturdido = 0;
         ceguera = 0;
         rad = 0;
-        yaw = 0;
+        yaw = junto ? reapYaw : 0;
         pitch = 0;
         linterna = false;
         estado = JUEGO;
+        if (junto) {
+            avisar(T.EN ? "Go around the tejedores, keep your distance" : "Rodea a los tejedores, mantén la distancia");
+            Log.d("reaparicion junto al duelo de tejedores");
+            return;
+        }
         avisar(T.s(885));
         Log.d("reaparicion en la capsula");
     }
@@ -3573,7 +3835,7 @@ public final class Partida {
             return;
         }
         int i = Integer.parseInt(v.trim());
-        float d = i == Historia.MADRE ? 50 : (i == Historia.SANTUARIO ? 20 : (i == 1 ? 15 : (i == Historia.SENSOR_A ? 4 : 10)));
+        float d = i == Historia.MADRE ? 50 : (i == Historia.SANTUARIO ? 20 : (i == 1 ? 15 : (i == Historia.SENSOR_A ? 4 : (i == 0 ? 5 : 10))));
         float lx = historia.lx[i], ly = historia.ly[i], lz = historia.lz[i];
         px = lx + d * 0.7f;
         pz = lz + d * 0.7f;
@@ -3582,6 +3844,21 @@ public final class Partida {
         yaw = j2me.FMath.atan2(-(lx - px), -(lz - pz)) * 57.29578f;
         pitch = j2me.FMath.atan2(ly + (i == Historia.MADRE ? 15 : 1.5f) - py, d) * 57.29578f;
         historia.tomado[Historia.SENSOR_A] = historia.tomado[Historia.SENSOR_B] = true;
+        if (i == 0) {
+            // test: off to the side of the container, so the scene has to bring the camera round
+            px = historia.puertaX(3.5f);
+            pz = historia.puertaZ(3.5f);
+            py = puertaY() + 0.5f;
+            yaw = j2me.FMath.atan2(-(lx - px), -(lz - pz)) * 57.29578f;
+            pitch = -8;
+        }
+        if (i == 0 && historia.etapa < 2) {
+            // the container's scene: the story as if the radio had just sent the diver here
+            historia.etapa = 2;
+            historia.radioOida = 2;
+            historia.caja = 2;
+            historia.radioReparada = true;
+        }
         o2Infinito = true;
         tutorial = TUTORIAL.length; // the hint camera would turn the view away
         linterna = true;
@@ -4147,7 +4424,7 @@ public final class Partida {
         // everything up to 200 m that the fog hid anyway: 3D time went from ~9 to ~15 ms
         cam.setPerspective(FOV, (float) Juego.W / Juego.H, 0.25f, Math.min(200f, lejos + 30));
         tc.setIdentity();
-        tc.postTranslate(px, py, pz);
+        tc.postTranslate(px + cineOx, py + cineOy, pz + cineOz);
         tc.postRotate(yaw, 0, 1, 0);
         tc.postRotate(pitch, 1, 0, 0);
         if (golpeCam > 0) {
@@ -4470,7 +4747,7 @@ public final class Partida {
                 g3d.render(olasAbajo, t);
             }
         }
-        if (!enRemora && manosM3G) {
+        if (!enRemora && manosM3G && cine != CINE_DUELO) {
             // the hands last, over a cleared depth buffer: they never sink into a wall, and
             // their fingers and tools hide each other properly (the old boxy hands were drawn
             // with no depth test at all)
@@ -4481,6 +4758,16 @@ public final class Partida {
             camManos.setPerspective(FOV, (float) Juego.W / Juego.H, 0.05f, 10f);
             g3d.setCamera(camManos, tc);
             dibujarManos(dtDibujo);
+            if (cine == CINE_CONTENEDOR && cineT > 1.25f && mModulo != null) {
+                // the module comes out of the container in the left hand and up into view
+                float k = Math.min(1, (cineT - 1.25f) / 1.1f);
+                k = k * k * (3 - 2 * k);
+                t.set(tc);
+                t.postTranslate(-0.30f + 0.24f * k, -0.62f + 0.44f * k, -0.70f - 0.12f * k);
+                t.postRotate(-25 + 40 * k + (cineT - 1.25f) * 12, 0, 1, 0);
+                t.postRotate(20 - 10 * k, 1, 0, 0);
+                g3d.render(mModulo, t);
+            }
         }
         g3d.releaseTarget();
         if (registrarFrame) {
@@ -4493,7 +4780,11 @@ public final class Partida {
         if (!fuera) {
             dibujarNieve(g);
         }
-        dibujarHud(g);
+        if (cine > 0) {
+            dibujarCine(g);
+        } else {
+            dibujarHud(g);
+        }
         if (estado == FABRICADOR) {
             dibujarFabricador(g);
         } else if (estado == LEYENDO) {

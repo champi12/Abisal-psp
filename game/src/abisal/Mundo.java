@@ -587,6 +587,17 @@ public final class Mundo {
      * field. Vegetation is common; ore only appears in veins (v > threshold), with a tiny
      * chance elsewhere, so resources have to be searched for.
      */
+    /**
+     * Ore chance on a cell: it rises smoothly into a vein (thr) up to about hi, and never
+     * drops to almost nothing outside one (whole stretches used to come up empty while a
+     * vein next to them was crowded)
+     */
+    private static float rec(float v, float thr, float hi) {
+        float k = (v - thr + 0.12f) / 0.24f;
+        k = k < 0 ? 0 : (k > 1 ? 1 : k);
+        return hi * (0.32f + 0.58f * k);
+    }
+
     private static int elegir(int bio, float a, float b, float v, float arrecife) {
         // supply crates from the station: extremely rare now
         if (a > 0.7f && a < 0.7001f && bio != Terreno.VACIO) {
@@ -613,7 +624,7 @@ public final class Mundo {
                 return P_PASTO;
             }
             coral += pasto;
-            float rec = v > 0.62f ? 0.008f : 0.002f;
+            float rec = rec(v, 0.62f, 0.016f);
             if (a < coral + rec) {
                 return b < 0.34f ? P_ROCA : (b < 0.64f ? P_COBRE : P_CUARZO);
             }
@@ -633,7 +644,7 @@ public final class Mundo {
                 // only a few kelps carry harvestable seed pods
                 return b < 0.08f ? P_VAINAS : (b < 0.86f ? P_ALGA : (b < 0.93f ? P_ESPONJA : P_PENA));
             }
-            float rec = v > 0.62f ? 0.014f : 0.003f;
+            float rec = rec(v, 0.62f, 0.02f);
             if (a < alga + rec) {
                 return b < 0.33f ? P_ROCA : (b < 0.63f ? P_COBRE : P_CUARZO);
             }
@@ -644,7 +655,7 @@ public final class Mundo {
             if (a < lanza) {
                 return b < 0.5f ? P_LANZA : (b < 0.68f ? P_TUBOG : (b < 0.8f ? P_ESPONJA : (b < 0.9f ? P_ANEMONA : P_PENA)));
             }
-            float rec = v > 0.6f ? 0.016f : 0.003f;
+            float rec = rec(v, 0.6f, 0.016f);
             if (a < lanza + rec) {
                 return b < 0.4f ? P_CUARZO : (b < 0.7f ? P_COBRE : P_ROCA);
             }
@@ -671,7 +682,7 @@ public final class Mundo {
         }
         case Terreno.LLANURA: {
             // the outer shelf is barren: pale rock, ore veins and wreckage the crater spat out
-            float rec = v > 0.62f ? 0.03f : 0.003f;
+            float rec = rec(v, 0.62f, 0.03f);
             if (a < rec) {
                 return b < 0.45f ? P_ROCA : (b < 0.75f ? P_CUARZO : P_OPALO);
             }
@@ -696,7 +707,7 @@ public final class Mundo {
             if (a < pasto) {
                 return b < 0.7f ? P_PASTO : (b < 0.86f ? P_LIRIO : (b < 0.94f ? P_ANEMONA : P_ESPONJA));
             }
-            float rec = v > 0.6f ? 0.02f : 0.0015f;
+            float rec = rec(v, 0.6f, 0.02f);
             if (a < pasto + rec) {
                 return b < 0.35f ? P_ROCA : (b < 0.62f ? P_COBRE : P_CUARZO);
             }
@@ -708,7 +719,7 @@ public final class Mundo {
             if (a < flor) {
                 return b < 0.6f ? P_FLORCRISTAL : (b < 0.8f ? P_ESPONJA : P_PENA);
             }
-            float rec = v > 0.55f ? 0.03f : 0.006f;
+            float rec = rec(v, 0.55f, 0.03f);
             if (a < flor + rec) {
                 return b < 0.6f ? P_AGUJA : (b < 0.85f ? P_CUARZO : P_OPALO);
             }
@@ -724,7 +735,7 @@ public final class Mundo {
             if (a < hueso + flor) {
                 return b < 0.75f ? P_TUETANO : P_HONGO;
             }
-            float rec = v > 0.6f ? 0.018f : 0.004f;
+            float rec = rec(v, 0.6f, 0.018f);
             if (a < hueso + flor + rec) {
                 return b < 0.6f ? P_COLMILLO : P_COBRE;
             }
@@ -736,7 +747,7 @@ public final class Mundo {
             if (a < vent) {
                 return b < 0.4f ? P_FUMAROLA : (b < 0.75f ? P_CORALCENIZA : (b < 0.92f ? P_BASALTO : P_PENA));
             }
-            float rec = v > 0.6f ? 0.03f : 0.002f;
+            float rec = rec(v, 0.6f, 0.03f);
             if (a < vent + rec) {
                 return b < 0.45f ? P_CRISTALT : (b < 0.75f ? P_ROCA : P_CUARZO);
             }
@@ -1576,6 +1587,54 @@ public final class Mundo {
             }
         }
         return true;
+    }
+
+    /**
+     * true if rock or a big prop stands between two points: what lets the diver hide from a
+     * hunter. Cheap (no sampling every few cm like lineaLibre): each nearby solid is a circle
+     * up to its top, the ground is checked at three points, and the formations (caves,
+     * arches) at four samples.
+     */
+    boolean tapado(float ax, float ay, float az, float bx, float by, float bz) {
+        float lx = bx - ax, ly = by - ay, lz = bz - az;
+        float l2 = lx * lx + lz * lz;
+        for (int q = 1; q <= 3; q++) {
+            float f = q * 0.25f;
+            float x = ax + lx * f, z = az + lz * f;
+            if (Terreno.altura(x, z) > ay + ly * f + 0.4f) {
+                return true;
+            }
+        }
+        if (l2 < 0.01f) {
+            return false;
+        }
+        for (int i = 0; i < nCerca; i++) {
+            Chunk c = cercaC[i];
+            int k = cercaK[i];
+            if (c.quitado[k]) {
+                continue;
+            }
+            int tipo = c.tipo[k];
+            // closest point of the segment to the solid's centre, on the ground plane
+            float f = ((c.x[k] - ax) * lx + (c.z[k] - az) * lz) / l2;
+            if (f < 0.06f || f > 0.94f) {
+                continue;
+            }
+            float qx = ax + lx * f - c.x[k], qz = az + lz * f - c.z[k];
+            float y = ay + ly * f;
+            if (esFormacion(tipo)) {
+                float r = cercaR[i];
+                if (qx * qx + qz * qz < r * r && enRoca(c.x[k] + qx, y, c.z[k] + qz)) {
+                    return true;
+                }
+                continue;
+            }
+            float r = RADIO_COL[tipo] * c.esc[k] * 0.85f;
+            if (qx * qx + qz * qz < r * r && y < c.y[k] + ALTO_COL[tipo] * c.esc[k]) {
+                return true;
+            }
+        }
+        return false;
     }
 
     int recoger(int ci, int k) {
