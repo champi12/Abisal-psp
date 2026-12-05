@@ -282,6 +282,9 @@ public final class Inventario {
         default:
             break;
         }
+        if (r.item == BALIZA && !tiene[H_SOLDADOR]) {
+            return T.EN ? "the core is welded: build the welder" : "el núcleo se suelda: fabrica el soldador";
+        }
         if (r.item == CELULA) {
             return !tiene[H_TRAJE_RAD] ? T.s(721) : null;
         }

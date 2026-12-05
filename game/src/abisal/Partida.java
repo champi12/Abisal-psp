@@ -765,7 +765,9 @@ public final class Partida {
      * world goes on. 1: reaching into Contenedor 7 for the beacon module (first person);
      * 2: the tejedores' fight, seen from where the diver stops, ending in black.
      */
-    static final int CINE_CONTENEDOR = 1, CINE_DUELO = 2, CINE_REMORA = 3;
+    static final int CINE_CONTENEDOR = 1, CINE_DUELO = 2, CINE_REMORA = 3, CINE_BALIZA = 4;
+    /** the launched surface beacon's model: buoy, red light, blue light */
+    private Mesh[] mBoyaSup;
     /** the Remora was just built: it is presented the moment the diver leaves the pod */
     boolean cineRemoraPend;
     int cine;
@@ -1225,6 +1227,10 @@ public final class Partida {
         historia.mCaja = mundo.modelos[Mundo.P_CAJA] != null ? mundo.modelos[Mundo.P_CAJA][0] : null;
         Mesh[] mod = ModeloM3G.partes("/modelos/modulo_baliza.m3g", fog, 1, 255, true, Texturas.piedra(), 8f);
         mModulo = mod != null && mod[0] != null ? mod[0] : Modelos.luzBaliza(0xe86a18);
+        mBoyaSup = ModeloM3G.partes("/modelos/baliza_superficial.m3g", fog, 3, 255, true, Texturas.piedra(), 8f);
+        if (mBoyaSup == null || mBoyaSup[0] == null || mBoyaSup[1] == null || mBoyaSup[2] == null) {
+            mBoyaSup = new Mesh[] { Modelos.luzBaliza(0xf07018), Modelos.luzBaliza(0xff3020), Modelos.luzBaliza(0x30a0ff) };
+        }
         hostiles = new Hostiles(fog);
         interior = new Capsula(fog);
         peces.mundo = mundo;
@@ -1606,6 +1612,17 @@ public final class Partida {
         historia.actualizar(this);
         actualizarTutorial();
         depredadores.mediosLibres = historia.mediosLibres();
+        if (pruebaBaliza) {
+            // test (BALIZA=1): at the surface over the crest, the launch scene straight away
+            pruebaBaliza = false;
+            historia.etapa = 5;
+            px = historia.lanzaX;
+            pz = historia.lanzaZ;
+            py = 0;
+            fuera = true;
+            empezarCine(CINE_BALIZA);
+            return;
+        }
         if (pruebaCueva == 1) {
             // test (CUEVA=1): in front of the nearest cave's mouth, looking in
             float[] cv = new float[5];
@@ -2574,6 +2591,7 @@ public final class Partida {
                     || e == 2 && historia.pasoImpulsor && rc.herramienta == Inventario.H_IMPULSOR
                     || e == 4 && rc.herramienta == Inventario.H_REMORA
                     || e == 4 && inv.tiene[Inventario.H_REMORA] && rc.herramienta == Inventario.H_RADAR
+                    || e == 5 && historia.pasoBaliza == 1 && rc.herramienta == Inventario.H_SOLDADOR
                     || e == 5 && rc.item == Inventario.BALIZA && inv.cant[Inventario.BALIZA] <= 0
                     || (e == 6 || e == 7) && rc.item == Inventario.SENSOR && inv.cant[Inventario.SENSOR] <= 0
                     || e == 13 && rc.herramienta == Inventario.H_BATEL;
@@ -3062,6 +3080,12 @@ public final class Partida {
         if (mundo.alcanzable(px, py, pz, fx, fy, fz, sel)) {
             int tipo = mundo.chunks[sel[0]].tipo[sel[1]];
             int item = Mundo.DA[tipo];
+            if (tipo == Mundo.P_AGUJA && Peces.noche) {
+                // the lead in the needles only shows in sunlight: at night they are plain glass
+                avisar(T.EN ? "At night the lead in the crystal cannot be told apart: come back by day"
+                        : "De noche no se distingue el plomo del cristal: vuelve de día");
+                return;
+            }
             if (Mundo.CUCHILLO[tipo] && !cuchilloEnMano()) {
                 avisar(inv.tiene[Inventario.H_CUCHILLO] ? T.s(906)
                         : T.s(983));
@@ -3142,7 +3166,7 @@ public final class Partida {
     /** the camera's height before the container's doors (the ground there may rise) */
     /** test builds: 1 looking for a cave to stand in front of, 2 done */
     private int pruebaCueva;
-    private boolean pruebaCuevaDentro;
+    private boolean pruebaCuevaDentro, pruebaBaliza;
 
     private float puertaY() {
         float x = historia.puertaX(1.9f), z = historia.puertaZ(1.9f);
@@ -3157,7 +3181,16 @@ public final class Partida {
         cineOx = cineOy = cineOz = 0;
         cineMano = false;
         vx = vy = vz = 0;
-        if (c == CINE_REMORA) {
+        if (c == CINE_BALIZA) {
+            // the beacon is dropped on the swell a few metres ahead, then the camera rises away
+            cineDur = 8;
+            boyaX = px - j2me.FMath.sin(yaw * j2me.FMath.RAD) * 4;
+            boyaZ = pz - j2me.FMath.cos(yaw * j2me.FMath.RAD) * 4;
+            cineMx = boyaX;
+            cineMy = 0.8f;
+            cineMz = boyaZ;
+            Sonido.tocar(Sonido.ESCOTILLA);
+        } else if (c == CINE_REMORA) {
             // a slow turn around the new Remora, as if showing it off
             cineDur = 8;
             cineMx = rx;
@@ -3196,6 +3229,32 @@ public final class Partida {
         peces.actualizar(dt, px, py, pz);
         depredadores.actualizar(dt, this);
         hostiles.actualizar(dt, this);
+        if (cine == CINE_BALIZA) {
+            float u = Math.min(1, cineT / cineDur);
+            float e = u * u * (3 - 2 * u);
+            if (!cineMano && cineT > 1.3f) {
+                cineMano = true;
+                Sonido.tocar(Sonido.SALPICON);
+            }
+            if (cineT > 3.5f && cineT - dt <= 3.5f) {
+                Sonido.tocar(Sonido.DESCARGA); // the signal goes out
+            }
+            // back and up, turning a little round the buoy
+            float a = (cineYaw0 + 20 * e) * j2me.FMath.RAD;
+            float rad = 4 + 7 * e;
+            float cx = boyaX + j2me.FMath.sin(a) * rad, cz = boyaZ + j2me.FMath.cos(a) * rad;
+            cineOx = cx - px;
+            cineOy = 1.2f + 6 * e - py;
+            cineOz = cz - pz;
+            float ox = boyaX - cx, oy = 1.0f - (py + cineOy), oz = boyaZ - cz;
+            float h = j2me.FMath.sqrt(ox * ox + oz * oz);
+            yaw = j2me.FMath.atan2(-ox, -oz) / j2me.FMath.RAD;
+            pitch = j2me.FMath.atan2(oy, Math.max(0.5f, h)) / j2me.FMath.RAD;
+            if (cineT >= cineDur) {
+                terminarCine();
+            }
+            return;
+        }
         if (cine == CINE_REMORA) {
             float u = cineT / cineDur;
             float a = (rRumbo + 140 + 250 * (u * u * (3 - 2 * u))) * j2me.FMath.RAD;
@@ -3276,6 +3335,18 @@ public final class Partida {
         cine = 0;
         cineOx = cineOy = cineOz = 0;
         Log.d("cinematica " + c + " termina");
+        if (c == CINE_BALIZA) {
+            yaw = cineYaw0;
+            pitch = cinePitch0;
+            historia.boyaX = boyaX;
+            historia.boyaZ = boyaZ;
+            historia.boyaLanzada = true;
+            historia.pantalla = Historia.FINAL;
+            historia.avanzar(this, 6);
+            estado = FINAL;
+            Log.d("historia: baliza superficial lanzada - FINAL DEL ACTO I");
+            return;
+        }
         if (c == CINE_REMORA) {
             yaw = cineYaw0;
             pitch = cinePitch0;
@@ -3305,6 +3376,8 @@ public final class Partida {
     }
 
     /** the letterbox bars; at the end of the fight they close into black */
+    private float boyaX, boyaZ;
+
     /** after a scene that ends in black, the bars open again over the game */
     private float cineSalida;
 
@@ -3323,6 +3396,17 @@ public final class Partida {
         }
         g.fillRect(0, 0, Juego.W, b);
         g.fillRect(0, Juego.H - b, Juego.W, b);
+        if (cine == CINE_BALIZA && cineDur - cineT < 1.0f) {
+            float u = 1 - Math.max(0, cineDur - cineT) / 1.0f;
+            b = (int) (34 + (Juego.H / 2 + 1 - 34) * u);
+            g.fillRect(0, 0, Juego.W, b);
+            g.fillRect(0, Juego.H - b, Juego.W, b);
+        }
+        if (cine == CINE_BALIZA && cineT > 3.5f && cineT < cineDur - 1) {
+            g.setColor(0xd8d0c0);
+            g.drawString(T.EN ? "The surface beacon calls into the sky of Talassa" : "La baliza superficial llama al cielo de Talassa",
+                    Juego.W / 2, Juego.H - 26, Graphics.TOP | Graphics.HCENTER);
+        }
         if (cine == CINE_REMORA && cineDur - cineT < 0.6f) {
             float u = 1 - Math.max(0, cineDur - cineT) / 0.6f;
             b = (int) (34 + (Juego.H / 2 + 1 - 34) * u);
@@ -3754,16 +3838,15 @@ public final class Partida {
             avisar(T.s(1091));
             Sonido.tocar(Sonido.RECOGER);
         } else if (selPda == Inventario.BALIZA) {
-            if (fuera) {
+            if (fuera && historia.enCresta(px, pz)) {
                 inv.cant[selPda]--;
-                historia.pantalla = Historia.FINAL;
-                historia.avanzar(this, 6);
-                estado = FINAL;
-                Sonido.tocar(Sonido.DESCARGA);
-                Log.d("historia: baliza lanzada - FINAL");
+                estado = JUEGO;
+                empezarCine(CINE_BALIZA);
+                Log.d("historia: baliza superficial lanzada");
                 return;
             }
-            avisar(T.s(952));
+            avisar(fuera ? (T.EN ? "Here the crater walls block the signal: go to the shallows crest (marked)"
+                    : "Aquí las paredes del cráter tapan la señal: ve a la cresta del bajío (marcada)") : T.s(952));
         } else if (selPda == Inventario.AGUA) {
             inv.cant[selPda]--;
             agua = Math.min(100, agua + 30);
@@ -3779,6 +3862,8 @@ public final class Partida {
     private void probarLugar() {
         try {
             // POS="x,z,rumbo" (pruebas): start at that point of the crater, looking that way
+            String bz = j2me.VM.getAppProperty("Abisal-Baliza");
+            pruebaBaliza = bz != null && bz.length() > 0;
             String cu = j2me.VM.getAppProperty("Abisal-Cueva");
             if (cu != null && cu.length() > 0) {
                 pruebaCueva = 1;
@@ -4589,6 +4674,27 @@ public final class Partida {
         }
         // the capsule floats at the surface, bobbing gently. It is only drawn while the fog can
         // still show it: drawing it at 100+ m was pure waste when it was already white haze
+        if (cine == CINE_BALIZA || historia.boyaLanzada) {
+            // the surface beacon: bobbing on the swell, its antenna blinking red and blue
+            float bx = cine == CINE_BALIZA ? boyaX : historia.boyaX, bz = cine == CINE_BALIZA ? boyaZ : historia.boyaZ;
+            float ddx = bx - px, ddz = bz - pz;
+            if (ddx * ddx + ddz * ddz < (lejos + 40) * (lejos + 40)) {
+                float y = j2me.FMath.sin(tiempo * 0.9f) * 0.15f;
+                if (cine == CINE_BALIZA && cineT < 1.3f) {
+                    float k = cineT / 1.3f;
+                    y += 2.2f * (1 - k * k); // dropped from the diver's hands
+                }
+                t.setIdentity();
+                t.postTranslate(bx, y, bz);
+                t.postRotate(j2me.FMath.sin(tiempo * 0.7f) * 5, 1, 0, 0);
+                t.postRotate(j2me.FMath.sin(tiempo * 0.55f) * 4, 0, 0, 1);
+                t.postScale(1.4f, 1.4f, 1.4f);
+                g3d.render(mBoyaSup[0], t);
+                if (cine != CINE_BALIZA || cineT > 3.5f) {
+                    g3d.render(mBoyaSup[1 + ((int) (tiempo * 2.5f) & 1)], t);
+                }
+            }
+        }
         if (px * px + pz * pz < 80 * 80 && cine != CINE_REMORA) {
             t.setIdentity();
             t.postTranslate(0, j2me.FMath.sin(tiempo * 0.8f) * 0.12f + 0.3f, 0);
@@ -6223,7 +6329,8 @@ public final class Partida {
         if (dist != marcaDist) {
             marcaDist = dist;
             int ob = historia.objetivo();
-            marcaCad = (ob == Historia.LUGARES ? T.s(875) : ob == Historia.CAJA ? (T.EN ? "Crate " : "Caja ") : T.s(1050))
+            marcaCad = (ob == Historia.LUGARES ? T.s(875) : ob == Historia.CAJA ? (T.EN ? "Crate " : "Caja ")
+                    : ob == Historia.LANZA ? (T.EN ? "Crest " : "Cresta ") : T.s(1050))
                     + dist + " m";
         }
     }

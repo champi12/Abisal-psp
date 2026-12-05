@@ -177,6 +177,18 @@ public final class Historia {
      * and the flashlight need; after the radio, the hand thruster before the long trip.
      */
     static final int CAJA = LUGARES + 1;
+    /** the launch point of the surface beacon (Act I's last mission) as an objective */
+    static final int LANZA = LUGARES + 2;
+    /**
+     * Where the beacon is launched: the shallowest crest of the shallows a short way from the
+     * pod, the highest ground of the crater, where the signal clears its walls
+     */
+    float lanzaX, lanzaZ;
+    /** the beacon floats where it was launched (saved) */
+    boolean boyaLanzada;
+    float boyaX, boyaZ;
+    /** stage 5 in steps: 1 build the welder, 2 assemble the beacon, 3 take it to the crest */
+    int pasoBaliza;
     /** the story crate: 0 not yet, 1 lying near the pod, 2 opened */
     int caja;
     float cajaX, cajaY, cajaZ;
@@ -194,6 +206,23 @@ public final class Historia {
 
     /** the radio message of a stage, as it reads now (what is already built is not asked for) */
     String[] radio(int m, Inventario inv) {
+        if (m == 5) {
+            // Act I's last mission: welder, assembly and the launch point
+            boolean sol = inv.tiene[Inventario.H_SOLDADOR];
+            String[] r = new String[sol ? 6 : 8];
+            int n = 0;
+            r[n++] = T.s(466);
+            r[n++] = T.EN ? "Components complete. The core must be welded" : "Componentes completos. El núcleo hay que soldarlo";
+            r[n++] = T.EN ? "to the module: assemble the beacon with a welder." : "al módulo: ensambla la baliza con un soldador.";
+            if (!sol) {
+                r[n++] = T.EN ? "The welder needs leaded crystal: the reef's needles" : "El soldador pide cristal plomado: las agujas del";
+                r[n++] = T.EN ? "only show the lead by day, in the sunlight." : "arrecife solo muestran el plomo de día, con el sol.";
+            }
+            r[n++] = T.EN ? "Launch it from the shallows crest, the highest ground" : "Lánzala desde la cresta del bajío, lo más alto del";
+            r[n++] = T.EN ? "of the crater: from there the signal clears its walls." : "cráter: desde allí la señal libra sus paredes.";
+            r[n++] = T.EN ? "It is close to the pod. I have marked it." : "Está cerca de la cápsula. Te la he marcado.";
+            return r;
+        }
         if (m != 4) {
             return RADIO[m];
         }
@@ -222,6 +251,12 @@ public final class Historia {
      * hunter comes out (the path to the container is safe).
      */
     int duelo;
+
+    /** close enough to the crest to launch the beacon */
+    boolean enCresta(float px, float pz) {
+        float dx = px - lanzaX, dz = pz - lanzaZ;
+        return dx * dx + dz * dz < 30 * 30;
+    }
 
     boolean mediosLibres() {
         return duelo >= 2 || (duelo == 0 && etapa >= 3);
@@ -272,6 +307,28 @@ public final class Historia {
     static final float[] ALCANCE = { 6.5f, 6.5f, 5f, 5f, 5f, 6f, 45f, 5f, 5f, 5f, 9f, 7f, 7f, 0f };
 
     Historia(Fog fog) {
+        // the beacon's launch point: the shallowest floor of the shallows 120-240 m out
+        float mejor = -1e9f;
+        for (int a = 0; a < 36; a++) {
+            float an = a * 10 * j2me.FMath.RAD;
+            for (int r = 120; r <= 240; r += 20) {
+                float x = j2me.FMath.sin(an) * r, z = j2me.FMath.cos(an) * r;
+                if (Terreno.bioma(x, z) != Terreno.BAJIOS) {
+                    continue;
+                }
+                float h = Terreno.altura(x, z);
+                if (h > mejor) {
+                    mejor = h;
+                    lanzaX = x;
+                    lanzaZ = z;
+                }
+            }
+        }
+        if (mejor < -1e8f) {
+            lanzaX = 0;
+            lanzaZ = 150;
+        }
+        Log.d("historia: cresta de lanzamiento en " + (int) lanzaX + "," + (int) lanzaZ + " (fondo " + (int) mejor + " m)");
         // fixed, deterministic places: each in its own zone, at a heading and fraction of the
         // way from the zone's centre (rel 1 = 520 m)
         colocar(0, 40, 0.3f, Terreno.BOSQUE, -400);
@@ -384,6 +441,9 @@ public final class Historia {
         if (pasoRemora > 0 && radioOida >= 4) {
             return LUGARES; // the Remora and its radar are made in the pod
         }
+        if (etapa == 5 && radioOida >= 5) {
+            return pasoBaliza == 3 ? LANZA : LUGARES;
+        }
         if (necesitaRadio(etapa) && radioOida < etapa) {
             return LUGARES;
         }
@@ -426,6 +486,9 @@ public final class Historia {
         if (o == CAJA) {
             return cajaX;
         }
+        if (o == LANZA) {
+            return lanzaX;
+        }
         return o == LUGARES ? 0 : lx[o];
     }
 
@@ -434,6 +497,9 @@ public final class Historia {
         if (o == CAJA) {
             return cajaY + 1;
         }
+        if (o == LANZA) {
+            return 0;
+        }
         return o == LUGARES ? 0 : ly[o] + (o == MADRE ? 25 : (o == PETREL ? 0 : 2));
     }
 
@@ -441,6 +507,9 @@ public final class Historia {
         int o = objetivo();
         if (o == CAJA) {
             return cajaZ;
+        }
+        if (o == LANZA) {
+            return lanzaZ;
         }
         return o == LUGARES ? 0 : lz[o];
     }
@@ -460,6 +529,8 @@ public final class Historia {
             soltarCaja(p);
         }
         pasoImpulsor = etapa == 2 && !p.inv.tiene[Inventario.H_IMPULSOR] && !tomado[0];
+        pasoBaliza = etapa != 5 ? 0 : (!p.inv.tiene[Inventario.H_SOLDADOR] && p.inv.cant[Inventario.BALIZA] <= 0 ? 1
+                : (p.inv.cant[Inventario.BALIZA] <= 0 ? 2 : 3));
         pasoRemora = etapa != 4 ? 0 : (!p.inv.tiene[Inventario.H_REMORA] ? 1 : (!p.inv.tiene[Inventario.H_RADAR] ? 2 : 0));
         if (etapa == 13 && p.inv.tiene[Inventario.H_BATEL]) {
             avanzar(p, 14);
@@ -514,6 +585,17 @@ public final class Historia {
         }
         if (necesitaRadio(etapa) && radioOida < etapa) {
             return T.s(498);
+        }
+        if (pasoBaliza == 1) {
+            return T.EN ? "Build the welder: leaded crystal from the reef's needles (by day)"
+                    : "Fabrica el soldador: cristal plomado de las agujas del arrecife (de día)";
+        }
+        if (pasoBaliza == 2) {
+            return T.EN ? "Assemble the surface beacon at the fabricator" : "Ensambla la baliza superficial en el fabricador";
+        }
+        if (pasoBaliza == 3) {
+            return T.EN ? "Take the beacon to the shallows crest and launch it from the surface"
+                    : "Lleva la baliza a la cresta del bajío y lánzala desde la superficie";
         }
         if (pasoRemora == 1) {
             return T.EN ? "Build the Remora: the crystal reef is 130 m deep" : "Fabrica la Rémora: el arrecife de cristal está a 130 m";

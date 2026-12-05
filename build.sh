@@ -53,6 +53,8 @@ cp "$ROOT/game/MANIFEST.MF" "$B/manifest.mf"
 [ -n "$POS" ] && echo "Abisal-Pos: $POS" >> "$B/manifest.mf"
 # CUEVA=1 (pruebas): empieza delante de la boca de la cueva mas cercana
 [ -n "$CUEVA" ] && echo "Abisal-Cueva: $CUEVA" >> "$B/manifest.mf"
+# BALIZA=1 (pruebas): sobre la cresta del bajio, la escena del lanzamiento de la baliza
+[ -n "$BALIZA" ] && echo "Abisal-Baliza: $BALIZA" >> "$B/manifest.mf"
 # HERRAMIENTA="arma,equipo[,horas]" (pruebas): todas las herramientas, esas en la mano
 [ -n "$HERRAMIENTA" ] && echo "Abisal-Herramienta: $HERRAMIENTA" >> "$B/manifest.mf"
 # PRUEBA=0 builds the public release: no cheats in the pause menu. Default is the test build.

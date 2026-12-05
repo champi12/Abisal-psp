@@ -201,6 +201,10 @@ public final class Guardado {
             o.writeFloat(h.etapaT);
             // 0.66: the tejedores' fight
             o.writeInt(h.duelo);
+            // 0.68: where the surface beacon floats
+            o.writeBoolean(h.boyaLanzada);
+            o.writeFloat(h.boyaX);
+            o.writeFloat(h.boyaZ);
             o.flush();
             byte[] d = bo.toByteArray();
             arrancarEscritor();
@@ -357,9 +361,22 @@ public final class Guardado {
                                         p.historia.etapaT = in.readFloat();
                                         try {
                                             p.historia.duelo = in.readInt();
+                                            try {
+                                                p.historia.boyaLanzada = in.readBoolean();
+                                                p.historia.boyaX = in.readFloat();
+                                                p.historia.boyaZ = in.readFloat();
+                                            } catch (java.io.IOException e9) {
+                                                // older save: an Act I beacon already sent floats at the crest
+                                                p.historia.boyaLanzada = p.historia.etapa >= 6;
+                                                p.historia.boyaX = p.historia.lanzaX;
+                                                p.historia.boyaZ = p.historia.lanzaZ;
+                                            }
                                         } catch (java.io.IOException e8) {
                                             // older save: past the container the scene is skipped
                                             p.historia.duelo = p.historia.etapa >= 3 ? 2 : 0;
+                                            p.historia.boyaLanzada = p.historia.etapa >= 6;
+                                            p.historia.boyaX = p.historia.lanzaX;
+                                            p.historia.boyaZ = p.historia.lanzaZ;
                                         }
                                     } catch (java.io.IOException e7) {
                                         // older save: past stage 1 the crate no longer matters
