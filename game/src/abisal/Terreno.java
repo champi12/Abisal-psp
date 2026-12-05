@@ -296,24 +296,36 @@ public final class Terreno {
             // relief inside the shallows: sand basins and mounds, and rocky crests that rise
             // in steep steps (their slopes get the rock colour); calmer near the pod
             float calma = Math.min(1, Math.max(0, (dc - 25) / 50));
-            float lomas = (fbm(x * 0.012f, z * 0.012f, 81) - 0.5f) * 13;
+            // the mounds rise in terraces: 3.5 m shelves joined by short steep risers
+            float t = (fbm(x * 0.012f, z * 0.012f, 81) - 0.5f) * 15;
+            float q = t / 3.5f;
+            float fl = j2me.FMath.floor(q);
+            float lomas = (fl + suave((q - fl - 0.7f) * 3.3f)) * 3.5f;
             float cresta = fbm(x * 0.03f, z * 0.03f, 82);
-            float crestas = cresta > 0.62f ? (cresta - 0.62f) * 28 : 0;
+            float crestas = cresta > 0.6f ? (cresta - 0.6f) * 32 : 0;
             float ondulacion = (fbm(x * 0.07f, z * 0.07f, 84) - 0.5f) * 1.2f;
             return base + n * 8 + ondas + ondulacion + (lomas + crestas) * calma;
         }
         case BOSQUE: {
             // kelp forest: rolling hills with rocky outcrops poking out of them
-            float colinas = (fbm(x * 0.014f, z * 0.014f, 91) - 0.5f) * 22;
+            float colinas = (fbm(x * 0.014f, z * 0.014f, 91) - 0.5f) * 28;
             float aflora = fbm(x * 0.04f, z * 0.04f, 92);
-            return -55 + n * 12 + colinas + (aflora > 0.64f ? (aflora - 0.64f) * 45 : 0);
+            return -55 + n * 12 + colinas + (aflora > 0.6f ? (aflora - 0.6f) * 50 : 0);
         }
         case PRADERA: {
             // sand meadows: long dunes and soft ripples, no rock
             float dir = fbm(x * 0.004f, z * 0.004f, 97) * 2;
-            float duna = j2me.FMath.sin((x * 0.7f + z * 0.7f) * 0.06f + dir * 3) * 5
+            float duna = j2me.FMath.sin((x * 0.7f + z * 0.7f) * 0.06f + dir * 3) * 6
                     + j2me.FMath.sin(x * 0.35f + fbm(x * 0.05f, z * 0.05f, 98) * 5) * 0.4f;
-            return -45 + n * 6 + duna + (fbm(x * 0.01f, z * 0.01f, 99) - 0.5f) * 14;
+            // low limestone ledges breaking through the sand, in 2.5 m steps
+            float e = fbm(x * 0.012f, z * 0.012f, 100);
+            float escalon = 0;
+            if (e > 0.62f) {
+                float q = (e - 0.62f) * 38 / 2.5f;
+                float fl = j2me.FMath.floor(q);
+                escalon = (fl + suave((q - fl - 0.6f) * 2.5f)) * 2.5f;
+            }
+            return -45 + n * 6 + duna + escalon + (fbm(x * 0.01f, z * 0.01f, 99) - 0.5f) * 14;
         }
         case MESETA: {
             // red plateau: flat tops broken by rock ridges
