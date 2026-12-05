@@ -1181,10 +1181,16 @@ public final class Mundo {
                     hmaxC = Math.max(hmaxC, h);
                     sum += h;
                 }
-                if (hmaxC - hminC > 1.6f) {
+                // the mouth's floor too (local +Z): a mound there left no room to swim in
+                float ro = rot * j2me.FMath.RAD;
+                float hb = Terreno.altura(px + j2me.FMath.sin(ro) * rr, pz + j2me.FMath.cos(ro) * rr);
+                hmaxC = Math.max(hmaxC, hb);
+                if (hmaxC - hminC > 1.3f) {
                     continue; // too uneven: no cave here
                 }
-                y = sum * 0.125f - 0.3f;
+                // never lower than 0.6 m under the highest floor of the ring: the inside and the
+                // mouth always keep their full height
+                y = Math.max(sum * 0.125f - 0.3f, hmaxC - 0.6f);
             }
             int k = c.n++;
             c.tipo[k] = tipo;
@@ -1350,6 +1356,10 @@ public final class Mundo {
                     out[0] = c.x[k];
                     out[1] = c.y[k];
                     out[2] = c.z[k];
+                    if (out.length > 4) {
+                        out[3] = c.rot[k];
+                        out[4] = c.esc[k];
+                    }
                     hay = true;
                 }
             }
@@ -1447,20 +1457,64 @@ public final class Mundo {
             float rx = 3.6f * e, ry = 3.0f * e;
             float ux = dx / rx, uy = dy / ry, uz = dz / rx;
             float q = j2me.FMath.sqrt(ux * ux + uy * uy + uz * uz);
-            float qIn = 0.9f - rj / rx, qOut = 1.15f + rj / rx;
+            // the drawn wall runs from 93 % to 112 % of the radius
+            float qIn = 0.93f - rj / rx, qOut = 1.12f + rj / rx;
             if (q < qIn || q > qOut || q < 1e-3f) {
                 return;
             }
-            // the mouth: horizontal direction within +-35 degrees of local +Z, lower part
+            // the mouth, as drawn (cueva.py): +-45 degrees around local +Z, up to 2 m
+            // over the base; the diver's radius narrows it a little at the sides and top
             float dh = j2me.FMath.sqrt(dx * dx + dz * dz);
-            if (dh > 1e-3f && (dx * si + dz * co) / dh > 0.45f && uy / q < 0.78f) {
+            float techoBoca = c.y[k] + 2.0f * e - rj * 0.4f;
+            float cosA = dh > 1e-3f ? (dx * si + dz * co) / dh : 1;
+            float cosBoca = j2me.FMath.cos((45 - rj / dh * 57.29578f * 0.8f) * j2me.FMath.RAD);
+            boolean enBoca = cosA > cosBoca;
+            if (enBoca && p[1] < techoBoca) {
                 return;
             }
+            // in the wall: take the smallest way out of it, so the diver slides along the
+            // rock instead of being thrown through it or wedged between two pushes
             float nq = q < (qIn + qOut) / 2 ? qIn : qOut;
+            float best = Math.abs(nq - q) * rx;
+            int modo = 0;
+            float suelo = Terreno.alturaMalla(p[0], p[2]) + 0.9f;
+            if (enBoca && techoBoca > suelo && p[1] - techoBoca < best) {
+                best = p[1] - techoBoca; // under the mouth's lip
+                modo = 1;
+            }
+            float giro = 0;
+            if (!enBoca && dh > 1e-3f && p[1] < techoBoca && cosA > 0.2f) {
+                // beside the mouth: round the edge into it
+                float a = j2me.FMath.atan2(dx * co - dz * si, dx * si + dz * co) * 57.29578f;
+                float lim = 45 - rj / dh * 57.29578f * 0.8f - 0.5f;
+                giro = a > 0 ? lim - a : -lim - a;
+                float lado = Math.abs(giro) * j2me.FMath.RAD * dh;
+                if (lado < best) {
+                    best = lado;
+                    modo = 2;
+                }
+            }
+            if (modo == 1) {
+                p[1] = techoBoca;
+                return;
+            }
+            if (modo == 2) {
+                float g = giro * j2me.FMath.RAD;
+                float cg = j2me.FMath.cos(g), sg = j2me.FMath.sin(g);
+                p[0] = c.x[k] + dx * cg + dz * sg;
+                p[2] = c.z[k] - dx * sg + dz * cg;
+                return;
+            }
             float f = nq / q;
             p[0] = c.x[k] + dx * f;
             p[2] = c.z[k] + dz * f;
-            p[1] = c.y[k] - 0.4f * e + dy * f;
+            float ny = c.y[k] - 0.4f * e + dy * f;
+            if (ny < suelo && nq == qIn) {
+                // the roof would press the diver into the floor: out through the wall's
+                // nearest side horizontally instead
+                ny = p[1];
+            }
+            p[1] = ny;
             return;
         }
         float[] col = tipo == P_ARCO ? COL_ARCO

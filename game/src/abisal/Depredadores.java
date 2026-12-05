@@ -743,6 +743,11 @@ public final class Depredadores {
                     if (dTipo[i] == 1 && !p.enRemora) {
                         p.quemar(4); // the ember eel's bite is hot
                     }
+                    if (dTipo[i] == 0 && !p.enRemora) {
+                        // the sawtooth's teeth tear: the wound keeps bleeding
+                        p.sangrar(14);
+                        p.avisar(T.EN ? "The sawtooth tore you open: you are bleeding" : "El dientesierra te desgarra: sangras");
+                    }
                     if (dTipo[i] == VITREA && !p.enRemora) {
                         // the glass spear runs you through: the wound keeps bleeding
                         p.sangrar(10);

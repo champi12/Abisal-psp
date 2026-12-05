@@ -351,7 +351,7 @@ public final class Capsula {
         g.setColor(0xe8f4f8);
         g.fillRect(Juego.W / 2 - 1, Juego.H / 2 - 1, 3, 3);
         if (mensaje >= 0) {
-            String[] r = Historia.RADIO[mensaje];
+            String[] r = p.historia.radio(mensaje, p.inv);
             p.panelTexto(g, r);
             return;
         }

@@ -11,8 +11,8 @@ public final class Inventario {
             FRUTO = 34, HONGO = 35, BOYA = 36, BENGALA = 37, SENAL = 38, SOPA = 39, CABALLITO_CRUDO = 40,
             LAZOFIN_COCIDO = 41, FAROLILLO_COCIDO = 42, CARACOL_COCIDO = 43, CANDIL_COCIDO = 44, CABALLITO_COCIDO = 45,
             ALEACION = 46, MECANISMO = 47, AZUFRE = 48, CERAMICA = 49, BIOPOLIMERO = 50, URANIO = 51, VIROTE = 52,
-            CRISTAL_PLOMO = 53, MARFIL = 54, DIAPASON = 55, ANTIDOTO = 56, CELULA = 57;
-    public static final int N = 58;
+            CRISTAL_PLOMO = 53, MARFIL = 54, DIAPASON = 55, ANTIDOTO = 56, CELULA = 57, VENDA = 58;
+    public static final int N = 59;
     public static final String[] NOMBRE = { T.s(628), T.s(638), T.s(679), T.s(689), T.s(705),
             T.s(652), T.s(609), T.s(688), T.s(589), T.s(663), T.s(605),
             T.s(47), T.s(681), T.s(686), T.s(408), T.s(597),
@@ -24,14 +24,15 @@ public final class Inventario {
             T.s(607), T.s(602), T.s(598), T.s(702), T.s(614),
             T.s(665), T.s(649), T.s(625), T.s(622), T.s(613),
             T.s(591), T.s(676), T.s(595), T.s(626), T.s(603), T.s(709), T.s(714),
-            T.s(637), T.s(675), T.s(645), T.s(593), T.s(643) };
+            T.s(637), T.s(675), T.s(645), T.s(593), T.s(643), T.EN ? "Bandage" : "Venda" };
     /** short names for the fabricator's ingredient lines */
     static final String[] CORTO = { T.s(628), T.s(638), "Coral", T.s(687), T.s(705), T.s(651), T.s(608), T.s(629),
             T.s(588), "Kit", T.s(605), T.s(636), T.s(680), T.s(685), T.s(635), T.s(596), T.s(633),
             T.s(757), T.s(671), T.s(615), T.s(712), T.s(640), T.s(601), T.s(627), T.s(661), "Sensor", T.s(669), T.s(653),
             T.s(89), T.s(63), T.s(624), T.s(618), T.s(617), T.s(621), T.s(655), T.s(660), T.s(606), T.s(602), T.s(599), T.s(701), T.s(612),
             T.s(664), T.s(648), T.s(623), T.s(620), T.s(611), T.s(590), T.s(676), T.s(595),
-            T.s(626), T.s(603), T.s(709), T.s(713), T.s(634), T.s(674), T.s(644), T.s(593), T.s(642) };
+            T.s(626), T.s(603), T.s(709), T.s(713), T.s(634), T.s(674), T.s(644), T.s(593), T.s(642),
+            T.EN ? "Bandage" : "Venda" };
 
     /** story items cannot be dropped from the PDA */
     static boolean deHistoria(int i) {
@@ -156,6 +157,11 @@ public final class Inventario {
             // the antidote: the bladder algae's gel binds toxins, the anemone's coral calms burns
             new Receta(1, T.s(593), T.s(729),
                     new int[] { BULBO, 1, CORAL, 1, AGUA, 1 }, ANTIDOTO, -1),
+            // the bandage: kelp fibre with the bladder algae's sticky gel. It does not stop a
+            // bleeding wound, it slows it right down
+            new Receta(1, T.EN ? "Bandage" : "Venda",
+                    T.EN ? "Slows bleeding (does not stop it)" : "Frena el sangrado (no lo cura)",
+                    new int[] { FIBRA, 2, BULBO, 1 }, VENDA, -1),
             // tools
             new Receta(2, T.s(639), T.s(726), new int[] { TITANIO, 1, CUARZO, 1 }, -1, H_CUCHILLO),
             new Receta(2, T.s(667), T.s(568), new int[] { BATERIA, 1, VIDRIO, 1 }, -1,
@@ -265,7 +271,8 @@ public final class Inventario {
         case H_RECARGA:
             return etapa < 5 ? T.s(722) : null;
         case H_RADAR:
-            return etapa < 2 ? T.s(722) : null;
+            // the Remora's sonar: it is built for the Remora (Act I, mission 7)
+            return !tiene[H_REMORA] ? T.s(728) : null;
         case H_PILAS:
             return !tiene[H_TRAJE_RAD] ? T.s(721) : null;
         case H_ARPON2:

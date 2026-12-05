@@ -816,10 +816,14 @@ public final class Hostiles {
             if (agDardo[i]) {
                 // the dart: straight and fast; a sting on contact
                 if (d < (p.enRemora ? 2.2f : 0.8f)) {
-                    if (!p.enRemora) {
+                    boolean casco = p.enRemora;
+                    if (!casco) {
                         p.envenenar(6); // the hull keeps the poison out
                     }
-                    p.danar(3, p.enRemora ? T.s(565) : T.s(564));
+                    p.danar(3, casco ? T.s(565) : T.s(564));
+                    if (!casco) {
+                        p.sangrar(8); // the sting stays in the wound
+                    }
                     agDardo[i] = false;
                     agT[i] = 2.5f;
                 } else if (agT[i] <= 0) {

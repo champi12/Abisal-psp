@@ -639,8 +639,12 @@ public final class Partida {
         }
     }
 
+    /** a bandage on (seconds left), and how recently the vehicle took a blow for the diver */
+    float vendaT, vehiculoT;
+
     void sangrar(float s) {
-        if (!enRemora) {
+        // the vehicle's hull took the hit: even if it broke and threw the diver out, no wound
+        if (!enRemora && vehiculoT <= 0) {
             sangrado = Math.max(sangrado, s);
         }
     }
@@ -761,7 +765,9 @@ public final class Partida {
      * world goes on. 1: reaching into Contenedor 7 for the beacon module (first person);
      * 2: the tejedores' fight, seen from where the diver stops, ending in black.
      */
-    static final int CINE_CONTENEDOR = 1, CINE_DUELO = 2;
+    static final int CINE_CONTENEDOR = 1, CINE_DUELO = 2, CINE_REMORA = 3;
+    /** the Remora was just built: it is presented the moment the diver leaves the pod */
+    boolean cineRemoraPend;
     int cine;
     private float cinePx, cinePy, cinePz;
     private float cineT, cineDur, cineYaw0, cinePitch0, cineOx, cineOy, cineOz, cineMx, cineMy, cineMz;
@@ -1600,6 +1606,28 @@ public final class Partida {
         historia.actualizar(this);
         actualizarTutorial();
         depredadores.mediosLibres = historia.mediosLibres();
+        if (pruebaCueva == 1) {
+            // test (CUEVA=1): in front of the nearest cave's mouth, looking in
+            float[] cv = new float[5];
+            if (mundo.cuevaCercana(px, pz, 400, cv)) {
+                float ro = cv[3] * j2me.FMath.RAD;
+                float mx = j2me.FMath.sin(ro), mz = j2me.FMath.cos(ro);
+                // CUEVA=2: from inside, at the back, facing the way out
+                float k = pruebaCuevaDentro ? -1.2f : 9;
+                px = cv[0] + mx * k * cv[4];
+                pz = cv[2] + mz * k * cv[4];
+                py = Math.min(-2, Terreno.alturaMalla(px, pz) + 1.2f);
+                yaw = j2me.FMath.atan2(mx, mz) * 57.29578f + (pruebaCuevaDentro ? 180 : 0);
+                pitch = -6;
+                pruebaCueva = 2;
+                Log.d("prueba: delante de una cueva en " + (int) cv[0] + "," + (int) cv[2] + " rot " + (int) cv[3]);
+            }
+        }
+        if (cineRemoraPend && !enCapsula && !enRemora && inv.tiene[Inventario.H_REMORA]) {
+            cineRemoraPend = false;
+            empezarCine(CINE_REMORA);
+            return;
+        }
         if (historia.duelo == 1 && !fuera && !enRemora && !enCapsula && py < -3) {
             // the module is in the bag: a little way from the container the fight begins
             float ox = px - historia.lx[0], oz = pz - historia.lz[0];
@@ -1968,7 +1996,6 @@ public final class Partida {
                 vy = 0;
             }
         }
-        desatascar(in, dt);
         supervivencia(dt);
         radiacion(dt);
         entradaZona(dt);
@@ -2044,7 +2071,14 @@ public final class Partida {
         }
         if (sangrado > 0) {
             sangrado -= dt;
-            salud -= 1.2f * dt;
+            // a bandage does not close the wound, it slows the bleeding right down
+            salud -= (vendaT > 0 ? 0.25f : 1.2f) * dt;
+        }
+        if (vendaT > 0) {
+            vendaT -= dt;
+        }
+        if (vehiculoT > 0) {
+            vehiculoT -= dt;
         }
         if (corrosion > 0) {
             corrosion -= dt;
@@ -2539,6 +2573,7 @@ public final class Partida {
                     || e == 1 && historia.caja == 2 && rc.herramienta == Inventario.H_LINTERNA
                     || e == 2 && historia.pasoImpulsor && rc.herramienta == Inventario.H_IMPULSOR
                     || e == 4 && rc.herramienta == Inventario.H_REMORA
+                    || e == 4 && inv.tiene[Inventario.H_REMORA] && rc.herramienta == Inventario.H_RADAR
                     || e == 5 && rc.item == Inventario.BALIZA && inv.cant[Inventario.BALIZA] <= 0
                     || (e == 6 || e == 7) && rc.item == Inventario.SENSOR && inv.cant[Inventario.SENSOR] <= 0
                     || e == 13 && rc.herramienta == Inventario.H_BATEL;
@@ -2658,6 +2693,7 @@ public final class Partida {
         }
         if (enRemora) {
             // aboard, the hull takes the blow, not the diver
+            vehiculoT = 1;
             danarCasco(cant * 0.8f);
             golpeT = 0.3f;
             avisar(causa + T.s(789) + (int) (cant * 0.8f) + "%)");
@@ -3104,65 +3140,13 @@ public final class Partida {
     }
 
     /** the camera's height before the container's doors (the ground there may rise) */
+    /** test builds: 1 looking for a cave to stand in front of, 2 done */
+    private int pruebaCueva;
+    private boolean pruebaCuevaDentro;
+
     private float puertaY() {
         float x = historia.puertaX(1.9f), z = historia.puertaZ(1.9f);
         return Math.min(-1.5f, Math.max(historia.ly[0] + 1.4f, Terreno.altura(x, z) + 1.1f));
-    }
-
-    /**
-     * Wedged in a cave: swimming (X held) and turning every way for several seconds without
-     * getting anywhere puts the diver back where it last swam freely.
-     */
-    private float atT, atX, atY, atZ, atSin, atGiro, atYaw, libX = 1e9f, libY, libZ, lib2X = 1e9f, lib2Y, lib2Z;
-
-    private void desatascar(Entrada in, float dt) {
-        float g = yaw - atYaw;
-        atYaw = yaw;
-        if (g > 180) {
-            g -= 360;
-        } else if (g < -180) {
-            g += 360;
-        }
-        atGiro += Math.abs(g);
-        atT += dt;
-        if (atT < 1) {
-            return;
-        }
-        atT = 0;
-        float mx = px - atX, my = py - atY, mz = pz - atZ;
-        boolean quieto = mx * mx + my * my + mz * mz < 0.4f * 0.4f;
-        atX = px;
-        atY = py;
-        atZ = pz;
-        if (!quieto) {
-            // moving freely: remember the spot (two of them, so the fallback is a step back)
-            lib2X = libX;
-            lib2Y = libY;
-            lib2Z = libZ;
-            libX = px;
-            libY = py;
-            libZ = pz;
-            atSin = 0;
-            atGiro = 0;
-            return;
-        }
-        if (!in.tiene(Entrada.X) || enRemora || fuera || enCapsula) {
-            atSin = 0;
-            atGiro = 0;
-            return;
-        }
-        atSin += 1;
-        if (atSin >= 5 && atGiro > 120 && lib2X < 1e8f) {
-            Log.d("atascado en " + (int) px + "," + (int) py + "," + (int) pz + ": vuelve a " + (int) lib2X + ","
-                    + (int) lib2Y + "," + (int) lib2Z);
-            px = lib2X;
-            py = lib2Y;
-            pz = lib2Z;
-            vx = vy = vz = 0;
-            atSin = 0;
-            atGiro = 0;
-            avisar(T.EN ? "You were stuck: back to open water" : "Estabas atascado: vuelves a aguas abiertas");
-        }
     }
 
     void empezarCine(int c) {
@@ -3173,7 +3157,14 @@ public final class Partida {
         cineOx = cineOy = cineOz = 0;
         cineMano = false;
         vx = vy = vz = 0;
-        if (c == CINE_CONTENEDOR) {
+        if (c == CINE_REMORA) {
+            // a slow turn around the new Remora, as if showing it off
+            cineDur = 8;
+            cineMx = rx;
+            cineMy = ry;
+            cineMz = rz;
+            Sonido.tocar(Sonido.SONAR);
+        } else if (c == CINE_CONTENEDOR) {
             cineDur = 3.6f;
             // the camera goes to the open end and looks inside
             cineMx = historia.puertaX(-1.8f);
@@ -3205,6 +3196,24 @@ public final class Partida {
         peces.actualizar(dt, px, py, pz);
         depredadores.actualizar(dt, this);
         hostiles.actualizar(dt, this);
+        if (cine == CINE_REMORA) {
+            float u = cineT / cineDur;
+            float a = (rRumbo + 140 + 250 * (u * u * (3 - 2 * u))) * j2me.FMath.RAD;
+            float rad = 6.5f - 1.5f * u;
+            float cx = rx + j2me.FMath.sin(a) * rad, cz = rz + j2me.FMath.cos(a) * rad;
+            float cy = Math.max(Terreno.alturaMalla(cx, cz) + 1.2f, ry + 2.2f - 1.2f * u);
+            cineOx = cx - px;
+            cineOy = Math.min(-0.8f, cy) - py;
+            cineOz = cz - pz;
+            float ox = rx - cx, oy = ry + 0.3f - (py + cineOy), oz = rz - cz;
+            float h = j2me.FMath.sqrt(ox * ox + oz * oz);
+            yaw = j2me.FMath.atan2(-ox, -oz) / j2me.FMath.RAD;
+            pitch = j2me.FMath.atan2(oy, Math.max(0.5f, h)) / j2me.FMath.RAD;
+            if (cineT >= cineDur) {
+                terminarCine();
+            }
+            return;
+        }
         if (cine == CINE_DUELO) {
             // the duel's centre moves with the fighters' circle only a little: aim at it
             cineMx = depredadores.duX;
@@ -3267,6 +3276,13 @@ public final class Partida {
         cine = 0;
         cineOx = cineOy = cineOz = 0;
         Log.d("cinematica " + c + " termina");
+        if (c == CINE_REMORA) {
+            yaw = cineYaw0;
+            pitch = cinePitch0;
+            cineSalida = 0.6f;
+            avisar(T.EN ? "The Remora is ready: [] beside it to board" : "La Rémora está lista: [] junto a ella para subir");
+            return;
+        }
         if (c == CINE_CONTENEDOR) {
             pitch = 0;
             // the diver stays where the scene left the camera, before the doors
@@ -3289,6 +3305,9 @@ public final class Partida {
     }
 
     /** the letterbox bars; at the end of the fight they close into black */
+    /** after a scene that ends in black, the bars open again over the game */
+    private float cineSalida;
+
     private void dibujarCine(Graphics g) {
         int b = 34;
         if (cineT < 0.5f) {
@@ -3304,6 +3323,17 @@ public final class Partida {
         }
         g.fillRect(0, 0, Juego.W, b);
         g.fillRect(0, Juego.H - b, Juego.W, b);
+        if (cine == CINE_REMORA && cineDur - cineT < 0.6f) {
+            float u = 1 - Math.max(0, cineDur - cineT) / 0.6f;
+            b = (int) (34 + (Juego.H / 2 + 1 - 34) * u);
+            g.fillRect(0, 0, Juego.W, b);
+            g.fillRect(0, Juego.H - b, Juego.W, b);
+        }
+        if (cine == CINE_REMORA && cineT > 1 && cineT < cineDur - 1) {
+            g.setColor(0xd8d0c0);
+            g.drawString(T.EN ? "REMORA - deep exploration submersible" : "RÉMORA - sumergible de exploración profunda",
+                    Juego.W / 2, Juego.H - 26, Graphics.TOP | Graphics.HCENTER);
+        }
         if (cine == CINE_DUELO && cineT > 1.5f && cineT < cineDur - 1.5f) {
             g.setColor(0xd8d0c0);
             String txt = T.EN ? "Two tejedores fight over their ground" : "Dos tejedores pelean por su territorio";
@@ -3326,7 +3356,7 @@ public final class Partida {
         agua = Math.max(agua, 30);
         // lose half of what was carried (never the story pieces)
         for (int i = 0; i < Inventario.N && !junto; i++) {
-            if (i != Inventario.MODULO_BALIZA && i != Inventario.NUCLEO && i != Inventario.CRISTAL_R) {
+            if (!Inventario.deHistoria(i)) {
                 inv.cant[i] /= 2;
             }
         }
@@ -3439,6 +3469,9 @@ public final class Partida {
         }
         if (i == Inventario.KIT) {
             return T.s(1000);
+        }
+        if (i == Inventario.VENDA) {
+            return T.EN ? "Bandage" : "Vendarse";
         }
         if (i == Inventario.ANTIDOTO) {
             return T.s(1086);
@@ -3700,6 +3733,15 @@ public final class Partida {
             }
         } else if (selPda == Inventario.KIT) {
             usarKit();
+        } else if (selPda == Inventario.VENDA) {
+            if (sangrado <= 0) {
+                avisar(T.EN ? "You are not bleeding" : "No estás sangrando");
+            } else {
+                inv.cant[selPda]--;
+                vendaT = sangrado + 30;
+                avisar(T.EN ? "Bandaged: the bleeding slows down" : "Vendado: el sangrado se frena");
+                Sonido.tocar(Sonido.RECOGER);
+            }
         } else if (selPda == Inventario.ANTIDOTO) {
             inv.cant[selPda]--;
             curarEstados();
@@ -3737,6 +3779,11 @@ public final class Partida {
     private void probarLugar() {
         try {
             // POS="x,z,rumbo" (pruebas): start at that point of the crater, looking that way
+            String cu = j2me.VM.getAppProperty("Abisal-Cueva");
+            if (cu != null && cu.length() > 0) {
+                pruebaCueva = 1;
+                pruebaCuevaDentro = cu.trim().equals("2");
+            }
             String ps = j2me.VM.getAppProperty("Abisal-Pos");
             if (ps != null && ps.length() > 0) {
                 ps = ps.trim();
@@ -3953,6 +4000,7 @@ public final class Partida {
                     rCasco = 100;
                     rAveriada = false;
                     if (r.herramienta == Inventario.H_REMORA) {
+                        cineRemoraPend = true;
                         // there is only ever one Remora: a new one is launched beside the hatch
                         // you made it at, and nothing is left behind wherever the old one was
                         rx = px + 4;
@@ -4541,7 +4589,7 @@ public final class Partida {
         }
         // the capsule floats at the surface, bobbing gently. It is only drawn while the fog can
         // still show it: drawing it at 100+ m was pure waste when it was already white haze
-        if (px * px + pz * pz < 80 * 80) {
+        if (px * px + pz * pz < 80 * 80 && cine != CINE_REMORA) {
             t.setIdentity();
             t.postTranslate(0, j2me.FMath.sin(tiempo * 0.8f) * 0.12f + 0.3f, 0);
             t.postRotate(j2me.FMath.sin(tiempo * 0.5f) * 2, 1, 0, 0);
@@ -4747,7 +4795,7 @@ public final class Partida {
                 g3d.render(olasAbajo, t);
             }
         }
-        if (!enRemora && manosM3G && cine != CINE_DUELO) {
+        if (!enRemora && manosM3G && (cine == 0 || cine == CINE_CONTENEDOR)) {
             // the hands last, over a cleared depth buffer: they never sink into a wall, and
             // their fingers and tools hide each other properly (the old boxy hands were drawn
             // with no depth test at all)
@@ -4784,6 +4832,13 @@ public final class Partida {
             dibujarCine(g);
         } else {
             dibujarHud(g);
+            if (cineSalida > 0) {
+                cineSalida -= dtDibujo;
+                int b = (int) ((Juego.H / 2 + 1) * Math.max(0, cineSalida) / 0.6f);
+                g.setColor(0x000000);
+                g.fillRect(0, 0, Juego.W, b);
+                g.fillRect(0, Juego.H - b, Juego.W, b);
+            }
         }
         if (estado == FABRICADOR) {
             dibujarFabricador(g);
@@ -5678,7 +5733,17 @@ public final class Partida {
         g.drawLine(W / 2, H - 77, W, H - 61);
         // sonar: a ring with the heading line
         int sx = W - 70, sy = H - 32;
-        Radar.dibujar(g, this, sx, sy, 24, inv.tiene[Inventario.H_SONAR] ? 250 : 120);
+        if (inv.tiene[Inventario.H_RADAR]) {
+            Radar.dibujar(g, this, sx, sy, 24, inv.tiene[Inventario.H_SONAR] ? 250 : 120);
+        } else {
+            // no radar built yet: the sonar's ring is dark
+            g.setColor(0x0b1d26);
+            g.fillArc(sx - 24, sy - 24, 48, 48, 0, 360);
+            g.setColor(0x2c4250);
+            g.drawArc(sx - 24, sy - 24, 48, 48, 0, 360);
+            g.setColor(0x6a8a96);
+            Iconos.texto(g, T.EN ? "NO SONAR" : "SIN SONAR", sx, sy - 4, Graphics.TOP | Graphics.HCENTER);
+        }
         // depth gauge
         boolean peligro = -py > remoraMax();
         g.setColor(peligro ? 0xff5040 : 0xf08a3a);

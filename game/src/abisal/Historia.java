@@ -186,6 +186,33 @@ public final class Historia {
     boolean tutorialListo;
     /** stage 2 with no thruster yet: build it first */
     boolean pasoImpulsor;
+    /**
+     * Stage 4 (Act I missions 6 to 8) in steps: build the Remora (1), then its radar (2),
+     * then the resonant crystal, best at night (0)
+     */
+    int pasoRemora;
+
+    /** the radio message of a stage, as it reads now (what is already built is not asked for) */
+    String[] radio(int m, Inventario inv) {
+        if (m != 4) {
+            return RADIO[m];
+        }
+        boolean remora = inv.tiene[Inventario.H_REMORA], radar = inv.tiene[Inventario.H_RADAR];
+        String[] r = new String[4 + (remora ? 0 : 1) + (radar ? 0 : 1)];
+        int n = 0;
+        r[n++] = T.s(466);
+        r[n++] = T.s(468);
+        r[n++] = T.s(541);
+        if (!remora) {
+            r[n++] = T.s(413);
+        }
+        if (!radar) {
+            r[n++] = T.EN ? "Build its radar too: the Remora leaves the pod without sonar."
+                    : "Fabrica también su radar: la Rémora sale sin sonar.";
+        }
+        r[n++] = T.s(410);
+        return r;
+    }
     /** the crate's model (the world's supply crate) */
     Mesh mCaja;
     static final float CAJA_ESPERA = 45;
@@ -354,6 +381,9 @@ public final class Historia {
         if (etapa == 2 && pasoImpulsor && radioOida >= 2) {
             return LUGARES; // the fabricator is in the pod
         }
+        if (pasoRemora > 0 && radioOida >= 4) {
+            return LUGARES; // the Remora and its radar are made in the pod
+        }
         if (necesitaRadio(etapa) && radioOida < etapa) {
             return LUGARES;
         }
@@ -430,6 +460,7 @@ public final class Historia {
             soltarCaja(p);
         }
         pasoImpulsor = etapa == 2 && !p.inv.tiene[Inventario.H_IMPULSOR] && !tomado[0];
+        pasoRemora = etapa != 4 ? 0 : (!p.inv.tiene[Inventario.H_REMORA] ? 1 : (!p.inv.tiene[Inventario.H_RADAR] ? 2 : 0));
         if (etapa == 13 && p.inv.tiene[Inventario.H_BATEL]) {
             avanzar(p, 14);
         }
@@ -483,6 +514,12 @@ public final class Historia {
         }
         if (necesitaRadio(etapa) && radioOida < etapa) {
             return T.s(498);
+        }
+        if (pasoRemora == 1) {
+            return T.EN ? "Build the Remora: the crystal reef is 130 m deep" : "Fabrica la Rémora: el arrecife de cristal está a 130 m";
+        }
+        if (pasoRemora == 2) {
+            return T.EN ? "Build the radar: the Remora has no sonar without it" : "Fabrica el radar: sin él la Rémora no tiene sonar";
         }
         return MISION[Math.min(etapa, MISION.length - 1)];
     }

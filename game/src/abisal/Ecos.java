@@ -55,7 +55,8 @@ final class Ecos {
             { T.s(348), T.s(352),
                     T.s(332),
                     T.s(374),
-                    T.s(379) },
+                    T.s(379),
+                    T.EN ? "I leave you bandages: they slow the bleeding." : "Te dejo vendas: frenan el sangrado." },
             { T.s(349), T.s(353),
                     T.s(381),
                     T.s(331),
@@ -73,14 +74,14 @@ final class Ecos {
                     T.s(330),
                     T.s(375) } };
     /** what each echo leaves (item, amount, ...) */
-    static final int[][] PREMIO = { { Inventario.BENGALA, 3, Inventario.BOTIQUIN, 1 },
-            { Inventario.FIBRA, 4, Inventario.BULBO, 3 }, { Inventario.BATERIA, 2, Inventario.CABLE, 2 },
-            { Inventario.CIRCUITO, 2, Inventario.LAMINA, 2 }, { Inventario.CRISTAL_T, 3, Inventario.KIT, 1 },
-            { Inventario.OPALO, 2, Inventario.BOYA, 1 },
-            { Inventario.BOTIQUIN, 2, Inventario.KIT, 1 }, { Inventario.BOTIQUIN, 2, Inventario.VIDRIO, 2 },
-            { Inventario.VIROTE, 8, Inventario.BENGALA, 2 }, { Inventario.BATERIA, 2, Inventario.CIRCUITO, 1 },
-            { Inventario.BENGALA, 2, Inventario.BOTIQUIN, 1 },
-            { Inventario.BOTIQUIN, 2, Inventario.KIT, 1, Inventario.BOYA, 1 } };
+    static final int[][] PREMIO = { { Inventario.BENGALA, 3, Inventario.BOTIQUIN, 1, Inventario.VENDA, 2 },
+            { Inventario.FIBRA, 4, Inventario.BULBO, 3, Inventario.VENDA, 2 }, { Inventario.BATERIA, 2, Inventario.CABLE, 2, Inventario.VENDA, 2 },
+            { Inventario.CIRCUITO, 2, Inventario.LAMINA, 2, Inventario.VENDA, 2 }, { Inventario.CRISTAL_T, 3, Inventario.KIT, 1, Inventario.VENDA, 2 },
+            { Inventario.OPALO, 2, Inventario.BOYA, 1, Inventario.VENDA, 2 },
+            { Inventario.BOTIQUIN, 2, Inventario.KIT, 1, Inventario.VENDA, 2 }, { Inventario.BOTIQUIN, 2, Inventario.VIDRIO, 2, Inventario.VENDA, 2 },
+            { Inventario.VIROTE, 8, Inventario.BENGALA, 2, Inventario.VENDA, 2 }, { Inventario.BATERIA, 2, Inventario.CIRCUITO, 1, Inventario.VENDA, 2 },
+            { Inventario.BENGALA, 2, Inventario.BOTIQUIN, 1, Inventario.VENDA, 2 },
+            { Inventario.BOTIQUIN, 2, Inventario.KIT, 1, Inventario.BOYA, 1, Inventario.VENDA, 2 } };
 
     Ecos(Fog fog) {
         Mesh e3 = ModeloM3G.malla("/modelos/eco.m3g", fog, 255, true);
