@@ -1223,6 +1223,7 @@ public final class Partida {
         hazRemora = Modelos.hazRemora(fog);
         depredadores = new Depredadores(fog);
         historia = new Historia(fog);
+        Inventario.partida = this;
         historia.lugarPecio(pecioX, pecioY, pecioZ);
         historia.mCaja = mundo.modelos[Mundo.P_CAJA] != null ? mundo.modelos[Mundo.P_CAJA][0] : null;
         Mesh[] mod = ModeloM3G.partes("/modelos/modulo_baliza.m3g", fog, 1, 255, true, Texturas.piedra(), 8f);
@@ -2580,21 +2581,27 @@ public final class Partida {
     /** the recipes the current mission asks for (what to make), not yet made */
     private final int[] recMision = new int[3];
 
+    /** whether the current mission asks you to make this recipe (it is never locked then) */
+    boolean pideMision(Inventario.Receta rc) {
+        int e = historia.etapa;
+        return e == 0 && rc.herramienta == Inventario.H_CUCHILLO
+                || e == 1 && rc.item == Inventario.KIT && inv.cant[Inventario.KIT] <= 0
+                || e == 1 && historia.caja == 2 && rc.herramienta == Inventario.H_LINTERNA
+                || e == 2 && !historia.tomado[0] && rc.herramienta == Inventario.H_IMPULSOR
+                || e == 4 && rc.herramienta == Inventario.H_REMORA
+                || e == 4 && inv.tiene[Inventario.H_REMORA] && rc.herramienta == Inventario.H_RADAR
+                || e == 5 && rc.herramienta == Inventario.H_SOLDADOR
+                || e == 5 && rc.item == Inventario.BALIZA && inv.cant[Inventario.BALIZA] <= 0
+                || (e == 6 || e == 7) && rc.item == Inventario.SENSOR && inv.cant[Inventario.SENSOR] <= 0
+                || e == 13 && rc.herramienta == Inventario.H_BATEL;
+    }
+
     private int recetasMision() {
         int n = 0;
         int e = historia.etapa;
         for (int r = 0; r < Inventario.RECETAS.length && n < recMision.length; r++) {
             Inventario.Receta rc = Inventario.RECETAS[r];
-            boolean quiere = e == 0 && rc.herramienta == Inventario.H_CUCHILLO
-                    || e == 1 && rc.item == Inventario.KIT && inv.cant[Inventario.KIT] <= 0
-                    || e == 1 && historia.caja == 2 && rc.herramienta == Inventario.H_LINTERNA
-                    || e == 2 && historia.pasoImpulsor && rc.herramienta == Inventario.H_IMPULSOR
-                    || e == 4 && rc.herramienta == Inventario.H_REMORA
-                    || e == 4 && inv.tiene[Inventario.H_REMORA] && rc.herramienta == Inventario.H_RADAR
-                    || e == 5 && historia.pasoBaliza == 1 && rc.herramienta == Inventario.H_SOLDADOR
-                    || e == 5 && rc.item == Inventario.BALIZA && inv.cant[Inventario.BALIZA] <= 0
-                    || (e == 6 || e == 7) && rc.item == Inventario.SENSOR && inv.cant[Inventario.SENSOR] <= 0
-                    || e == 13 && rc.herramienta == Inventario.H_BATEL;
+            boolean quiere = pideMision(rc);
             if (quiere && (rc.herramienta < 0 || !inv.tiene[rc.herramienta])) {
                 recMision[n++] = r;
             }

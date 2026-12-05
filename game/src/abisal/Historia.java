@@ -245,6 +245,8 @@ public final class Historia {
     /** the crate's model (the world's supply crate) */
     Mesh mCaja;
     static final float CAJA_ESPERA = 45;
+    /** the crate only falls from 15:00 on (fraction of the day from 06:00; runs through the night until dawn) */
+    static final float CAJA_HORA = 9f / 24;
     /**
      * The tejedores' fight on the way back from Contenedor 7: 0 not yet, 1 the module is in
      * the bag and the scene waits for the diver to leave, 2 seen. Until then no mid-sized
@@ -525,7 +527,7 @@ public final class Historia {
         if (etapa == 0 && p.inv.tiene[Inventario.H_CUCHILLO]) {
             avanzar(p, 1);
         }
-        if (etapa == 1 && caja == 0 && etapaT > CAJA_ESPERA && !p.enCapsula) {
+        if (etapa == 1 && caja == 0 && etapaT > CAJA_ESPERA && p.horaDia() >= CAJA_HORA && !p.enCapsula) {
             soltarCaja(p);
         }
         pasoImpulsor = etapa == 2 && !p.inv.tiene[Inventario.H_IMPULSOR] && !tomado[0];
@@ -608,6 +610,7 @@ public final class Historia {
 
     void avanzar(Partida p, int nueva) {
         etapa = nueva;
+        Inventario.etapa = nueva;
         etapaT = 0;
         if (!necesitaRadio(etapa)) {
             radioOida = Math.max(radioOida, etapa);

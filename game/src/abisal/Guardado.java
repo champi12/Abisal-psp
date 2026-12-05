@@ -275,6 +275,7 @@ public final class Guardado {
             try {
                 Historia h = p.historia;
                 h.etapa = in.readInt();
+                Inventario.etapa = h.etapa;
                 h.radioReparada = in.readBoolean();
                 h.radioOida = in.readInt();
                 for (int i = 0; i < 3; i++) {

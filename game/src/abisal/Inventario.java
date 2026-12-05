@@ -239,12 +239,21 @@ public final class Inventario {
     /** the story stage (Historia.etapa), kept here so recipes unlock as the story moves on */
     static int etapa;
 
+    /** the game in course, to unlock whatever its mission asks you to make */
+    static Partida partida;
+
     /**
      * Why a recipe is still locked (null = available). Tools come with the story: the welder
      * is no use before you have the Remora, the heavy suit only once the light one fell short,
      * the Batel only when the trench calls for it. The knife and the flashlight are always there.
      */
     String bloqueo(Receta r) {
+        if (r.item == BALIZA && !tiene[H_SOLDADOR]) {
+            return T.EN ? "the core is welded: build the welder" : "el núcleo se suelda: fabrica el soldador";
+        }
+        if (partida != null && partida.pideMision(r)) {
+            return null; // the mission asks for it: it is already unlocked
+        }
         switch (r.herramienta) {
         case H_REMORA:
             return etapa < 3 ? T.s(722) : null;
@@ -267,6 +276,7 @@ public final class Inventario {
         case H_VARA:
             return etapa < 8 ? T.s(723) : null;
         case H_IMPULSOR:
+            return etapa < 2 ? T.s(722) : null; // mission 3 asks for it (the container is far)
         case H_GRANJA:
         case H_RECARGA:
             return etapa < 5 ? T.s(722) : null;
@@ -281,9 +291,6 @@ public final class Inventario {
             return !tiene[H_REMORA] ? T.s(728) : (!tiene[H_TRAJE_RAD] ? T.s(720) : null);
         default:
             break;
-        }
-        if (r.item == BALIZA && !tiene[H_SOLDADOR]) {
-            return T.EN ? "the core is welded: build the welder" : "el núcleo se suelda: fabrica el soldador";
         }
         if (r.item == CELULA) {
             return !tiene[H_TRAJE_RAD] ? T.s(721) : null;
