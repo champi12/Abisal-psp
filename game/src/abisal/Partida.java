@@ -1750,9 +1750,9 @@ public final class Partida {
         az += fz * adelante * VEL;
         if (impulsando) {
             // the hand thruster pulls you along the view, faster than the fins (but not a blur)
-            ax = fx * VEL * 1.7f;
-            ay = fy * VEL * 1.7f;
-            az = fz * VEL * 1.7f;
+            ax = fx * VEL * 2.2f;
+            ay = fy * VEL * 2.2f;
+            az = fz * VEL * 2.2f;
         }
         float lado = cr || enRemora ? 0 : (in.tiene(Entrada.DER) ? 1 : 0) - (in.tiene(Entrada.IZQ) ? 1 : 0);
         ax += cy * lado * VEL_LATERAL;
@@ -3156,7 +3156,10 @@ public final class Partida {
                 if (tipo == Mundo.P_VAINAS && inv.meter(Inventario.BULBO)) {
                     extra = T.s(814);
                 }
-                avisar("+1 " + Inventario.NOMBRE[item] + extra);
+                // a copper, quartz or titanium outcrop breaks into two pieces
+                boolean doble = (tipo == Mundo.P_COBRE || tipo == Mundo.P_CUARZO || tipo == Mundo.P_ROCA)
+                        && inv.meter(item);
+                avisar((doble ? "+2 " : "+1 ") + Inventario.NOMBRE[item] + extra);
                 boolean roca = tipo == Mundo.P_COBRE || tipo == Mundo.P_CUARZO || tipo == Mundo.P_ROCA
                         || tipo == Mundo.P_CRISTALT || tipo == Mundo.P_OPALO || tipo == Mundo.P_AZUFRE;
                 Sonido.tocar(tipo == Mundo.P_AGUJA ? Sonido.CRISTAL
@@ -5514,7 +5517,8 @@ public final class Partida {
         float lagY = Math.max(-0.04f, Math.min(0.04f, (pitch - pitchSuave) * 0.003f));
         // swimming: a breaststroke whose pace follows the speed; idle: a slow float
         float vel = j2me.FMath.sqrt(vx * vx + vy * vy + vz * vz);
-        float objetivo = enRemora ? 0 : Math.min(1, vel / 3.5f);
+        // the thruster tows you: no strokes, the arms stay stretched out and still
+        float objetivo = enRemora || impulsando ? 0 : Math.min(1, vel / 3.5f);
         nadoAmt += (objetivo - nadoAmt) * Math.min(1, dt * 3);
         brazFase += dt * (1.6f + vel * 0.55f);
         float c = j2me.FMath.sin(brazFase), c2 = j2me.FMath.cos(brazFase);
@@ -5607,8 +5611,9 @@ public final class Partida {
             if (herr != EQ_NADA) {
             if (impulsando) {
                     // the thruster pulls the arm forward and it trembles
-                    dz -= 0.06f;
-                    rx += 8;
+                    dz -= 0.1f;
+                    dy += 0.015f;
+                    rx += 10;
                     float tr = j2me.FMath.sin(tiempo * 70) * 0.006f;
                     dx += tr;
                     dy += tr;
@@ -5650,7 +5655,7 @@ public final class Partida {
                     if (impBurbuja <= 0) {
                         impBurbuja = 0.035f;
                         float cyw = j2me.FMath.cos(yaw * j2me.FMath.RAD), syw = j2me.FMath.sin(yaw * j2me.FMath.RAD);
-                        emitirBurbuja(px + fx * 0.9f - cyw * 0.35f, py + fy * 0.9f - 0.35f, pz + fz * 0.9f + syw * 0.35f,
+                        emitirBurbuja(px + fx * 0.9f + cyw * 0.35f, py + fy * 0.9f - 0.35f, pz + fz * 0.9f - syw * 0.35f,
                                 0.8f + Terreno.azar(burSemilla++, 7, 19) * 0.6f);
                     }
                 }

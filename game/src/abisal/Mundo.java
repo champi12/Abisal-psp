@@ -625,9 +625,11 @@ public final class Mundo {
                 return P_PASTO;
             }
             coral += pasto;
-            float rec = rec(v, 0.62f, 0.016f);
+            // the first tools are built from what lies here: enough ore to find some every
+            // few dozen metres (copper most of all: cables, batteries and circuits eat it)
+            float rec = 0.02f + rec(v, 0.62f, 0.03f);
             if (a < coral + rec) {
-                return b < 0.34f ? P_ROCA : (b < 0.64f ? P_COBRE : P_CUARZO);
+                return b < 0.3f ? P_ROCA : (b < 0.78f ? P_COBRE : P_CUARZO);
             }
             return -1;
         }
