@@ -775,8 +775,26 @@ public final class Partida {
     private float cineT, cineDur, cineYaw0, cinePitch0, cineOx, cineOy, cineOz, cineMx, cineMy, cineMz;
     private boolean cineMano;
     /** where the diver comes back after dying near the fight (not the pod) */
-    private boolean hayReap;
-    private float reapX, reapY, reapZ, reapYaw;
+    /**
+     * The story checkpoint: set where each scene ends (air refilled and the game saved).
+     * Dying sends you back there, with everything you carried, until you reach the pod
+     * again; from then on it is the pod as always.
+     */
+    boolean hayReap;
+    float reapX, reapY, reapZ, reapYaw;
+
+    /** a checkpoint here: full air, the place to come back to, and a save */
+    private void puntoControl() {
+        o2 = o2Max();
+        hayReap = true;
+        reapX = px;
+        reapY = py;
+        reapZ = pz;
+        reapYaw = yaw;
+        Guardado.guardar(this);
+        avisar(T.EN ? "Checkpoint: game saved" : "Punto de control: partida guardada");
+        Log.d("punto de control en " + (int) px + "," + (int) py + "," + (int) pz);
+    }
     private Mesh mModulo;
     private final Transform tp2 = new Transform();
     private Mesh manoDerVacia, manoArpon, manoArponVacio, saeta;
@@ -1570,6 +1588,7 @@ public final class Partida {
         }
         if (estado == BESTIARIO) {
             if (!bestiario.actualizar(in)) {
+                bestiario.soltarMini();
                 estado = PDA;
             }
             return;
@@ -1616,6 +1635,11 @@ public final class Partida {
             avisoAmenaza(dt);
         }
         depredadores.mediosLibres = historia.mediosLibres();
+        if (pruebaBestiario) {
+            pruebaBestiario = false;
+            estado = BESTIARIO;
+            return;
+        }
         if (pruebaBaliza) {
             // test (BALIZA=1): at the surface over the crest, the launch scene straight away
             pruebaBaliza = false;
@@ -2942,6 +2966,7 @@ public final class Partida {
             Sonido.tocar(Sonido.ESCOTILLA);
             estado = INTERIOR;
             enCapsula = true;
+            hayReap = false; // home again: from now on a death brings you back here
             linterna = false;
             tajo = 0;
             golpePendiente = false;
@@ -3268,12 +3293,34 @@ public final class Partida {
             cinePz = historia.puertaZ(1.9f) - pz;
         } else {
             cineDur = 8.5f;
-            // the fight stands between the diver and the pod: the way home goes round it
+            // the fight stands between the diver and the pod, but always in the kelp forest
+            // (it is the tejedores' ground): look towards home first, then fan out
             float l = j2me.FMath.sqrt(px * px + pz * pz);
-            float dx = l > 1 ? -px / l : 0, dz = l > 1 ? -pz / l : 1;
-            float x = px + dx * 24, z = pz + dz * 24;
+            float base = l > 1 ? j2me.FMath.atan2(-px, -pz) : 0;
+            float x = historia.lx[0], z = historia.lz[0];
+            boolean ok = false;
+            for (int k = 0; k < 13 && !ok; k++) {
+                float a = base + ((k + 1) / 2) * (k % 2 == 0 ? -0.5f : 0.5f);
+                for (int r = 24; r >= 12 && !ok; r -= 4) {
+                    float cx = px + j2me.FMath.sin(a) * r, cz = pz + j2me.FMath.cos(a) * r;
+                    if (Terreno.bioma(cx, cz) == Terreno.BOSQUE) {
+                        x = cx;
+                        z = cz;
+                        ok = true;
+                    }
+                }
+            }
+            if (!ok) {
+                // out of the forest already: by the container, a little towards the diver
+                float ox = px - x, oz = pz - z, d = j2me.FMath.sqrt(ox * ox + oz * oz);
+                if (d > 1) {
+                    x += ox / d * 10;
+                    z += oz / d * 10;
+                }
+            }
             float y = Math.min(-5, Math.max(Terreno.altura(x, z) + 4, py));
             depredadores.empezarDuelo(x, y, z);
+            Log.d("duelo en " + Mundo.nombreBioma(Terreno.bioma(x, z)) + (ok ? "" : " (junto al contenedor)"));
             cineMx = x;
             cineMy = y;
             cineMz = z;
@@ -3394,6 +3441,7 @@ public final class Partida {
         int c = cine;
         cine = 0;
         cineOx = cineOy = cineOz = 0;
+        o2 = o2Max(); // every scene gives the air back
         Log.d("cinematica " + c + " termina");
         if (c == CINE_BALIZA) {
             yaw = cineYaw0;
@@ -3403,6 +3451,7 @@ public final class Partida {
             historia.boyaLanzada = true;
             historia.pantalla = Historia.FINAL;
             historia.avanzar(this, 6);
+            puntoControl();
             estado = FINAL;
             Log.d("historia: baliza superficial lanzada - FINAL DEL ACTO I");
             return;
@@ -3421,17 +3470,13 @@ public final class Partida {
             py = puertaY();
             pz = historia.puertaZ(1.9f);
             historia.tomar(this, 0);
+            puntoControl();
             return;
         }
         // the fight: full air, the diver comes back here if it dies, and the explanation
-        o2 = o2Max();
         pitch = 0;
-        hayReap = true;
-        reapX = px;
-        reapY = py;
-        reapZ = pz;
-        reapYaw = yaw;
         historia.duelo = 2;
+        puntoControl();
         historia.panel(this, Historia.DUELO_TXT);
     }
 
@@ -3489,15 +3534,16 @@ public final class Partida {
         causaMuerte = null;
         // near the tejedores' fight the diver comes back where the scene ended, with
         // everything (the fight is a lesson, not a trap)
-        boolean junto = hayReap && depredadores.duVivo;
+        boolean junto = hayReap;
         px = junto ? reapX : 0;
         py = junto ? reapY : -2.5f;
         pz = junto ? reapZ : 9;
         vx = vy = vz = 0;
         o2 = o2Max();
         salud = junto ? 100 : 60;
-        comida = Math.max(comida, 30);
-        agua = Math.max(agua, 30);
+        // at a checkpoint never so hungry or thirsty that it kills you again on the spot
+        comida = Math.max(comida, junto ? 50 : 30);
+        agua = Math.max(agua, junto ? 50 : 30);
         // lose half of what was carried (never the story pieces)
         for (int i = 0; i < Inventario.N && !junto; i++) {
             if (!Inventario.deHistoria(i)) {
@@ -3516,8 +3562,10 @@ public final class Partida {
         linterna = false;
         estado = JUEGO;
         if (junto) {
-            avisar(T.EN ? "Go around the tejedores, keep your distance" : "Rodea a los tejedores, mantén la distancia");
-            Log.d("reaparicion junto al duelo de tejedores");
+            avisar(depredadores.duVivo
+                    ? (T.EN ? "Go around the tejedores, keep your distance" : "Rodea a los tejedores, mantén la distancia")
+                    : (T.EN ? "Back at the last checkpoint" : "De vuelta en el último punto de control"));
+            Log.d("reaparicion en el punto de control");
             return;
         }
         avisar(T.s(885));
@@ -3918,6 +3966,7 @@ public final class Partida {
     /** test travel: jump to a point inside the given biome, a few metres above the floor */
     /** test builds only (LUGAR=n ./build.sh): start in front of story place n, looking at it */
     private boolean desfile2;
+    boolean pruebaBestiario;
 
     private void probarLugar() {
         try {
@@ -3943,6 +3992,21 @@ public final class Partida {
             }
         } catch (Throwable e) {
             Log.d("prueba: POS mal escrita: " + e);
+        }
+        try {
+            // BESTIARIO=n (pruebas): every entry known, the bestiary open on entry n
+            String be = j2me.VM.getAppProperty("Abisal-Bestiario");
+            if (be != null && be.length() > 0) {
+                for (int i = 0; i < Bestiario.N; i++) {
+                    bestiario.conocido[i] = true;
+                }
+                bestiario.sel = Integer.parseInt(be.trim());
+                tutorial = TUTORIAL.length;
+                o2Infinito = true;
+                pruebaBestiario = true;
+            }
+        } catch (Throwable e) {
+            Log.d("prueba: BESTIARIO mal escrito: " + e);
         }
         try {
             // HERRAMIENTA="arma,equipo[,horas]" (pruebas): every tool, those two in hand

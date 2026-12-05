@@ -205,6 +205,12 @@ public final class Guardado {
             o.writeBoolean(h.boyaLanzada);
             o.writeFloat(h.boyaX);
             o.writeFloat(h.boyaZ);
+            // 0.73: the story checkpoint
+            o.writeBoolean(p.hayReap);
+            o.writeFloat(p.reapX);
+            o.writeFloat(p.reapY);
+            o.writeFloat(p.reapZ);
+            o.writeFloat(p.reapYaw);
             o.flush();
             byte[] d = bo.toByteArray();
             arrancarEscritor();
@@ -366,6 +372,15 @@ public final class Guardado {
                                                 p.historia.boyaLanzada = in.readBoolean();
                                                 p.historia.boyaX = in.readFloat();
                                                 p.historia.boyaZ = in.readFloat();
+                                                try {
+                                                    p.hayReap = in.readBoolean();
+                                                    p.reapX = in.readFloat();
+                                                    p.reapY = in.readFloat();
+                                                    p.reapZ = in.readFloat();
+                                                    p.reapYaw = in.readFloat();
+                                                } catch (java.io.IOException e10) {
+                                                    p.hayReap = false; // older save: no checkpoint
+                                                }
                                             } catch (java.io.IOException e9) {
                                                 // older save: an Act I beacon already sent floats at the crest
                                                 p.historia.boyaLanzada = p.historia.etapa >= 6;

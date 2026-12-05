@@ -1,6 +1,7 @@
 package abisal;
 
 import javax.microedition.lcdui.Graphics;
+import javax.microedition.lcdui.Image;
 
 /**
  * The bestiary: every creature and plant the hand scanner can record. Hold L with the
@@ -236,6 +237,77 @@ final class Bestiario {
 
     final boolean[] conocido = new boolean[N];
     int sel;
+    /**
+     * the open entry's thumbnail (pre-rendered offline in Blender, a small palette PNG):
+     * only one is in memory, loaded when the entry is first shown and dropped on change,
+     * so the bestiary costs one tiny decode per selection and nothing per frame
+     */
+    private Image mini;
+    private int miniCod = -1;
+    /** the open entry's notes, wrapped around the thumbnail (done once per selection) */
+    private String[] lineas;
+
+    static final int MX = 352, MY = 48, MW = 96, MH = 72;
+
+    private void prepararEntrada(Graphics g) {
+        if (miniCod == sel) {
+            return;
+        }
+        miniCod = sel;
+        mini = null;
+        try {
+            mini = Image.createImage("/mini/" + sel + ".png");
+        } catch (Throwable e) {
+            mini = null; // no thumbnail: the text takes the whole width
+        }
+        lineas = envolverPx(g, LINEAS[sel], mini != null);
+    }
+
+    /** re-wraps the notes by pixel width: narrow beside the thumbnail, full below it */
+    static String[] envolverPx(Graphics g, String[] orig, boolean conMini) {
+        StringBuffer sb = new StringBuffer();
+        for (int i = 0; i < orig.length; i++) {
+            if (i > 0) {
+                sb.append(' ');
+            }
+            sb.append(orig[i]);
+        }
+        String s = sb.toString();
+        String[] tmp = new String[16];
+        int n = 0, ini = 0, len = s.length();
+        while (ini < len && n < tmp.length) {
+            int y = 84 + n * 14;
+            int ancho = conMini && y < MY + MH + 2 ? MX - 6 - 202 : 452 - 6 - 202;
+            int fin = ini, ultimo = -1;
+            while (fin < len) {
+                int esp = s.indexOf(' ', fin + 1);
+                int f2 = esp < 0 ? len : esp;
+                if (Iconos.ancho(g, s.substring(ini, f2)) > ancho && ultimo >= 0) {
+                    break;
+                }
+                ultimo = f2;
+                fin = f2;
+                if (esp < 0) {
+                    break;
+                }
+            }
+            if (ultimo < 0) {
+                ultimo = Math.min(len, ini + 1);
+            }
+            tmp[n++] = s.substring(ini, ultimo).trim();
+            ini = ultimo + 1;
+        }
+        String[] r = new String[n];
+        System.arraycopy(tmp, 0, r, 0, n);
+        return r;
+    }
+
+    /** the PDA closed: free the thumbnail */
+    void soltarMini() {
+        mini = null;
+        miniCod = -1;
+        lineas = null;
+    }
 
     int total() {
         int n = 0;
@@ -445,9 +517,15 @@ final class Bestiario {
             int gra = grupo(sel);
             g.setColor(colorGrupo(gra));
             Iconos.texto(g, GRUPO[gra], 202, 64, Graphics.TOP | Graphics.LEFT);
+            prepararEntrada(g);
+            if (mini != null) {
+                g.setColor(0x2a6a7c);
+                g.drawRect(MX - 1, MY - 1, MW + 1, MH + 1);
+                g.drawImage(mini, MX, MY, Graphics.TOP | Graphics.LEFT);
+            }
             g.setColor(0xd8ecf0);
-            String[] t = LINEAS[sel];
-            for (int i = 0; i < t.length; i++) {
+            String[] t = lineas;
+            for (int i = 0; i < t.length && 84 + i * 14 < 222; i++) {
                 Iconos.texto(g, t[i], 202, 84 + i * 14, Graphics.TOP | Graphics.LEFT);
             }
         } else {

@@ -41,6 +41,12 @@ for t in range(8):
     open(sys.argv[2] + '_%d.rgb' % t, 'wb').write(im.crop((0, t * h // 8, w, (t + 1) * h // 8)).tobytes())
 " "$ROOT/assets/modelos/atlas_criaturas.png" "$B/res/modelos/atlas_criaturas" 2>/dev/null || true
 
+# bestiary thumbnails (pre-rendered in Blender by tools/blender/miniaturas.sh): one small
+# palette PNG per entry, loaded only while that entry is open
+mkdir -p "$B/res/mini"
+rm -f "$B/res/mini"/*.png
+cp "$ROOT"/assets/miniaturas/*.png "$B/res/mini/" 2>/dev/null || true
+
 echo "== packaging game jar"
 cp "$ROOT/game/MANIFEST.MF" "$B/manifest.mf"
 # GALERIA=<model> opens the model viewer on that model instead of the game
@@ -57,6 +63,8 @@ cp "$ROOT/game/MANIFEST.MF" "$B/manifest.mf"
 [ -n "$BALIZA" ] && echo "Abisal-Baliza: $BALIZA" >> "$B/manifest.mf"
 # HERRAMIENTA="arma,equipo[,horas]" (pruebas): todas las herramientas, esas en la mano
 [ -n "$HERRAMIENTA" ] && echo "Abisal-Herramienta: $HERRAMIENTA" >> "$B/manifest.mf"
+# BESTIARIO=n (pruebas): todo el bestiario conocido y abierto en la entrada n
+[ -n "$BESTIARIO" ] && echo "Abisal-Bestiario: $BESTIARIO" >> "$B/manifest.mf"
 # PRUEBA=0 builds the public release: no cheats in the pause menu. Default is the test build.
 echo "Abisal-Prueba: ${PRUEBA:-1}" >> "$B/manifest.mf"
 ( cd "$B/gameclasses" && cp -r . "$B/jar/" )
