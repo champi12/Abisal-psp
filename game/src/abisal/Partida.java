@@ -3569,7 +3569,7 @@ public final class Partida {
             historia.boyaX = boyaX;
             historia.boyaZ = boyaZ;
             historia.boyaLanzada = true;
-            historia.pantalla = Historia.FINAL;
+            historia.pantalla = Historia.DEMO ? Historia.FINAL_DEMO : Historia.FINAL;
             historia.avanzar(this, 6);
             puntoControl();
             estado = FINAL;
@@ -4535,7 +4535,7 @@ public final class Partida {
                     h.tomado[Historia.REACTOR] = true;
                     inv.tiene[Inventario.H_TRAJE_RAD2] = true;
                 }
-                if (e < 17) {
+                if (e < (Historia.DEMO ? Historia.FIN_DEMO : 17)) {
                     h.etapa++;
                 }
                 h.radioOida = h.etapa;

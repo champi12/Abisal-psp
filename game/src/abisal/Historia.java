@@ -116,6 +116,26 @@ public final class Historia {
             T.s(535), T.s(515), "",
             T.s(431), T.s(388) };
 
+    /**
+     * this build ends the story with Act I (the beacon): after its last scene the crater is
+     * free to explore, with no missions, until Act II is reworked
+     */
+    static final boolean DEMO = true;
+    static final int FIN_DEMO = 6;
+
+    /** past the end of this build's story: free exploration */
+    boolean libre() {
+        return DEMO && etapa >= FIN_DEMO;
+    }
+
+    static final String[] FINAL_DEMO = { T.s(442),
+            T.s(494), T.s(543), "",
+            T.EN ? "END OF ACT I" : "FIN DEL ACTO I",
+            T.EN ? "This is where the first test version ends." : "Hasta aquí llega la primera versión de prueba.",
+            T.EN ? "Thanks for playing. From now on the crater is" : "Gracias por jugar. Desde ahora el cráter es tuyo:",
+            T.EN ? "yours: explore freely, with no missions." : "explora libremente, sin misiones.",
+            T.s(388) };
+
     static final String[] ORGANO_TXT = { T.s(417),
             T.s(488),
             T.s(496),
@@ -431,6 +451,9 @@ public final class Historia {
 
     /** place the current stage points to (-1 none, LUGARES = the capsule) */
     int objetivo() {
+        if (libre()) {
+            return -1;
+        }
         if (etapa == 0) {
             return tutorialListo ? LUGARES : -1;
         }
@@ -530,7 +553,7 @@ public final class Historia {
 
     /** a radio message the player has not heard yet */
     boolean radioNueva() {
-        return radioReparada && radioOida < etapa && etapa < RADIO.length && RADIO[etapa].length > 0;
+        return !libre() && radioReparada && radioOida < etapa && etapa < RADIO.length && RADIO[etapa].length > 0;
     }
 
     void actualizar(Partida p) {
@@ -584,6 +607,9 @@ public final class Historia {
 
     /** the mission line for the HUD and the PDA */
     String mision() {
+        if (libre()) {
+            return T.EN ? "Free exploration (end of the test version)" : "Exploración libre (fin de la versión de prueba)";
+        }
         if (etapa == 0) {
             return T.EN ? "Go back to the pod and build the knife" : "Vuelve a la cápsula y fabrica el cuchillo";
         }
@@ -624,6 +650,13 @@ public final class Historia {
         etapa = nueva;
         Inventario.etapa = nueva;
         etapaT = 0;
+        if (libre()) {
+            radioOida = Math.max(radioOida, etapa);
+            p.avisar(T.EN ? "End of the test version: explore freely" : "Fin de la versión de prueba: explora libremente");
+            Sonido.tocar(Sonido.SONAR);
+            Log.d("historia: etapa " + etapa + " - fin de la version de prueba, exploracion libre");
+            return;
+        }
         if (!necesitaRadio(etapa)) {
             radioOida = Math.max(radioOida, etapa);
         }
@@ -647,6 +680,9 @@ public final class Historia {
 
     /** the place within reach of the diver, or -1 */
     int cercano(float px, float py, float pz) {
+        if (libre()) {
+            return -1; // no story places to use in free exploration
+        }
         for (int i = 0; i < LUGARES; i++) {
             if (i == PECIO) {
                 continue; // the wreck's rooms are handled by the game

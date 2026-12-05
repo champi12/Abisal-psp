@@ -175,6 +175,11 @@ public final class Capsula {
                 } else {
                     mensaje = 1; // "no signal: build a repair kit"
                 }
+            } else if (h.libre()) {
+                // end of this test version: no more story on the radio
+                p.avisar(T.EN ? "The radio only gives static. End of the test version: explore freely"
+                        : "La radio solo da estática. Fin de la versión de prueba: explora libremente");
+                Sonido.tocar(Sonido.SONAR);
             } else {
                 mensaje = Math.min(h.etapa, Historia.RADIO.length - 1);
                 if (Historia.RADIO[mensaje].length == 0) {
