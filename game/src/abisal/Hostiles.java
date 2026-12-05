@@ -73,7 +73,6 @@ public final class Hostiles {
     private final int[] tiFaseAt = new int[NTI];
     private final float[] tiPulso = new float[NTI], tiYaw = new float[NTI];
     /** seconds before another one may turn up (only one at a time, and not right away) */
-    private float tiEspera;
     private Mesh mTintero, mTinteroT;
     // sand leeches (outer plains): flat fish buried in the sand with only their eyes showing.
     // Swim low over one and it leaps and sticks to your suit, sucking air out of it until you
@@ -517,24 +516,17 @@ public final class Hostiles {
     // ------------------------------------------------------------------ ink squids
 
     private void actualizarTinteros(float dt, Partida p, float px, float py, float pz, int bio, boolean bajo) {
-        if (tiEspera > 0) {
-            tiEspera -= dt;
-        }
-        boolean alguno = false;
-        for (int i = 0; i < NTI; i++) {
-            alguno |= tiVivo[i] || tiM[i] > 0;
-        }
+        // the curious inker (the original behaviour): it comes to look at the diver, circles
+        // just out of reach, inks the mask if you get too close, and darts off from submarines
         for (int i = 0; i < NTI; i++) {
             if (!tiVivo[i]) {
-                // only one at a time, and a while after the last one left
-                if (!alguno && tiEspera <= 0 && bio == Terreno.BAJIOS && bajo && !p.enRemora && azar() < 0.004f
+                if (tiM[i] <= 0 && bio == Terreno.BAJIOS && bajo && !p.enRemora && azar() < 0.004f
                         && puntoEn(px, pz, 15, 30, Terreno.BAJIOS, Terreno.BAJIOS)) {
                     tiVivo[i] = true;
-                    alguno = true;
                     tix[i] = punto[0];
                     tiz[i] = punto[1];
                     tiy[i] = Math.min(-1.5f, Terreno.altura(tix[i], tiz[i]) + 1.5f + azar() * 2);
-                    tiT[i] = 4 + azar() * 4;
+                    tiT[i] = 0;
                     tiHuye[i] = false;
                     tiFaseAt[i] = 0;
                     tiYaw[i] = FMath.atan2(px - tix[i], pz - tiz[i]) / FMath.RAD;
@@ -545,72 +537,39 @@ public final class Hostiles {
             float d = FMath.sqrt(ox * ox + oy * oy + oz * oz);
             if (d > 70) {
                 tiVivo[i] = false;
-                tiEspera = 60;
                 continue;
             }
             tiT[i] -= dt;
-            // a vehicle is a big noisy thing: it darts off from it, aboard or parked nearby
-            float rdx = p.rx - tix[i], rdz = p.rz - tiz[i];
-            boolean nave = p.enRemora ? d < 25
-                    : p.inv.tiene[Inventario.H_REMORA] && rdx * rdx + rdz * rdz < 7 * 7;
-            if (nave && !tiHuye[i]) {
+            if (p.enRemora && d < 25 && !tiHuye[i]) {
+                // a submarine is a big noisy thing: it darts off (a diver it only finds curious)
                 tiHuye[i] = true;
                 tiT[i] = 6;
             }
-            // is the diver looking at it? (it freezes under a stare)
-            float mira = d > 0.1f ? -(ox * p.fx + oy * p.fy + oz * p.fz) / d : 1;
-            boolean visto = mira > 0.82f;
             float vel, tx, ty, tz;
             if (tiHuye[i]) {
-                vel = 7.5f;
+                vel = 7;
                 tx = -ox;
-                ty = 0.25f;
+                ty = 0.2f;
                 tz = -oz;
                 if (tiT[i] <= 0) {
-                    // gone for good, or back to stalking you later
-                    if (azar() < 0.6f || p.enRemora) {
-                        tiVivo[i] = false;
-                        tiEspera = 60 + azar() * 60;
+                    if (azar() < 0.5f || p.enRemora) {
+                        tiVivo[i] = false; // bored of you: it goes off for good
                     }
                     tiHuye[i] = false;
-                    tiFaseAt[i] = 0;
-                    tiT[i] = 20;
+                    tiT[i] = 30; // or it will be back, curious again, in a while
                 }
-            } else if (tiFaseAt[i] == 1) {
-                // the rush: straight in, arms spread, and the ink at arm's length
-                vel = 6;
-                tx = ox;
+            } else {
+                // curious: it comes to look at you and hovers just out of reach
+                vel = d > 5 ? 2.2f : 0.6f;
+                tiRumbo[i] += 50 * dt;
+                tx = ox + FMath.cos(tiRumbo[i] * FMath.RAD) * 3;
                 ty = oy;
-                tz = oz;
-                if (d < 1.6f && bajo && !p.enRemora) {
+                tz = oz + FMath.sin(tiRumbo[i] * FMath.RAD) * 3;
+                if (d < 3.6f && tiT[i] <= 0 && bajo && !p.enRemora) {
                     p.entintar(3.5f);
                     Sonido.tocar(Sonido.SALPICON);
                     tiHuye[i] = true;
                     tiT[i] = 6;
-                } else if (tiT[i] <= 0 || visto && d > 4) {
-                    tiFaseAt[i] = 0; // caught in the act: it hangs back again
-                    tiT[i] = 3;
-                }
-            } else {
-                // stalking: hovers 5-8 m away, drifting round you; it creeps in only while
-                // you look elsewhere, and under your eyes it barely moves (or backs off)
-                tiRumbo[i] += 25 * dt;
-                float rodeo = 6.5f;
-                float cx = px - FMath.cos(tiRumbo[i] * FMath.RAD) * rodeo, cz = pz - FMath.sin(tiRumbo[i] * FMath.RAD) * rodeo;
-                if (visto) {
-                    vel = d < 4.5f ? 1.0f : 0.25f;
-                    tx = d < 4.5f ? -ox : cx - tix[i];
-                    ty = 0;
-                    tz = d < 4.5f ? -oz : cz - tiz[i];
-                } else {
-                    vel = 2.4f;
-                    tx = ox * 0.7f + (cx - tix[i]) * 0.3f;
-                    ty = oy;
-                    tz = oz * 0.7f + (cz - tiz[i]) * 0.3f;
-                    if (d < 3.6f && tiT[i] <= 0 && bajo && !p.enRemora) {
-                        tiFaseAt[i] = 1;
-                        tiT[i] = 2.5f;
-                    }
                 }
             }
             // it swims in pulses, like a squid: fast at the squeeze of the mantle, gliding after
@@ -1279,11 +1238,7 @@ public final class Hostiles {
                 Depredadores.amenazaDe(o, rox[i] - px, roy[i] - py, roz[i] - pz, false, true);
             }
         }
-        for (int i = 0; i < NTI; i++) {
-            if (tiVivo[i]) {
-                Depredadores.amenazaDe(o, tix[i] - px, tiy[i] - py, tiz[i] - pz, tiFaseAt[i] == 1, false);
-            }
-        }
+        // (the tintero makes no warning sound: it stalks in silence)
         for (int i = 0; i < NLA; i++) {
             if (laVivo[i] && laEstado[i] != LA_PEGADA) {
                 Depredadores.amenazaDe(o, lax[i] - px, lay[i] - py, laz[i] - pz, laEstado[i] == LA_SALTO, false);
