@@ -2,7 +2,8 @@
 
 Piezas: "templo#1" (escalinata, pilares, dinteles, altar y glifos), "nucleo#2" (el
 núcleo de luz sobre el altar: late) y "anillos#3" (tres aros de glifos que giran
-alrededor del núcleo).
+alrededor del núcleo) y "llave#4" (la llave de glifos, oculta dentro del núcleo: sale en
+la escena del santuario).
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "blender"))
@@ -57,5 +58,13 @@ r = Pieza("anillos#3", [GLIFO])
 for k, (rr, inc) in enumerate(((1.5, 20), (1.9, -35), (2.3, 60))):
     v = r.cilindro((0, 0, 0), rr, 0.08, 14, 0, tapas=False, rot=(inc, 0, k * 50))
 ob = r.crear()
+ob.location = (0, 0, 3.4)
+k = Pieza("llave#4", [GLIFO, PIEDRA2])
+k.caja((0, 0, -0.05), (0.07, 0.07, 0.5), 1)                  # caña
+k.cilindro((0, 0, 0.3), 0.13, 0.05, 8, 0, tapas=False, rot=(90, 0, 0))   # anillo
+k.caja((0, 0, 0.3), (0.06, 0.06, 0.06), 0)                   # gema del anillo
+k.caja((0.06, 0, -0.22), (0.1, 0.05, 0.05), 0)               # dientes
+k.caja((0.05, 0, -0.12), (0.08, 0.05, 0.05), 0)
+ob = k.crear()
 ob.location = (0, 0, 3.4)
 print("TRIS", triangulos())

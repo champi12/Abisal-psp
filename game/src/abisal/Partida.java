@@ -765,7 +765,7 @@ public final class Partida {
      * world goes on. 1: reaching into Contenedor 7 for the beacon module (first person);
      * 2: the tejedores' fight, seen from where the diver stops, ending in black.
      */
-    static final int CINE_CONTENEDOR = 1, CINE_DUELO = 2, CINE_REMORA = 3, CINE_BALIZA = 4;
+    static final int CINE_CONTENEDOR = 1, CINE_DUELO = 2, CINE_REMORA = 3, CINE_BALIZA = 4, CINE_LUGAR = 5;
     /** the launched surface beacon's model: buoy, red light, blue light */
     private Mesh[] mBoyaSup;
     /** the Remora was just built: it is presented the moment the diver leaves the pod */
@@ -1635,6 +1635,11 @@ public final class Partida {
             avisoAmenaza(dt);
         }
         depredadores.mediosLibres = historia.mediosLibres();
+        if (pruebaEscena && tiempoPrueba++ > 300) {
+            pruebaEscena = false;
+            Log.d("prueba: [] en el punto -> " + historia.interactuar(this));
+            return;
+        }
         if (pruebaBestiario) {
             pruebaBestiario = false;
             estado = BESTIARIO;
@@ -3258,6 +3263,20 @@ public final class Partida {
         return Math.min(-1.5f, Math.max(historia.ly[0] + 1.4f, Terreno.altura(x, z) + 1.1f));
     }
 
+    /** the story place whose scene is playing (CINE_LUGAR), its spot and its object */
+    private int cineLugar = -1;
+    private final float[] cineF = new float[3], cineP = new float[3], desdeMano = new float[1], vMano = new float[4];
+
+    /** a story place was used from its spot: its scene, then what it does */
+    void empezarCineLugar(int i) {
+        cineLugar = i;
+        empezarCine(CINE_LUGAR);
+    }
+
+    private static boolean cruza(float t, float dt, float marca) {
+        return t >= marca && t - dt < marca;
+    }
+
     void empezarCine(int c) {
         cine = c;
         cineT = 0;
@@ -3282,6 +3301,21 @@ public final class Partida {
             cineMy = ry;
             cineMz = rz;
             Sonido.tocar(Sonido.SONAR);
+        } else if (c == CINE_LUGAR) {
+            int i = cineLugar;
+            cineDur = Historia.durEscena(i);
+            historia.focoEscena(i, cineF);
+            historia.puntoUso(i, cineP);
+            cineMx = cineF[0];
+            cineMy = cineF[1];
+            cineMz = cineF[2];
+            // from wherever the diver stands on the spot to the spot itself
+            cinePx = cineP[0] - px;
+            cinePy = cineP[1] - py;
+            cinePz = cineP[2] - pz;
+            historia.escena = i;
+            historia.escenaT = 0;
+            Sonido.tocar(i == Historia.REACTOR || i == 1 ? Sonido.ESCOTILLA : Sonido.LATIDO);
         } else if (c == CINE_CONTENEDOR) {
             cineDur = 3.6f;
             // the camera goes to the open end and looks inside
@@ -3380,6 +3414,10 @@ public final class Partida {
             }
             return;
         }
+        if (cine == CINE_LUGAR) {
+            actualizarCineLugar(dt);
+            return;
+        }
         if (cine == CINE_DUELO) {
             // the duel's centre moves with the fighters' circle only a little: aim at it
             cineMx = depredadores.duX;
@@ -3437,6 +3475,88 @@ public final class Partida {
         }
     }
 
+    /** a story place's scene: to the spot, look at the object, the hand does its work */
+    private void actualizarCineLugar(float dt) {
+        int i = cineLugar;
+        float t = cineT;
+        historia.escenaT = t;
+        float k = Math.min(1, t / 1.3f);
+        k = k * k * (3 - 2 * k);
+        // lean towards the object while the hand works, then back a little
+        float fin = Historia.itemRecibe(i) != Historia.IT_NADA ? Historia.tLlega(i) + 0.3f : 2.8f;
+        float in = i == Historia.MADRE ? 0
+                : Math.max(0, Math.min(1, (t - 1.1f) / 0.5f)) - Math.max(0, Math.min(1, (t - fin) / 1.0f));
+        float gx = cineF[0] - cineP[0], gy = cineF[1] - cineP[1], gz = cineF[2] - cineP[2];
+        float gl = j2me.FMath.sqrt(gx * gx + gy * gy + gz * gz);
+        if (gl < 0.01f) {
+            gl = 1;
+        }
+        cineOx = cinePx * k + gx / gl * 0.6f * in;
+        cineOy = cinePy * k + gy / gl * 0.6f * in;
+        cineOz = cinePz * k + gz / gl * 0.6f * in;
+        if (i == Historia.MADRE) {
+            cineOy += Math.max(0, t - 1.3f) * 0.35f; // slowly up, to see her whole
+        }
+        float cx = px + cineOx, cz = pz + cineOz;
+        float suelo = Terreno.alturaMalla(cx, cz) + 0.8f;
+        if (py + cineOy < suelo) {
+            cineOy = suelo - py;
+        }
+        if (py + cineOy > -0.8f) {
+            cineOy = -0.8f - py;
+        }
+        float ox = cineMx - (px + cineOx), oy = cineMy - (py + cineOy), oz = cineMz - (pz + cineOz);
+        float h = j2me.FMath.sqrt(ox * ox + oz * oz);
+        float yawObj = j2me.FMath.atan2(-ox, -oz) / j2me.FMath.RAD;
+        float pitchObj = j2me.FMath.atan2(oy, Math.max(0.5f, h)) / j2me.FMath.RAD;
+        float dy = yawObj - cineYaw0;
+        while (dy > 180) {
+            dy -= 360;
+        }
+        while (dy < -180) {
+            dy += 360;
+        }
+        yaw = cineYaw0 + dy * k;
+        pitch = cinePitch0 + (pitchObj - cinePitch0) * k;
+        // the hand: reach for the object (or hold something out to it)
+        if (cruza(t, dt, 1.2f) && i != Historia.MADRE) {
+            accionIzq(ACC_AGARRAR, 1.1f);
+        }
+        if ((i == Historia.ORGANO || i == Historia.SANTUARIO) && cruza(t, dt, Historia.tVuela(i) - 0.3f)) {
+            accionIzq(ACC_AGARRAR, 1.1f); // and then take what the place gives
+        }
+        if (i == 1 && cruza(t, dt, Historia.tVuela(1))) {
+            Sonido.tocar(Sonido.DESCARGA); // the core comes loose: the module's last power dies
+        }
+        if (i == 2 && cruza(t, dt, Historia.tVuela(2))) {
+            Sonido.tocar(Sonido.CANTO);
+        }
+        if (i == Historia.ORGANO && cruza(t, dt, 2.4f)) {
+            Sonido.tocar(Sonido.CANTO); // the fragments wake the organ
+        }
+        if (i == Historia.SANTUARIO && cruza(t, dt, 3.3f)) {
+            Sonido.tocar(Sonido.LATIDO);
+            Sonido.tocar(Sonido.CANTO);
+        }
+        if (i == Historia.MADRE && (cruza(t, dt, 3.0f) || cruza(t, dt, 4.6f))) {
+            Sonido.tocar(Sonido.LATIDO);
+        }
+        if (i == Historia.MADRE && cruza(t, dt, 5.6f)) {
+            Sonido.tocar(Sonido.CANTO);
+        }
+        if (i == Historia.REACTOR && cruza(t, dt, 2.3f)) {
+            Sonido.tocar(Sonido.DESCARGA);
+        }
+        if (PRUEBA && cruza(t, dt, (int) t + 0.01f)) {
+            Log.d("escena " + i + " t=" + (int) t + " cam " + (int) ((px + cineOx) * 10) + "," + (int) ((py + cineOy) * 10) + ","
+                    + (int) ((pz + cineOz) * 10) + " pitch " + (int) pitch + " suelo " + (int) (suelo * 10) + " foco "
+                    + (int) (cineF[1] * 10));
+        }
+        if (cineT >= cineDur) {
+            terminarCine();
+        }
+    }
+
     private void terminarCine() {
         int c = cine;
         cine = 0;
@@ -3461,6 +3581,19 @@ public final class Partida {
             pitch = cinePitch0;
             cineSalida = 0.6f;
             avisar(T.EN ? "The Remora is ready: [] beside it to board" : "La Rémora está lista: [] junto a ella para subir");
+            return;
+        }
+        if (c == CINE_LUGAR) {
+            int i = cineLugar;
+            cineLugar = -1;
+            historia.escena = -1;
+            pitch = 0;
+            // the diver stays on the spot the scene was played from
+            px = cineP[0];
+            py = Math.min(-1.5f, Math.max(cineP[1], Terreno.altura(px, cineP[2]) + 1.1f));
+            pz = cineP[2];
+            historia.completarLugar(this, i);
+            puntoControl();
             return;
         }
         if (c == CINE_CONTENEDOR) {
@@ -3491,7 +3624,7 @@ public final class Partida {
         if (cineT < 0.5f) {
             b = (int) (34 * cineT / 0.5f);
         }
-        if (cine == CINE_CONTENEDOR && cineDur - cineT < 0.4f) {
+        if ((cine == CINE_CONTENEDOR || cine == CINE_LUGAR) && cineDur - cineT < 0.4f) {
             b = (int) (34 * Math.max(0, cineDur - cineT) / 0.4f);
         }
         g.setColor(0x000000);
@@ -3522,6 +3655,10 @@ public final class Partida {
             g.setColor(0xd8d0c0);
             g.drawString(T.EN ? "REMORA - deep exploration submersible" : "RÉMORA - sumergible de exploración profunda",
                     Juego.W / 2, Juego.H - 26, Graphics.TOP | Graphics.HCENTER);
+        }
+        if (cine == CINE_LUGAR && cineT > 1.5f && cineT < cineDur - 0.6f) {
+            g.setColor(0xd8d0c0);
+            g.drawString(Historia.rotuloLugar(cineLugar), Juego.W / 2, Juego.H - 26, Graphics.TOP | Graphics.HCENTER);
         }
         if (cine == CINE_DUELO && cineT > 1.5f && cineT < cineDur - 1.5f) {
             g.setColor(0xd8d0c0);
@@ -3966,7 +4103,8 @@ public final class Partida {
     /** test travel: jump to a point inside the given biome, a few metres above the floor */
     /** test builds only (LUGAR=n ./build.sh): start in front of story place n, looking at it */
     private boolean desfile2;
-    boolean pruebaBestiario;
+    boolean pruebaBestiario, pruebaEscena;
+    private int tiempoPrueba;
 
     private void probarLugar() {
         try {
@@ -3992,6 +4130,40 @@ public final class Partida {
             }
         } catch (Throwable e) {
             Log.d("prueba: POS mal escrita: " + e);
+        }
+        try {
+            // ESCENA=n (pruebas): on the spot of story place n, with what it needs, and [] pressed
+            String es = j2me.VM.getAppProperty("Abisal-Escena");
+            if (es != null && es.length() > 0) {
+                int i = Integer.parseInt(es.trim());
+                int[] etapas = { 2, 3, 4, 6, 7, 14, 15, 9, 10, 11, 12, 16 };
+                historia.etapa = etapas[i];
+                historia.radioOida = 20;
+                historia.caja = 2;
+                historia.radioReparada = true;
+                inv.tiene[Inventario.H_CUCHILLO] = true;
+                inv.tiene[Inventario.H_TRAJE_RAD2] = true;
+                inv.cant[Inventario.FRAGMENTO] = 3;
+                if (i == Historia.SANTUARIO) {
+                    inv.cant[Inventario.DIAPASON] = 1;
+                }
+                if (i == Historia.MADRE) {
+                    inv.cant[Inventario.LLAVE] = 1;
+                }
+                float[] q = new float[3];
+                historia.puntoUso(i, q);
+                px = q[0];
+                py = q[1];
+                pz = q[2];
+                yaw = 0;
+                pitch = 0;
+                tutorial = TUTORIAL.length;
+                o2Infinito = true;
+                pruebaEscena = true;
+                Log.d("prueba: escena del lugar " + i + " en " + (int) px + "," + (int) py + "," + (int) pz);
+            }
+        } catch (Throwable e) {
+            Log.d("prueba: ESCENA mal escrita: " + e);
         }
         try {
             // BESTIARIO=n (pruebas): every entry known, the bestiary open on entry n
@@ -4794,6 +4966,17 @@ public final class Partida {
             mundo.dibujar(g3d, px, py, pz, hx, hz, lejos);
             // the story places: container, Tetis module, crystal, sensors, glyph stones...
             // (before the hands, which change the camera)
+            if (cine == CINE_LUGAR) {
+                // where the left hand holds things, for the object flying into it
+                vMano[0] = -0.30f;
+                vMano[1] = -0.62f;
+                vMano[2] = -0.70f;
+                vMano[3] = 1;
+                tc.transform(vMano);
+                historia.mano[0] = vMano[0];
+                historia.mano[1] = vMano[1];
+                historia.mano[2] = vMano[2];
+            }
             historia.dibujar(g3d, px, pz, lejos, tiempo);
         }
         // the capsule floats at the surface, bobbing gently. It is only drawn while the fog can
@@ -5025,7 +5208,7 @@ public final class Partida {
                 g3d.render(olasAbajo, t);
             }
         }
-        if (!enRemora && manosM3G && (cine == 0 || cine == CINE_CONTENEDOR)) {
+        if (!enRemora && manosM3G && (cine == 0 || cine == CINE_CONTENEDOR || cine == CINE_LUGAR)) {
             // the hands last, over a cleared depth buffer: they never sink into a wall, and
             // their fingers and tools hide each other properly (the old boxy hands were drawn
             // with no depth test at all)
@@ -5045,6 +5228,33 @@ public final class Partida {
                 t.postRotate(-25 + 40 * k + (cineT - 1.25f) * 12, 0, 1, 0);
                 t.postRotate(20 - 10 * k, 1, 0, 0);
                 g3d.render(mModulo, t);
+            }
+            if (cine == CINE_LUGAR) {
+                // what the hand holds in a story scene: the object from the place, or what is
+                // given to it, coming up into view like the beacon module
+                int it = Historia.itemMano(cineLugar, cineT, desdeMano);
+                Mesh mi = historia.mallaItem(it);
+                if (mi != null) {
+                    float ts = cineT - desdeMano[0];
+                    float k = Math.min(1, ts / 1.1f);
+                    k = k * k * (3 - 2 * k);
+                    float e = Historia.escalaMano(it);
+                    if (cineLugar == Historia.MADRE && cineT > 5.6f) {
+                        e *= Math.max(0, 1 - (cineT - 5.6f) / 0.8f); // the key dissolves into light
+                    } else if (cineLugar == Historia.MADRE) {
+                        e *= 1 + 0.08f * j2me.FMath.sin(cineT * 9); // and rings
+                    }
+                    if (e > 0.001f) {
+                        t.set(tc);
+                        t.postTranslate(-0.30f + 0.24f * k, -0.62f + 0.44f * k, -0.70f - 0.12f * k);
+                        t.postRotate(-25 + 40 * k + ts * 12, 0, 1, 0);
+                        t.postRotate(20 - 10 * k, 1, 0, 0);
+                        t.postRotate(-90, 1, 0, 0);
+                        t.postScale(e, e, e);
+                        t.postTranslate(0, 0, -Historia.centroItem(it));
+                        g3d.render(mi, t);
+                    }
+                }
             }
         }
         g3d.releaseTarget();

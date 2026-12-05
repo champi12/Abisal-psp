@@ -352,11 +352,11 @@ public final class Historia {
         // the story models are made in Blender (assets/modelos); the old code-built ones
         // are only made if a file is missing
         mContenedor = ModeloM3G.cargar("/modelos/contenedor.m3g", fog, 3);
-        mTetis = ModeloM3G.cargar("/modelos/tetis.m3g", fog, 4);
+        mTetis = ModeloM3G.cargar("/modelos/tetis.m3g", fog, 5);
         mCristal = ModeloM3G.cargar("/modelos/cristal.m3g", fog, 3);
         mSensor = ModeloM3G.cargar("/modelos/sensor.m3g", fog, 3);
         mGlifo = ModeloM3G.cargar("/modelos/glifo.m3g", fog, 2);
-        mSantuario = ModeloM3G.cargar("/modelos/santuario.m3g", fog, 3);
+        mSantuario = ModeloM3G.cargar("/modelos/santuario.m3g", fog, 4);
         mMadre = ModeloM3G.cargar("/modelos/madre.m3g", fog, 3);
         mOrgano = ModeloM3G.cargar("/modelos/organo.m3g", fog, 2);
         mReactor = ModeloM3G.cargar("/modelos/reactor.m3g", fog, 2);
@@ -491,6 +491,10 @@ public final class Historia {
         if (o == LANZA) {
             return lanzaX;
         }
+        if (o != LUGARES && conEscena(o)) {
+            puntoUso(o, pu); // the marker shows the spot the place is used from
+            return pu[0];
+        }
         return o == LUGARES ? 0 : lx[o];
     }
 
@@ -502,6 +506,10 @@ public final class Historia {
         if (o == LANZA) {
             return 0;
         }
+        if (o != LUGARES && conEscena(o)) {
+            puntoUso(o, pu); // the marker shows the spot the place is used from
+            return pu[1];
+        }
         return o == LUGARES ? 0 : ly[o] + (o == MADRE ? 25 : (o == PETREL ? 0 : 2));
     }
 
@@ -512,6 +520,10 @@ public final class Historia {
         }
         if (o == LANZA) {
             return lanzaZ;
+        }
+        if (o != LUGARES && conEscena(o)) {
+            puntoUso(o, pu); // the marker shows the spot the place is used from
+            return pu[2];
         }
         return o == LUGARES ? 0 : lz[o];
     }
@@ -656,6 +668,12 @@ public final class Historia {
                 }
                 continue;
             }
+            if (conEscena(i)) {
+                if (enPunto(i, px, py, pz)) {
+                    return i;
+                }
+                continue;
+            }
             if (dx * dx + dz * dz < r * r && dy > -2 && dy < ALTO_LUGAR[i] + 6) {
                 return i;
             }
@@ -764,13 +782,7 @@ public final class Historia {
                 p.avisar(T.s(423));
                 return true;
             }
-            tomado[i] = true;
-            p.inv.cant[Inventario.DIAPASON]++;
-            Sonido.tocar(Sonido.LATIDO);
-            Sonido.tocar(Sonido.CANTO);
-            avanzar(p, 13);
-            panel(p, ORGANO_TXT);
-            Log.d("historia: organo de los colosos, diapason");
+            p.empezarCineLugar(i);
             return true;
         }
         if (i == SANTUARIO) {
@@ -781,14 +793,7 @@ public final class Historia {
                 p.avisar(T.s(419));
                 return true;
             }
-            p.inv.cant[Inventario.FRAGMENTO] -= 3;
-            p.inv.cant[Inventario.DIAPASON]--;
-            tomado[i] = true;
-            p.inv.cant[Inventario.LLAVE]++;
-            Sonido.tocar(Sonido.LATIDO);
-            Sonido.tocar(Sonido.CANTO);
-            avanzar(p, 15);
-            panel(p, INSCRIPCION);
+            p.empezarCineLugar(i);
             return true;
         }
         if (i == MADRE) {
@@ -799,11 +804,7 @@ public final class Historia {
                 p.avisar(T.s(463));
                 return true;
             }
-            p.inv.cant[Inventario.LLAVE]--;
-            Sonido.tocar(Sonido.CANTO);
-            avanzar(p, 16);
-            panel(p, FINAL2);
-            Log.d("historia: la Madre calmada (fin del acto III)");
+            p.empezarCineLugar(i);
             return true;
         }
         if (i == REACTOR) {
@@ -814,12 +815,7 @@ public final class Historia {
                 p.avisar(T.s(450));
                 return true;
             }
-            tomado[i] = true;
-            Sonido.tocar(Sonido.ESCOTILLA);
-            Sonido.tocar(Sonido.CANTO);
-            avanzar(p, 17);
-            panel(p, REACTOR_TXT);
-            Log.d("historia: reactor apagado");
+            p.empezarCineLugar(i);
             return true;
         }
         if (i == PETREL) {
@@ -844,8 +840,88 @@ public final class Historia {
             p.empezarCine(Partida.CINE_CONTENEDOR);
             return true;
         }
+        if (i == 1 || i == 2) {
+            // the Tetis core and the resonant crystal: a short scene, then into the bag
+            p.empezarCineLugar(i);
+            return true;
+        }
         tomar(p, i);
         return true;
+    }
+
+    /** a story place whose scene was played (its checks passed when it started) */
+    boolean lugarSePuede(Partida p, int i) {
+        switch (i) {
+        case 1:
+        case 2:
+            return !tomado[i];
+        case ORGANO:
+            return etapa == 12 && !tomado[i] && p.inv.cant[Inventario.FRAGMENTO] >= 3;
+        case SANTUARIO:
+            return etapa == 14 && !tomado[i] && p.inv.cant[Inventario.FRAGMENTO] >= 3
+                    && p.inv.cant[Inventario.DIAPASON] > 0;
+        case MADRE:
+            return etapa == 15 && p.inv.cant[Inventario.LLAVE] > 0;
+        case REACTOR:
+            return etapa == 16 && !tomado[i];
+        default:
+            return false;
+        }
+    }
+
+    /** the end of a story place's scene: what touching it does */
+    void completarLugar(Partida p, int i) {
+        if (!lugarSePuede(p, i)) {
+            return;
+        }
+        if (i == 1 || i == 2) {
+            tomar(p, i);
+        } else if (i == ORGANO) {
+            tomado[i] = true;
+            p.inv.cant[Inventario.DIAPASON]++;
+            Sonido.tocar(Sonido.CANTO);
+            avanzar(p, 13);
+            panel(p, ORGANO_TXT);
+            Log.d("historia: organo de los colosos, diapason");
+        } else if (i == SANTUARIO) {
+            p.inv.cant[Inventario.FRAGMENTO] -= 3;
+            p.inv.cant[Inventario.DIAPASON]--;
+            tomado[i] = true;
+            p.inv.cant[Inventario.LLAVE]++;
+            Sonido.tocar(Sonido.CANTO);
+            avanzar(p, 15);
+            panel(p, INSCRIPCION);
+        } else if (i == MADRE) {
+            p.inv.cant[Inventario.LLAVE]--;
+            Sonido.tocar(Sonido.CANTO);
+            avanzar(p, 16);
+            panel(p, FINAL2);
+            Log.d("historia: la Madre calmada (fin del acto III)");
+        } else if (i == REACTOR) {
+            tomado[i] = true;
+            Sonido.tocar(Sonido.ESCOTILLA);
+            avanzar(p, 17);
+            panel(p, REACTOR_TXT);
+            Log.d("historia: reactor apagado");
+        }
+    }
+
+    /** the caption under a story place's scene */
+    static String rotuloLugar(int i) {
+        switch (i) {
+        case 1:
+            return T.EN ? "In the sunken Tetis module a power core still hums" : "En el Módulo Tetis hundido aún late un núcleo de energía";
+        case 2:
+            return T.EN ? "The resonant crystal answers the touch of the knife" : "El cristal resonante responde al tocarlo con el cuchillo";
+        case ORGANO:
+            return T.EN ? "The three fragments wake the colossi's organ" : "Los tres fragmentos despiertan el órgano de los colosos";
+        case SANTUARIO:
+            return T.EN ? "The sanctuary's glyphs light up one by one" : "Los glifos del santuario se encienden uno a uno";
+        case MADRE:
+            return T.EN ? "The key rings out and the Mother listens" : "La llave resuena y la Madre del Latido escucha";
+        default:
+            return T.EN ? "The Halcyon's reactor goes dark at last" : "El reactor de la Halcyon por fin se apaga";
+        }
     }
 
     /** a story item taken from place i (straight away, or at the end of its scene) */
@@ -1049,6 +1125,230 @@ public final class Historia {
             }
             g3d.render(mallas[i], t);
         }
+        dibujarEscena(g3d, tiempo);
+    }
+
+    // ---- the story places' scenes: the real object goes from its place to the hand ----
+
+    /** the place whose scene is playing (-1 none) and its clock (set by the game) */
+    int escena = -1;
+    float escenaT;
+    /** where the diver's left hand holds things, in the world (set by the game each frame) */
+    final float[] mano = new float[3];
+    private final float[] vp = new float[4], foco = new float[3];
+    private final Transform tl = new Transform();
+
+    static final int IT_NADA = 0, IT_NUCLEO = 1, IT_ASTILLAS = 2, IT_DIAPASON = 3, IT_LLAVE = 4, IT_FRAGMENTO = 5;
+
+    static float durEscena(int i) {
+        switch (i) {
+        case ORGANO:
+            return 7f;
+        case SANTUARIO:
+            return 8.2f;
+        case MADRE:
+            return 7.5f;
+        case REACTOR:
+            return 6.2f;
+        default:
+            return 5.4f;
+        }
+    }
+
+    /** when the object leaves its place for the hand (it arrives 0.7 s later) */
+    static float tVuela(int i) {
+        switch (i) {
+        case ORGANO:
+            return 3.4f;
+        case SANTUARIO:
+            return 4.6f;
+        case MADRE:
+        case REACTOR:
+            return 99;
+        default:
+            return 1.7f;
+        }
+    }
+
+    static float tLlega(int i) {
+        return tVuela(i) + 0.7f;
+    }
+
+    /** the object coming to the hand in place i's scene */
+    static int itemRecibe(int i) {
+        switch (i) {
+        case 1:
+            return IT_NUCLEO;
+        case 2:
+            return IT_ASTILLAS;
+        case ORGANO:
+            return IT_DIAPASON;
+        case SANTUARIO:
+            return IT_LLAVE;
+        default:
+            return IT_NADA;
+        }
+    }
+
+    /**
+     * what is shown in the left hand at time t of place i's scene, and since when (in
+     * desde[0]); IT_NADA when the hand is empty
+     */
+    static int itemMano(int i, float t, float[] desde) {
+        int r = itemRecibe(i);
+        if (r != IT_NADA && t >= tLlega(i)) {
+            desde[0] = tLlega(i);
+            return r;
+        }
+        if (i == ORGANO && t >= 1.3f && t < 3.2f) {
+            desde[0] = 1.3f; // the three fragments held up to the altar
+            return IT_FRAGMENTO;
+        }
+        if (i == SANTUARIO && t >= 1.3f && t < 2.6f) {
+            desde[0] = 1.3f; // the tuning fork, before it goes into the light
+            return IT_DIAPASON;
+        }
+        if (i == MADRE && t >= 1.3f) {
+            desde[0] = 1.3f; // the key raised to the Mother
+            return IT_LLAVE;
+        }
+        return IT_NADA;
+    }
+
+    Mesh mallaItem(int it) {
+        ModeloM3G m = it == IT_NUCLEO ? mTetis : (it == IT_ASTILLAS ? mCristal : (it == IT_DIAPASON ? mOrgano
+                : (it == IT_LLAVE ? mSantuario : (it == IT_FRAGMENTO ? mGlifo : null))));
+        int k = it == IT_NUCLEO ? 4 : (it == IT_ASTILLAS ? 2 : (it == IT_LLAVE ? 3 : 1));
+        return m != null && k < m.pieza.length ? m.pieza[k] : null;
+    }
+
+    /** the object's centre in its own (Blender, z up) frame, and its size in the hand */
+    static float centroItem(int it) {
+        return it == IT_ASTILLAS ? 2.95f : (it == IT_DIAPASON ? 0.1f : 0);
+    }
+
+    static float escalaMano(int it) {
+        return it == IT_ASTILLAS ? 0.4f : (it == IT_DIAPASON ? 0.4f : (it == IT_FRAGMENTO ? 0.35f : (it == IT_LLAVE ? 0.8f : 1f)));
+    }
+
+    /** place i's transform as drawn */
+    private void transformLugar(int i, Transform tt) {
+        tt.setIdentity();
+        tt.postTranslate(lx[i], ly[i], lz[i]);
+        tt.postRotate(i * 70 + 20, 0, 1, 0);
+        if (i == 0) {
+            tt.postRotate(6, 1, 0, 0);
+        } else if (i == 1) {
+            tt.postRotate(8, 1, 0, 0);
+        } else if (i == ORGANO) {
+            tt.postRotate(180, 0, 1, 0);
+        }
+    }
+
+    /** world position of a point given in place i's own frame (game axes, y up) */
+    private void puntoLocal(int i, float x, float y, float z, float[] out) {
+        transformLugar(i, tl);
+        vp[0] = x;
+        vp[1] = y;
+        vp[2] = z;
+        vp[3] = 1;
+        tl.transform(vp);
+        out[0] = vp[0];
+        out[1] = vp[1];
+        out[2] = vp[2];
+    }
+
+    /** places whose action is a scene: they are used from one spot only, like the container */
+    static boolean conEscena(int i) {
+        return i == 1 || i == 2 || i == ORGANO || i == SANTUARIO || i == MADRE || i == REACTOR;
+    }
+
+    /**
+     * the single spot each scene place is used from (in its own frame): in open water in
+     * front of the object, where the camera starts the scene
+     */
+    private static final float[][] PUNTO = new float[LUGARES][];
+    /** what the scene looks at: the object itself (in the place's own frame) */
+    private static final float[][] FOCO = new float[LUGARES][];
+    static {
+        PUNTO[1] = new float[] { 6.2f, 2.5f, 0 };          // before the Tetis' torn end
+        FOCO[1] = new float[] { 4.02f, 1.0f, 0 };          // the power core wedged in it
+        PUNTO[2] = new float[] { 0, 2.6f, 4.3f };           // beside the crystal outcrop
+        FOCO[2] = new float[] { 0, 3.0f, 0 };               // the circling shards
+        PUNTO[ORGANO] = new float[] { 0, 2.0f, 6.6f };      // in the skull's mouth
+        FOCO[ORGANO] = new float[] { 0, 2.3f, 3.6f };       // the fork over the altar
+        PUNTO[SANTUARIO] = new float[] { 0, 2.6f, 4.7f };   // on the platform, before the altar
+        FOCO[SANTUARIO] = new float[] { 0, 3.4f, 0 };       // the core of light
+        PUNTO[REACTOR] = new float[] { 3.1f, 2.1f, 5.3f };  // before the core window
+        FOCO[REACTOR] = new float[] { 1.96f, 2.64f, 3.39f };
+        PUNTO[MADRE] = new float[] { 0, 36, 27 };            // over the dome, facing her eye
+        FOCO[MADRE] = new float[] { 0, 29, 0 };
+    }
+
+    /** the spot place i is used from, in the world */
+    void puntoUso(int i, float[] out) {
+        float[] q = PUNTO[i];
+        puntoLocal(i, q[0], q[1], q[2], out);
+    }
+
+    /** what the camera looks at in place i's scene (the object itself) */
+    void focoEscena(int i, float[] out) {
+        float[] q = FOCO[i];
+        puntoLocal(i, q[0], q[1], q[2], out);
+    }
+
+    private final float[] pu = new float[3];
+
+    /** the diver is at place i's spot (scene places only) */
+    private boolean enPunto(int i, float px, float py, float pz) {
+        puntoUso(i, pu);
+        float r = i == MADRE ? 7 : 2.8f, alto = i == MADRE ? 7 : 2.5f;
+        float dx = px - pu[0], dy = py - pu[1], dz = pz - pu[2];
+        return dx * dx + dz * dz < r * r && dy > -alto && dy < alto;
+    }
+
+    /** an object at world point (x, y, z), turned spin degrees, at scale e */
+    private void dibujarItem(Graphics3D g3d, int it, float x, float y, float z, float spin, float e) {
+        Mesh m = mallaItem(it);
+        if (m == null || e <= 0.001f) {
+            return;
+        }
+        tq.setIdentity();
+        tq.postTranslate(x, y, z);
+        tq.postRotate(spin, 0, 1, 0);
+        tq.postRotate(-90, 1, 0, 0); // Blender z up -> y up
+        tq.postScale(e, e, e);
+        tq.postTranslate(0, 0, -centroItem(it));
+        g3d.render(m, tq);
+    }
+
+    /** the objects travelling between the place and the hand during a scene */
+    private void dibujarEscena(Graphics3D g3d, float tiempo) {
+        if (escena < 0) {
+            return;
+        }
+        int i = escena;
+        float t = escenaT;
+        focoEscena(i, foco);
+        int r = itemRecibe(i);
+        if (r != IT_NADA && t >= tVuela(i) && t < tLlega(i)) {
+            // an arc: up off its place first, then down into the hand
+            float u = (t - tVuela(i)) / (tLlega(i) - tVuela(i));
+            float e = u * u * (3 - 2 * u);
+            float a = (1 - e) * (1 - e), b = 2 * e * (1 - e), c = e * e;
+            float x = a * foco[0] + b * foco[0] + c * mano[0];
+            float y = a * foco[1] + b * (foco[1] + 0.9f) + c * mano[1];
+            float z = a * foco[2] + b * foco[2] + c * mano[2];
+            float s = 1 + (escalaMano(r) - 1) * e;
+            dibujarItem(g3d, r, x, y, z, tiempo * 40 * (1 - e), s);
+        }
+        if (i == SANTUARIO && t >= 2.6f && t < 3.3f) {
+            // the tuning fork leaves the hand and sinks into the core of light
+            float u = (t - 2.6f) / 0.7f;
+            float e = u * u * (3 - 2 * u);
+            dibujarItem(g3d, IT_DIAPASON, mano[0] + (foco[0] - mano[0]) * e, mano[1] + (foco[1] - mano[1]) * e,
+                    mano[2] + (foco[2] - mano[2]) * e, 0, escalaMano(IT_DIAPASON) * (1 - 0.6f * e));
+        }
     }
 
     /** one piece of a Blender model at the place transform t (no extra motion) */
@@ -1095,13 +1395,17 @@ public final class Historia {
             // the broken radar dish turns in fits and starts
             float giro = tiempo * 18 + j2me.FMath.sin(tiempo * 1.3f) * 30;
             piezaGiro(g3d, mTetis, 1, giro, 0);
-            // the panels flicker now and then (failing power)
+            // the panels flicker now and then (failing power); once the core is out, all dark
             int f = (int) (tiempo * 12);
-            if (f % 23 != 0 && f % 37 != 1) {
+            boolean fuera = tomado[1] || (escena == 1 && escenaT >= tVuela(1));
+            if (!fuera && f % 23 != 0 && f % 37 != 1) {
                 pieza(g3d, mTetis, 2);
             }
-            if ((tiempo % 1.4f) < 0.2f) {
+            if (!fuera && (tiempo % 1.4f) < 0.2f) {
                 pieza(g3d, mTetis, 3);
+            }
+            if (!fuera) {
+                pieza(g3d, mTetis, 4);
             }
             return true;
         }
@@ -1109,7 +1413,7 @@ public final class Historia {
             pieza(g3d, mCristal, 0);
             // the crystals swell with every heartbeat; the shards circle and bob
             piezaEscala(g3d, mCristal, 1, 1 + 0.06f * latido + 0.015f * j2me.FMath.sin(tiempo * 2));
-            if (!tomado[2]) {
+            if (!tomado[2] && !(escena == 2 && escenaT >= tVuela(2))) {
                 piezaGiro(g3d, mCristal, 2, tiempo * 22, j2me.FMath.sin(tiempo * 1.2f) * 0.25f);
             }
             return true;
@@ -1125,7 +1429,7 @@ public final class Historia {
         if (i == ORGANO && mOrgano != null) {
             t.postRotate(180, 0, 1, 0);
             pieza(g3d, mOrgano, 0);
-            if (!tomado[ORGANO]) {
+            if (!tomado[ORGANO] && !(escena == ORGANO && escenaT >= tVuela(ORGANO))) {
                 // the bone tuning fork floats and turns over the altar, humming
                 piezaGiro(g3d, mOrgano, 1, tiempo * 40, j2me.FMath.sin(tiempo * 1.3f) * 0.2f);
             }
@@ -1135,7 +1439,7 @@ public final class Historia {
             pieza(g3d, mReactor, 0);
             // the core flickers out of tune until it is shut down
             int f = (int) (tiempo * 9);
-            if (!tomado[REACTOR] && f % 7 != 0) {
+            if (!tomado[REACTOR] && f % 7 != 0 && !(escena == REACTOR && escenaT >= 2.3f)) {
                 piezaEscala(g3d, mReactor, 1, 1 + 0.03f * j2me.FMath.sin(tiempo * 23));
             }
             return true;
@@ -1160,7 +1464,9 @@ public final class Historia {
         if (i == SANTUARIO && mSantuario != null) {
             pieza(g3d, mSantuario, 0);
             // the core beats with the Heartbeat; its glyph rings turn around it
-            piezaEscala(g3d, mSantuario, 1, 1 + 0.12f * latido + 0.04f * j2me.FMath.sin(tiempo * 1.1f));
+            // in its scene the core flares when the tuning fork goes in
+            float fl = escena == SANTUARIO ? Math.max(0, 1 - Math.abs(escenaT - 3.6f) / 0.7f) : 0;
+            piezaEscala(g3d, mSantuario, 1, 1 + 0.12f * latido + 0.04f * j2me.FMath.sin(tiempo * 1.1f) + 0.5f * fl);
             piezaGiro(g3d, mSantuario, 2, tiempo * 14, j2me.FMath.sin(tiempo * 0.7f) * 0.3f);
             return true;
         }

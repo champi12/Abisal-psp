@@ -63,6 +63,8 @@ cp "$ROOT/game/MANIFEST.MF" "$B/manifest.mf"
 [ -n "$BALIZA" ] && echo "Abisal-Baliza: $BALIZA" >> "$B/manifest.mf"
 # HERRAMIENTA="arma,equipo[,horas]" (pruebas): todas las herramientas, esas en la mano
 [ -n "$HERRAMIENTA" ] && echo "Abisal-Herramienta: $HERRAMIENTA" >> "$B/manifest.mf"
+# ESCENA=n (pruebas): en el punto del lugar n de la historia, con lo que pide, y [] pulsado
+[ -n "$ESCENA" ] && echo "Abisal-Escena: $ESCENA" >> "$B/manifest.mf"
 # BESTIARIO=n (pruebas): todo el bestiario conocido y abierto en la entrada n
 [ -n "$BESTIARIO" ] && echo "Abisal-Bestiario: $BESTIARIO" >> "$B/manifest.mf"
 # PRUEBA=0 builds the public release: no cheats in the pause menu. Default is the test build.

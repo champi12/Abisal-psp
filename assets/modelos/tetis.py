@@ -2,7 +2,8 @@
 
 Piezas: "casco#1" (cilindro con ventanas, extremo desgarrado, patas y restos),
 "antena#2" (mástil con plato de radar: gira a tirones, averiado),
-"paneles#3" (paneles luminosos que parpadean) y "baliza#4" (luz roja que destella).
+"paneles#3" (paneles luminosos que parpadean), "baliza#4" (luz roja que destella) y
+"nucleo#5" (la celda de energía encajada en el extremo roto: el buzo la saca en su escena).
 """
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "blender"))
@@ -32,8 +33,8 @@ def octo(x, largo, r, mat):
 octo(0, L, R, 0)                                         # cuerpo principal a lo largo de X
 octo(-L / 2 - 0.3, 0.6, R * 0.78, 0)                     # tapa en -X, escalonada
 octo(-L / 2 - 0.7, 0.3, R * 0.5, 1)
-c.caja((L / 2 - 0.03, 0, ZC), (0.04, 1.25 * R, 1.9 * R), 2)   # interior oscuro en el extremo roto
-c.caja((L / 2 - 0.03, 0, ZC), (0.04, 1.9 * R, 1.25 * R), 2)
+c.caja((L / 2 + 0.02, 0, ZC), (0.04, 1.25 * R, 1.75 * R), 2)   # el extremo roto: se ve el interior oscuro
+c.caja((L / 2 + 0.02, 0, ZC), (0.04, 1.75 * R, 1.25 * R), 2)
 for x in (-2.6, -0.4, 1.8):                              # anillos estructurales
     octo(x, 0.25, R + 0.08, 1)
 octo(-1.5, 0.4, R + 0.03, 3)                             # franja naranja
@@ -49,6 +50,9 @@ for x in (-2.0, -0.9, 0.6, 2.4):                         # ventanas cuadradas a 
     for s in (1, -1):
         c.caja((x, s * (R + 0.02), R + 0.6), (0.5, 0.08, 0.5), 4)
         c.caja((x, s * (R + 0.01), R + 0.6), (0.66, 0.06, 0.66), 1)
+for s_ in (1, -1):                                       # los cables de los que cuelga el núcleo
+    c.caja((L / 2 + 0.22, s_ * 0.07, ZC + 0.15), (0.04, 0.04, 2.1), 3)
+c.caja((L / 2 + 0.12, 0, ZC + 1.2), (0.25, 0.3, 0.12), 1)      # su anclaje en el borde
 c.caja((-0.3, 0, 2 * R + 0.42), (1.0, 1.0, 0.25), 1)    # escotilla superior
 c.caja((-0.3, 0, 2 * R + 0.58), (0.6, 0.6, 0.1), 0)
 for x in (-2.8, 2.2):                                    # patas hundidas en la roca
@@ -81,4 +85,14 @@ b.caja((0, 0, 0.14), (0.24, 0.24, 0.22), 0)
 b.caja((0, 0, 0), (0.26, 0.26, 0.08), 1)
 ob = b.crear()
 ob.location = (2.8, 0, 2 * R + 0.25)
+# the power core: a canister wedged in the torn end, on a broken bracket, still glowing
+n = Pieza("nucleo#5", [GRIS2, PANEL, OSCURO])
+n.cilindro((0, 0, 0), 0.17, 0.46, 8, 0)
+n.cilindro((0, 0, 0.1), 0.185, 0.05, 8, 1)
+n.cilindro((0, 0, -0.1), 0.185, 0.05, 8, 1)
+n.caja((0, 0, 0.27), (0.18, 0.18, 0.08), 2)
+n.caja((0, 0, -0.27), (0.22, 0.22, 0.06), 2)
+n.caja((-0.2, 0, -0.33), (0.4, 0.1, 0.06), 0)                   # el soporte roto que la sujeta
+ob = n.crear()
+ob.location = (L / 2 + 0.22, 0, ZC - 1.2)
 print("TRIS", triangulos())
