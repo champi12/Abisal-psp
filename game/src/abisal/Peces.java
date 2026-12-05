@@ -1054,7 +1054,7 @@ public final class Peces {
             float ox = x[i] - px, oy = y[i] - py, oz = z[i] - pz;
             float alcance = especie[i] == 6 ? 3.0f : 2.4f;
             float d = j2me.FMath.sqrt(ox * ox + oy * oy + oz * oz);
-            if (d < alcance && d < md && (d < 0.9f || ox * fx + oy * fy + oz * fz > d * 0.55f)) {
+            if (d < alcance && d < md && ox * fx + oy * fy + oz * fz > d * (d < 1.4f ? 0.34f : 0.64f)) {
                 md = d;
                 mejor = i;
             }

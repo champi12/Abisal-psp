@@ -1408,8 +1408,10 @@ public final class Depredadores {
             return false;
         }
         float d = FMath.sqrt(d2);
-        // a wide cone: you should not have to aim perfectly at a big animal
-        return d < 1.4f || (ox * fx + oy * fy + oz * fz) > d * 0.25f;
+        // only in front: about 50 degrees either side, a little wider when it is right on you
+        // (never at the sides or behind)
+        float dot = ox * fx + oy * fy + oz * fz;
+        return dot > d * (d < 1.4f ? 0.34f : 0.64f);
     }
 
     void dibujar(Graphics3D g3d, float px, float pz, float fx, float fz, float lejos) {

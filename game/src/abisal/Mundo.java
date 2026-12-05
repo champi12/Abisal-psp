@@ -41,7 +41,8 @@ public final class Mundo {
     }
     /** collectable: what a prop gives (index into Inventario), -1 = scenery */
     public static final int[] DA = { Inventario.COBRE, Inventario.CUARZO, Inventario.CORAL, Inventario.CORAL,
-            -1, Inventario.TITANIO, -1, -1, -1, -1, -1, -1, -1, Inventario.FIBRA, -1, -1, -1, -1, -1,
+            -1, Inventario.TITANIO, -1, -1, -1, -1, -1, -1, -1, Inventario.FIBRA, -1,
+            Inventario.BULBO /* seagrass: its root bulb, so water can be filtered near the pod */, -1, -1, -1,
             Inventario.URANIO, -1, -1,
             Inventario.AZUFRE, -1,
             Inventario.CRISTAL_T, -1, -1, -1, Inventario.OPALO, Inventario.HONGO, -1, -1,

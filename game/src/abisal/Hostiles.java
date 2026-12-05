@@ -1302,7 +1302,10 @@ public final class Hostiles {
             return false;
         }
         float d = FMath.sqrt(d2);
-        return d < 1.2f || (ox * fx + oy * fy + oz * fz) > d * 0.4f;
+        // only in front: about 50 degrees either side, a little wider when it is right on you
+        // (never at the sides or behind)
+        float dot = ox * fx + oy * fy + oz * fz;
+        return dot > d * (d < 1.4f ? 0.34f : 0.64f);
     }
 
     void empujar(float[] q, float rj) {
