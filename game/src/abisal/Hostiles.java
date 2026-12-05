@@ -1259,6 +1259,53 @@ public final class Hostiles {
         return null;
     }
 
+    /** the nearest small threat for the warning sounds (see Depredadores.amenaza) */
+    void amenaza(float px, float py, float pz, float[] o) {
+        for (int i = 0; i < NAG; i++) {
+            if (agVivo[i]) {
+                Depredadores.amenazaDe(o, agx[i] - px, agy[i] - py, agz[i] - pz, agDardo[i], false);
+            }
+        }
+        for (int i = 0; i < NMR; i++) {
+            if (mrVivo[i]) {
+                Depredadores.amenazaDe(o, mrx[i] - px, mry[i] - py, mrz[i] - pz, false, false);
+            }
+        }
+        if (chVivo) {
+            Depredadores.amenazaDe(o, chx - px, chy - py, chz - pz, chEstado == 2, false);
+        }
+        for (int i = 0; i < NRO; i++) {
+            if (roVivo[i]) {
+                Depredadores.amenazaDe(o, rox[i] - px, roy[i] - py, roz[i] - pz, false, true);
+            }
+        }
+        for (int i = 0; i < NTI; i++) {
+            if (tiVivo[i]) {
+                Depredadores.amenazaDe(o, tix[i] - px, tiy[i] - py, tiz[i] - pz, tiFaseAt[i] == 1, false);
+            }
+        }
+        for (int i = 0; i < NLA; i++) {
+            if (laVivo[i] && laEstado[i] != LA_PEGADA) {
+                Depredadores.amenazaDe(o, lax[i] - px, lay[i] - py, laz[i] - pz, laEstado[i] == LA_SALTO, false);
+            }
+        }
+        for (int i = 0; i < NMO; i++) {
+            if (moVivo[i]) {
+                Depredadores.amenazaDe(o, mox[i] - px, moy[i] - py, moz[i] - pz, false, false);
+            }
+        }
+        for (int i = 0; i < NDE; i++) {
+            if (deVivo[i]) {
+                Depredadores.amenazaDe(o, dex[i] - px, dey[i] - py, dez[i] - pz, false, false);
+            }
+        }
+        for (int i = 0; i < NBO; i++) {
+            if (boVivo[i]) {
+                Depredadores.amenazaDe(o, box[i] - px, boy[i] - py, boz[i] - pz, boMecha[i] > 0, false);
+            }
+        }
+    }
+
     boolean alAlcance(float px, float py, float pz, float fx, float fy, float fz) {
         for (int i = 0; i < NMO; i++) {
             if (moVivo[i] && delante(mox[i] - px, moy[i] - py, moz[i] - pz, fx, fy, fz, 2.2f)) {

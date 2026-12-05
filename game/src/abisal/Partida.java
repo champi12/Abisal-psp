@@ -1612,6 +1612,9 @@ public final class Partida {
         }
         historia.actualizar(this);
         actualizarTutorial();
+        if (!enCapsula) {
+            avisoAmenaza(dt);
+        }
         depredadores.mediosLibres = historia.mediosLibres();
         if (pruebaBaliza) {
             // test (BALIZA=1): at the surface over the crest, the launch scene straight away
@@ -2986,6 +2989,53 @@ public final class Partida {
             if (armaEnMano()) {
                 Sonido.tocar(Sonido.TAJO);
             }
+        }
+    }
+
+    /** the warning sounds: o[0] distance, o[1] charging, o[2] big */
+    private final float[] amen = new float[3];
+    private float amenT, amenPrevD = 999, amenAcerca;
+    private boolean amenCargaOida;
+
+    /**
+     * Without the radar you cannot see what is coming: every hunter and enemy near the diver
+     * makes itself heard. The big ones growl, the small ones click; louder and more often the
+     * closer they are, and a sharp screech when one charges (or closes in fast).
+     */
+    private void avisoAmenaza(float dt) {
+        amen[0] = 999;
+        amen[1] = 0;
+        amen[2] = 0;
+        depredadores.amenaza(px, py, pz, amen);
+        hostiles.amenaza(px, py, pz, amen);
+        float d = amen[0];
+        // how fast the nearest one closes in (smoothed: the nearest can change from frame to frame)
+        if (dt > 0 && d < 900 && amenPrevD < 900) {
+            float v = (amenPrevD - d) / dt;
+            v = v > 20 ? 20 : (v < -20 ? -20 : v);
+            amenAcerca += (v - amenAcerca) * Math.min(1, dt * 3);
+        } else {
+            amenAcerca = 0;
+        }
+        amenPrevD = d;
+        boolean carga = amen[1] > 0 || (d < 10 && amenAcerca > 3.5f);
+        if (carga && !amenCargaOida) {
+            amenCargaOida = true;
+            int vol = (int) (100 - Math.min(d, 30) * 1.5f);
+            Sonido.tocar(Sonido.EMBESTIDA, vol);
+            Log.d("aviso: embestida a " + (int) d + " m");
+            amenT = Math.max(amenT, 0.8f);
+        } else if (!carga && (d > 14 || amenAcerca < 0.5f)) {
+            amenCargaOida = false;
+        }
+        amenT -= dt;
+        boolean grande = amen[2] > 0;
+        float alcance = grande ? 36 : 18;
+        if (d < alcance && amenT <= 0) {
+            float k = d / alcance;
+            Sonido.tocar(grande ? Sonido.GRUNIDO : Sonido.CHASQUIDO, (int) (30 + 70 * (1 - k)));
+            Log.d("aviso: " + (grande ? "grunido" : "chasquido") + " a " + (int) d + " m");
+            amenT = (grande ? 1.6f : 1.0f) + 4.5f * k;
         }
     }
 

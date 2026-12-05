@@ -1375,6 +1375,52 @@ public final class Depredadores {
         return n;
     }
 
+    /**
+     * The nearest threat to the diver, for the warning sounds: o[0] distance (m), o[1] 1 if
+     * it is charging at you, o[2] 1 if it is a big one (growls) or 0 a small one (clicks).
+     * Only fills o when it finds something nearer than o[0] already holds.
+     */
+    void amenaza(float px, float py, float pz, float[] o) {
+        for (int i = 0; i < NS; i++) {
+            if (sVivo[i]) {
+                amenazaDe(o, sx[i] - px, sy[i] - py, sz[i] - pz, false, false);
+            }
+        }
+        for (int i = 0; i < ND; i++) {
+            if (dVivo[i]) {
+                amenazaDe(o, dx[i] - px, dy[i] - py, dz[i] - pz, dEstado[i] == CARGAR, true);
+            }
+        }
+        for (int i = 0; i < NA; i++) {
+            if (aVivo[i]) {
+                amenazaDe(o, ax[i] - px, ay[i] - py, az[i] - pz, aEstado[i] == CARGAR, false);
+            }
+        }
+        if (sgVivo) {
+            amenazaDe(o, sgx - px, sgy - py, sgz - pz, sgEstado == CARGAR, true);
+        }
+        if (gVivo) {
+            amenazaDe(o, gx - px, gy - py, gz - pz, gEstado == CARGAR, true);
+        }
+        if (cVivo) {
+            amenazaDe(o, cx - px, cy - py, cz - pz, cEstado == CARGAR, true);
+        }
+        if (duVivo) {
+            amenazaDe(o, duX - px, duY - py, duZ - pz, false, true);
+        }
+    }
+
+    static void amenazaDe(float[] o, float ox, float oy, float oz, boolean carga, boolean grande) {
+        float d = FMath.sqrt(ox * ox + oy * oy + oz * oz);
+        if (carga && d < 30) {
+            o[1] = 1; // a charge is worth a warning even when something else is nearer
+        }
+        if (d < o[0]) {
+            o[0] = d;
+            o[2] = grande ? 1 : 0;
+        }
+    }
+
     /** true if a creature is close enough to be hit with the knife */
     boolean alAlcance(float px, float py, float pz, float fx, float fy, float fz) {
         if (sgVivo && delante(sgx - px, sgy - py, sgz - pz, fx, fy, fz, 2.2f * MEDIO_ESC[sgTipo])) {

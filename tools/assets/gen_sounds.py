@@ -748,6 +748,55 @@ def escaner(rnd):
     return blip(600, 2200, 0.25, 0.25) + blip(1800, 1800, 0.06, 0.3)
 
 
+def grunido(rnd):
+    # a big hunter nearby: a short, deep, rough growl in two throbs (shorter and higher than
+    # the leviathan's roar, so the two are not confused)
+    n = int(1.1 * RATE)
+    out, ph, lp = [], 0.0, 0.0
+    for i in range(n):
+        t = i / n
+        f = 70 + 18 * math.sin(t * 7) - 20 * t
+        ph += 2 * math.pi * f / RATE
+        lp += (rnd.uniform(-1, 1) - lp) * 0.05
+        # two throbs, like a breath in and out
+        throb = 0.55 + 0.45 * math.sin(t * math.pi * 2 * 2 - math.pi / 2) ** 2
+        rough = 1 + 0.5 * math.sin(ph * 0.25)
+        e = min(1.0, t * 10) * (1 - t) ** 1.3
+        x = math.sin(ph) * 0.55 + math.sin(ph * 2.02) * 0.2 * rough + lp * 1.6
+        out.append(math.tanh(x * 1.6) * e * throb * 0.85)
+    return out
+
+
+def chasquido(rnd):
+    # a small enemy nearby: a quick chitter of four clicks
+    n = int(0.5 * RATE)
+    out = [0.0] * n
+    for k in range(4):
+        t0 = int((0.02 + k * 0.095 + rnd.uniform(-0.01, 0.01)) * RATE)
+        f = 2300 + rnd.uniform(-300, 300) - k * 150
+        m = int(0.03 * RATE)
+        for i in range(m):
+            if t0 + i < n:
+                e = (1 - i / m) ** 3
+                out[t0 + i] += (math.sin(2 * math.pi * f * i / RATE) * 0.6 + rnd.uniform(-1, 1) * 0.4) * e * 0.7
+    return out
+
+
+def embestida(rnd):
+    # something charges at you: a rising, harsh screech with a rushing hiss under it
+    n = int(0.7 * RATE)
+    out, ph, lp = [], 0.0, 0.0
+    for i in range(n):
+        t = i / n
+        f = 380 + 900 * t * t
+        ph += 2 * math.pi * f / RATE
+        lp += (rnd.uniform(-1, 1) - lp) * 0.3
+        e = min(1.0, t * 6) * (1 - t) ** 0.8
+        x = math.sin(ph) * 0.5 + math.sin(ph * 1.49) * 0.25 + lp * 0.5 * t
+        out.append(math.tanh(x * 2.2) * e * 0.75)
+    return out
+
+
 def main():
     out = sys.argv[1]
     os.makedirs(out, exist_ok=True)
@@ -791,6 +840,9 @@ def main():
     write(os.path.join(out, 'brazada.wav'), brazada(random.Random(82)))
     write(os.path.join(out, 'zona.wav'), zona(random.Random(83)))
     write(os.path.join(out, 'escaner.wav'), escaner(random.Random(84)))
+    write(os.path.join(out, 'grunido.wav'), grunido(random.Random(85)))
+    write(os.path.join(out, 'chasquido.wav'), chasquido(random.Random(86)))
+    write(os.path.join(out, 'embestida.wav'), embestida(random.Random(87)))
 
 
 if __name__ == '__main__':
